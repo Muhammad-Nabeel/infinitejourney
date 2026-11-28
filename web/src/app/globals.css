@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+/* Brand: dark navy and white (from the current site), with a bright blue accent. */
+@theme {
+  --color-navy-950: #00142a;
+  --color-navy-900: #001f3f;
+  --color-navy-800: #0a2f5c;
+  --color-navy-700: #143f75;
+  --color-brand: #1e88e5;
+  --color-brand-dark: #1565c0;
+  --color-sand: #f6f3ee;
+  --color-wa: #25d366;
+  --color-wa-dark: #128c4b;
+
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --font-urdu: var(--font-nastaliq), var(--font-poppins), serif;
+
+  --radius-card: 1.25rem;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: #fff;
+  color: var(--color-navy-900);
+  font-size: 1.0625rem; /* large, readable text */
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Urdu: Nastaliq needs extra line height */
+html[lang="ur"] body {
+  font-family: var(--font-urdu);
+  line-height: 2.1;
+}
+html[lang="ur"] :where(h1, h2, h3) {
+  line-height: 1.9;
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+  .card {
+    @apply rounded-[var(--radius-card)] border border-slate-200 bg-white shadow-sm;
+  }
+  .btn-primary,
+  .btn-wa,
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply bg-brand text-white hover:bg-brand-dark;
+  }
+  .btn-wa {
+    @apply bg-wa text-white hover:bg-wa-dark;
+  }
+  .btn-outline {
+    @apply border border-current hover:bg-navy-900 hover:text-white;
+  }
+  .field {
+    @apply w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-navy-900 placeholder:text-slate-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30;
+  }
+  .label {
+    @apply mb-1 block text-sm font-medium text-slate-700;
+  }
+  .section {
+    @apply py-14 sm:py-20;
+  }
+  .h2 {
+    @apply text-2xl font-bold tracking-tight sm:text-3xl;
+  }
+  .prose-ij p {
+    @apply mb-4 leading-relaxed text-slate-700;
+  }
+  .prose-ij h2 {
+    @apply mt-10 mb-3 text-xl font-bold sm:text-2xl;
+  }
+  .prose-ij ul {
+    @apply mb-4 list-disc space-y-1 ps-6 text-slate-700;
+  }
+  .prose-ij a {
+    @apply text-brand-dark underline;
+  }
+}

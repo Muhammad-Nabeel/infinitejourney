@@ -1,0 +1,52 @@
+import Image from "next/image";
+import { getDictionary, getLocale } from "@/lib/dictionaries";
+import { pageMeta } from "@/lib/seo";
+import { searchOptions } from "@/lib/search-props";
+import { SearchBox } from "@/components/client/SearchBox";
+import { Reviews } from "@/components/Reviews";
+import { AirlineLogos, DealsStrip, Destinations, HowToBook, LatestPosts, NewsletterSection, ToolsGrid, TrustStrip, UmrahTiers, WhyUs } from "@/components/sections";
+
+export async function generateMetadata() {
+  const locale = await getLocale();
+  return pageMeta({
+    locale,
+    path: "/",
+    absolute: true,
+    title: "Umrah Packages, Air Tickets & Visit Visas from Pakistan | Infinite Journey",
+    description: "Infinite Journey, DHA Lahore: Umrah packages, domestic and international air tickets, visit visas, hotels and tours. Get a quote on WhatsApp or call 03 111 147 247.",
+  });
+}
+
+export default async function Home() {
+  const t = await getDictionary();
+  const locale = await getLocale();
+
+  return (
+    <>
+      {/* Hero: one photo instead of a loader and two videos (plan: load in under 2.5s on 4G) */}
+      <section className="relative isolate overflow-hidden bg-navy-900 text-white">
+        <Image src="/images/umrah.jpg" alt="" fill priority sizes="100vw" className="-z-10 object-cover opacity-40" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-navy-950/70 via-navy-900/60 to-navy-900" />
+        <div className="container-page pt-12 pb-10 sm:pt-20 sm:pb-16">
+          <h1 className="max-w-3xl text-3xl font-bold tracking-tight sm:text-5xl">{t.hero.h1}</h1>
+          <p className="mt-4 max-w-2xl text-lg text-white/85">{t.hero.sub}</p>
+          <div className="mt-8">
+            <SearchBox t={t.search} locale={locale} {...searchOptions} />
+          </div>
+        </div>
+      </section>
+
+      <TrustStrip t={t} />
+      <DealsStrip t={t} locale={locale} />
+      <UmrahTiers t={t} locale={locale} />
+      <Destinations t={t} locale={locale} />
+      <WhyUs t={t} />
+      <HowToBook t={t} />
+      <ToolsGrid t={t} locale={locale} />
+      <Reviews title={t.home.reviewsTitle} />
+      <AirlineLogos t={t} locale={locale} />
+      <LatestPosts t={t} locale={locale} />
+      <NewsletterSection t={t} />
+    </>
+  );
+}

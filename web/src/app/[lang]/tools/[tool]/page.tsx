@@ -1,0 +1,91 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getDictionary, getLocale } from "@/lib/dictionaries";
+import { href } from "@/lib/i18n";
+import { pageMeta } from "@/lib/seo";
+import { airlines } from "@/data/airlines";
+import { cities } from "@/data/places";
+import { visas } from "@/data/visas";
+import { calculatorRates } from "@/data/umrah";
+import { toolList } from "@/components/sections";
+import { PnrConverter } from "@/components/client/PnrConverter";
+import { UmrahCalculator } from "@/components/client/UmrahCalculator";
+import { Breadcrumbs, CardLink, PageHero } from "@/components/ui";
+
+export const dynamicParams = false;
+export const generateStaticParams = () => toolList.map((t) => ({ tool: t.slug }));
+
+const meta: Record<string, { title: string; h1: string; description: string }> = {
+  "pnr-converter": { title: "PNR Converter: Turn a Booking into a Clean Itinerary", h1: "PNR Converter", description: "Free PNR converter: paste Amadeus or Sabre flight segments and get a clean, readable itinerary to share on WhatsApp." },
+  "umrah-cost-calculator": { title: "Umrah Cost Calculator from Pakistan", h1: "Umrah Cost Calculator", description: "Estimate your Umrah cost from Pakistan by travellers, nights and hotel level in Makkah and Madinah." },
+  "visa-checker": { title: "Visa Checker for Pakistani Passport Holders", h1: "Visa Checker", description: "Pick a country to see the visa documents, steps and how to apply from Pakistan." },
+  "baggage-allowance": { title: "Baggage Allowance by Airline: What to Check Before You Fly", h1: "Baggage Allowance by Airline", description: "How baggage allowances work on flights from Pakistan, with links to each airline's official baggage rules." },
+};
+
+export async function generateMetadata({ params }: PageProps<"/[lang]/tools/[tool]">) {
+  const { tool } = await params;
+  const m = meta[tool];
+  if (!m) return {};
+  return pageMeta({ locale: await getLocale(), path: `/tools/${tool}`, title: m.title, description: m.description });
+}
+
+export default async function ToolPage({ params }: PageProps<"/[lang]/tools/[tool]">) {
+  const { tool } = await params;
+  const m = meta[tool];
+  if (!m) notFound();
+  const t = await getDictionary();
+  const locale = await getLocale();
+
+  return (
+    <>
+      <Breadcrumbs locale={locale} items={[{ name: t.common.home, path: "/" }, { name: t.nav.tools, path: "/tools" }, { name: m.h1, path: `/tools/${tool}` }]} />
+      <PageHero title={m.h1} sub={m.description} />
+      <section className="section container-page">
+        {tool === "pnr-converter" && (
+          <PnrConverter
+            airlines={Object.fromEntries(airlines.map((a) => [a.iata, a.name.split(" (")[0]]))}
+            airports={Object.fromEntries(cities.map((c) => [c.airport, c.name]))}
+          />
+        )}
+
+        {tool === "umrah-cost-calculator" && <UmrahCalculator rates={calculatorRates} />}
+
+        {tool === "visa-checker" && (
+          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {visas.map((v) => (
+              <li key={v.slug}><CardLink href={href(locale, `/visa/${v.slug}`)} image={v.image} title={v.label} alt={v.country} text={`${v.documents.length} documents · ${v.steps.length} steps`} /></li>
+            ))}
+          </ul>
+        )}
+
+        {tool === "baggage-allowance" && (
+          <div className="grid gap-10 lg:grid-cols-3">
+            <div className="prose-ij lg:col-span-1">
+              <h2>What to check</h2>
+              <ul>
+                <li>Your allowance depends on the airline, route and fare type, not only the airline.</li>
+                <li>The cheapest fares on low-cost airlines can be hand-baggage only.</li>
+                <li>Some routes use the piece system (for example 2 × 23 kg); others use total weight (for example 30 kg).</li>
+                <li>Hand baggage is usually 7 kg; check size limits too.</li>
+                <li>Zamzam water on return flights from Saudi Arabia follows the airline&apos;s own rules.</li>
+                <li>Buying extra baggage with your ticket is cheaper than paying at the airport.</li>
+              </ul>
+              <p>Your quote from us always states the baggage included. Ask us to add extra bags before you fly.</p>
+            </div>
+            <div className="lg:col-span-2">
+              <h2 className="h2 mb-4">Official baggage rules by airline</h2>
+              <ul className="grid gap-3 sm:grid-cols-2">
+                {airlines.map((a) => (
+                  <li key={a.slug} className="card flex items-center justify-between gap-3 p-4">
+                    <Link href={href(locale, `/airlines/${a.slug}`)} className="font-medium hover:text-brand-dark hover:underline">{a.name}</Link>
+                    <a href={a.baggageUrl} target="_blank" rel="noopener" className="shrink-0 text-sm text-brand-dark underline">Airline site</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )}
+      </section>
+    </>
+  );
+}

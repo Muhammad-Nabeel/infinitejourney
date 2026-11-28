@@ -1,0 +1,92 @@
+import { notFound } from "next/navigation";
+import { CircleCheck } from "lucide-react";
+import { getDictionary, getLocale } from "@/lib/dictionaries";
+import { href } from "@/lib/i18n";
+import { pageMeta } from "@/lib/seo";
+import { site } from "@/lib/site";
+import { visaBySlug, visas } from "@/data/visas";
+import { tours } from "@/data/tours";
+import { QuoteForm } from "@/components/client/QuoteForm";
+import { Breadcrumbs, Faq, PageHero, RelatedLinks } from "@/components/ui";
+
+export const dynamicParams = false;
+export const generateStaticParams = () => visas.map((v) => ({ slug: v.slug }));
+
+export async function generateMetadata({ params }: PageProps<"/[lang]/visa/[slug]">) {
+  const v = visaBySlug((await params).slug);
+  if (!v) return {};
+  return pageMeta({
+    locale: await getLocale(),
+    path: `/visa/${v.slug}`,
+    title: `${v.label} for Pakistanis: Documents, Fee & Processing Time`,
+    description: `${v.label} from Pakistan: documents checklist, step-by-step process and how Infinite Journey helps. Ask for the current fee on WhatsApp.`,
+    image: v.image || undefined,
+  });
+}
+
+export default async function VisaPage({ params }: PageProps<"/[lang]/visa/[slug]">) {
+  const v = visaBySlug((await params).slug);
+  if (!v) notFound();
+  const t = await getDictionary();
+  const locale = await getLocale();
+  const tour = v.tourSlug ? tours.find((x) => x.slug === v.tourSlug && !x.domestic) : undefined;
+
+  return (
+    <>
+      <Breadcrumbs locale={locale} items={[{ name: t.common.home, path: "/" }, { name: t.nav.visa, path: "/visa" }, { name: v.label, path: `/visa/${v.slug}` }]} />
+      <PageHero title={`${v.label} for Pakistani Passport Holders`} sub={v.summary} image={v.image || undefined} />
+
+      <section className="container-page grid gap-10 py-12 lg:grid-cols-5">
+        <div className="lg:col-span-3">
+          <dl className="grid gap-4 sm:grid-cols-2">
+            <div className="card p-5"><dt className="text-sm text-slate-600">Visa fee</dt><dd className="mt-1 text-lg font-semibold">{v.fee ?? "We confirm the current fee on WhatsApp"}</dd></div>
+            <div className="card p-5"><dt className="text-sm text-slate-600">Processing time</dt><dd className="mt-1 text-lg font-semibold">{v.processing ?? "We confirm the current time when you apply"}</dd></div>
+          </dl>
+          {v.checked ? <p className="mt-2 text-xs text-slate-500">Checked {v.checked}</p> : null}
+
+          <h2 className="h2 mt-10 mb-4">Documents checklist</h2>
+          <ul className="space-y-2">
+            {v.documents.map((d) => <li key={d} className="flex gap-2"><CircleCheck className="mt-1 size-5 shrink-0 text-wa-dark" aria-hidden /> {d}</li>)}
+          </ul>
+          <p className="mt-3 text-sm text-slate-500">Documents commonly requested. Requirements depend on your case and can change; we send your personal checklist before you apply.</p>
+
+          <h2 className="h2 mt-10 mb-4">How it works</h2>
+          <ol className="space-y-3">
+            {v.steps.map((s, i) => (
+              <li key={s} className="flex gap-3"><span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand font-bold text-white">{i + 1}</span><span className="pt-1">{s}</span></li>
+            ))}
+          </ol>
+          <p className="mt-6 rounded-xl bg-sand p-4 text-sm text-slate-700">Please share passport and CNIC scans on WhatsApp or bring them to our office. We never ask you to upload documents on this website.</p>
+        </div>
+        <div className="lg:col-span-2">
+          <QuoteForm
+            kind="visa"
+            title={`Apply for a ${v.label}`}
+            intro={`Assalam o Alaikum, I need help with a ${v.label}.`}
+            submitLabel={t.common.askWhatsapp}
+            note={site.replyPromise}
+            fields={[
+              { name: "travel", label: "Planned travel month", type: "month" },
+              { name: "travellers", label: t.search.travellers, type: "number", defaultValue: "1" },
+              { name: "purpose", label: "Purpose", type: "select", options: ["Tourism", "Visiting family", "Business", "Other"] },
+              { name: "name", label: t.common.name },
+            ]}
+          />
+        </div>
+      </section>
+
+      <Faq title={t.common.faq} faqs={v.faqs} />
+      <div className="pt-12">
+        <RelatedLinks
+          title={t.common.related}
+          links={[
+            { label: "All visas", href: href(locale, "/visa") },
+            ...(tour ? [{ label: `${tour.name} tour`, href: href(locale, `/tours/${tour.slug}`) }] : []),
+            { label: "Visa consultancy", href: href(locale, "/consultancy") },
+            { label: "Visa documents checklist", href: href(locale, "/blog/visit-visa-documents-checklist-pakistan") },
+          ]}
+        />
+      </div>
+    </>
+  );
+}

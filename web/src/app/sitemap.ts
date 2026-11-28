@@ -1,0 +1,51 @@
+import type { MetadataRoute } from "next";
+import { abs } from "@/lib/seo";
+import { href, locales } from "@/lib/i18n";
+import { routes, routeSlug } from "@/data/routes";
+import { airlines } from "@/data/airlines";
+import { umrahPages } from "@/data/umrah";
+import { visas } from "@/data/visas";
+import { tours, tourHref } from "@/data/tours";
+import { posts } from "@/data/blog";
+import { policies } from "@/data/policies";
+import { toolList } from "@/components/sections";
+import { fromHubs, toHubs } from "@/lib/route-helpers";
+
+/** Every indexable page, in English and Urdu, with hreflang alternates. New data rows appear automatically. */
+export default function sitemap(): MetadataRoute.Sitemap {
+  const paths: { path: string; priority: number }[] = [
+    { path: "/", priority: 1 },
+    { path: "/umrah-packages", priority: 0.95 },
+    { path: "/flights", priority: 0.9 },
+    { path: "/visa", priority: 0.9 },
+    { path: "/tours", priority: 0.8 },
+    { path: "/hotels", priority: 0.7 },
+    { path: "/consultancy", priority: 0.7 },
+    { path: "/deals", priority: 0.7 },
+    { path: "/tools", priority: 0.6 },
+    { path: "/blog", priority: 0.6 },
+    { path: "/about-us", priority: 0.5 },
+    { path: "/contact", priority: 0.5 },
+    ...umrahPages.map((p) => ({ path: `/umrah-packages/${p.slug}`, priority: 0.85 })),
+    // Route pages only once they have a hand-written intro (others are noindex)
+    ...routes.filter((r) => r.intro?.length).map((r) => ({ path: `/flights/${routeSlug(r)}`, priority: 0.8 })),
+    ...fromHubs().map((c) => ({ path: `/flights/from-${c.slug}`, priority: 0.6 })),
+    ...toHubs().map((c) => ({ path: `/flights/to-${c.slug}`, priority: 0.6 })),
+    ...airlines.filter((a) => routes.some((r) => r.airlines.includes(a.iata))).map((a) => ({ path: `/airlines/${a.slug}`, priority: 0.5 })),
+    ...visas.map((v) => ({ path: `/visa/${v.slug}`, priority: 0.8 })),
+    ...tours.map((t) => ({ path: tourHref(t), priority: 0.7 })),
+    ...toolList.map((t) => ({ path: `/tools/${t.slug}`, priority: 0.6 })),
+    ...posts.map((p) => ({ path: `/blog/${p.slug}`, priority: 0.6 })),
+    ...policies.map((p) => ({ path: `/${p.slug}`, priority: 0.2 })),
+  ];
+
+  const now = new Date();
+  return paths.flatMap(({ path, priority }) =>
+    locales.map((l) => ({
+      url: abs(href(l, path)),
+      lastModified: now,
+      priority: l === "en" ? priority : Math.max(0.1, priority - 0.2),
+      alternates: { languages: { en: abs(href("en", path)), ur: abs(href("ur", path)) } },
+    })),
+  );
+}
