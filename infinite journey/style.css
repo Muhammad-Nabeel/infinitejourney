@@ -2180,3 +2180,130 @@ nav ul li a:hover {
     right: 65px;
   }
 }
+
+/* ===========================
+   Page H1s inside hero banners
+   (inner pages now use one keyword H1 each)
+=========================== */
+.visa-hero h1,
+.consultancy-hero h1,
+.about-hero h1 {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: 0 16px;
+  color: #fff;
+  font-size: 3rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+.hero-sub {
+  position: relative;
+  z-index: 1;
+  margin: 12px auto 0;
+  max-width: 640px;
+  padding: 0 16px;
+  color: #e6eef8;
+  font-size: 1.1rem;
+}
+.visa-hero,
+.consultancy-hero {
+  flex-direction: column;
+}
+@media (max-width: 600px) {
+  .visa-hero h1,
+  .consultancy-hero h1,
+  .about-hero h1 {
+    font-size: 2rem;
+  }
+}
+
+/* Card that links its title too */
+.card > a { display: block; color: inherit; text-decoration: none; }
+.card .card-cta {
+  display: inline-block;
+  margin: 0 0 20px;
+  color: #9fd0ff;
+  font-size: 0.95rem;
+}
+
+/* Section intro text */
+.section-intro {
+  max-width: 760px;
+  margin: 0 auto 32px;
+  text-align: center;
+  line-height: 1.7;
+}
+
+/* ===========================
+   Policy pages (privacy, terms)
+=========================== */
+.policy-content {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 60px 20px;
+  color: #001f3f;
+  background: #fff;
+  line-height: 1.75;
+}
+.policy-content h2 {
+  margin: 36px 0 10px;
+  font-size: 1.4rem;
+  color: #001f3f;
+  text-align: left;
+}
+.policy-content p,
+.policy-content li {
+  font-size: 1rem;
+}
+.policy-content ul {
+  padding-left: 22px;
+}
+.policy-content .updated {
+  color: #5a6b80;
+  font-size: 0.95rem;
+}
+.policy-content a {
+  color: #0b62c4;
+}
+
+/* Footer links: inherit footer colours */
+.footer-links li a {
+  color: inherit;
+  text-decoration: none;
+}
+.footer-links li a:hover {
+  text-decoration: underline;
+}
+
+/* Selects in enquiry forms match the inputs */
+.contact-form select {
+  width: 100%;
+  padding: 12px 15px;
+  margin: 10px 0;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  background: #fff;
+}
+.contact-info a { color: inherit; }
+
+/* Visually hidden labels (screen readers only) */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Newsletter form status */
+.newsletter-status {
+  margin-top: 8px;
+  font-size: 0.9rem;
+}

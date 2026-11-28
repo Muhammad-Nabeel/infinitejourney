@@ -1,47 +1,48 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset
-      xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-      xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
-            http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
-<!-- created with Free Online Sitemap Generator www.xml-sitemaps.com -->
-
-
-<url>
-  <loc>https://infinitejourney.com.pk/</loc>
-  <lastmod>2025-10-16T07:14:30+00:00</lastmod>
-  <priority>1.00</priority>
-</url>
-<url>
-  <loc>https://infinitejourney.com.pk/visa</loc>
-  <lastmod>2025-10-16T07:14:30+00:00</lastmod>
-  <priority>0.80</priority>
-</url>
-<url>
-  <loc>https://infinitejourney.com.pk/consultancy</loc>
-  <lastmod>2025-10-16T07:14:30+00:00</lastmod>
-  <priority>0.80</priority>
-</url>
-<url>
-  <loc>https://infinitejourney.com.pk/contact</loc>
-  <lastmod>2025-10-16T07:14:30+00:00</lastmod>
-  <priority>0.80</priority>
-</url>
-<url>
-  <loc>https://infinitejourney.com.pk/about</loc>
-  <lastmod>2025-10-16T07:14:30+00:00</lastmod>
-  <priority>0.80</priority>
-</url>
-<url>
-  <loc>https://infinitejourney.com.pk/tours</loc>
-  <lastmod>2025-10-16T07:14:30+00:00</lastmod>
-  <priority>0.80</priority>
-</url>
-<url>
-  <loc>https://infinitejourney.com.pk/islmaic</loc>
-  <lastmod>2025-10-16T07:14:30+00:00</lastmod>
-  <priority>0.80</priority>
-</url>
-
-
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://infinitejourney.com.pk/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <priority>1.00</priority>
+  </url>
+  <url>
+    <loc>https://infinitejourney.com.pk/umrah-packages</loc>
+    <lastmod>2026-11-29</lastmod>
+    <priority>0.90</priority>
+  </url>
+  <url>
+    <loc>https://infinitejourney.com.pk/visa</loc>
+    <lastmod>2026-11-29</lastmod>
+    <priority>0.80</priority>
+  </url>
+  <url>
+    <loc>https://infinitejourney.com.pk/tours</loc>
+    <lastmod>2026-11-29</lastmod>
+    <priority>0.80</priority>
+  </url>
+  <url>
+    <loc>https://infinitejourney.com.pk/consultancy</loc>
+    <lastmod>2026-11-29</lastmod>
+    <priority>0.80</priority>
+  </url>
+  <url>
+    <loc>https://infinitejourney.com.pk/about</loc>
+    <lastmod>2026-11-29</lastmod>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://infinitejourney.com.pk/contact</loc>
+    <lastmod>2026-11-29</lastmod>
+    <priority>0.60</priority>
+  </url>
+  <url>
+    <loc>https://infinitejourney.com.pk/privacy-policy</loc>
+    <lastmod>2026-11-29</lastmod>
+    <priority>0.30</priority>
+  </url>
+  <url>
+    <loc>https://infinitejourney.com.pk/terms-and-conditions</loc>
+    <lastmod>2026-11-29</lastmod>
+    <priority>0.30</priority>
+  </url>
 </urlset>
