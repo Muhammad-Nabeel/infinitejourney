@@ -98,7 +98,7 @@ export default async function FlightPage({ params }: PageProps<"/[lang]/flights/
       </PageHero>
 
       <section className="container-page grid gap-8 py-12 lg:grid-cols-3">
-        <div className="lg:col-span-2">
+        <div className="min-w-0 lg:col-span-2">
           {route.intro?.length ? (
             <div className="prose-ij max-w-none">{route.intro.map((p, i) => <p key={i}>{p}</p>)}</div>
           ) : (

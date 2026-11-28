@@ -5,25 +5,111 @@
  * `checked`. One pricing rule site-wide: price is PER PERSON for the stated
  * room sharing. While null, cards show "Price on request".
  */
+import type { Day, HotelStay } from "./tours";
+
 export type UmrahTier = {
   id: "economy" | "standard" | "premium";
+  /** Package page: /umrah-packages/{slug} */
+  slug: string;
   name: string;
   stars: 3 | 4 | 5;
   distance: string;
+  images: string[];
+  summary: string;
   includes: string[];
+  excludes: string[];
+  hotels: HotelStay[];
   fromPKR: number | null;
   sharing: "double" | "triple" | "quad";
   nights: number;
   checked: string | null;
+  /** Real group departure dates, YYYY-MM-DD. Empty = choose your own dates. */
+  departures: string[];
 };
 
-const included = ["Umrah visa", "Return flights", "Hotels in Makkah and Madinah", "Airport and Makkah–Madinah transport"];
+const included = ["Umrah visa", "Return flights from Pakistan", "Hotels in Makkah and Madinah", "Airport and Makkah–Madinah transport by road", "Ziyarat tours in Makkah and Madinah", "A named adviser on WhatsApp throughout"];
+const excluded = ["Haramain train tickets (optional extra)", "Meals unless stated", "Qurbani / sacrifice", "Personal expenses and tips", "Travel insurance (available on request)"];
 
 export const umrahTiers: UmrahTier[] = [
-  { id: "economy", name: "Economy", stars: 3, distance: "Further from the Haram; some hotels run a shuttle", includes: included, fromPKR: null, sharing: "quad", nights: 14, checked: null },
-  { id: "standard", name: "Standard", stars: 4, distance: "Within walking distance of the Haram", includes: included, fromPKR: null, sharing: "quad", nights: 14, checked: null },
-  { id: "premium", name: "Premium", stars: 5, distance: "Closest to the Haram, many with Haram views", includes: [...included, "Breakfast"], fromPKR: null, sharing: "double", nights: 14, checked: null },
+  {
+    id: "economy", slug: "economy-umrah-package", name: "Economy", stars: 3, images: ["/images/umrah.jpg", "/images/hajj.jpg"],
+    distance: "Further from the Haram; some hotels run a shuttle",
+    summary: "The lowest price per person, for travellers comfortable with a shuttle or a longer walk to the Haram.",
+    includes: included, excludes: excluded, fromPKR: null, sharing: "quad", nights: 14, checked: null, departures: [],
+    hotels: [{ city: "Makkah", nights: 7, level: "3-star, shuttle or longer walk to the Haram" }, { city: "Madinah", nights: 7, level: "3-star, walking distance or short ride to Masjid an-Nabawi" }],
+  },
+  {
+    id: "standard", slug: "standard-umrah-package", name: "Standard", stars: 4, images: ["/images/umrah.jpg", "/images/hajj.jpg"],
+    distance: "Within walking distance of the Haram",
+    summary: "Our most popular level: 4-star hotels within walking distance of both Harams.",
+    includes: included, excludes: excluded, fromPKR: null, sharing: "quad", nights: 14, checked: null, departures: [],
+    hotels: [{ city: "Makkah", nights: 7, level: "4-star within walking distance of the Haram" }, { city: "Madinah", nights: 7, level: "4-star in the central area" }],
+  },
+  {
+    id: "premium", slug: "premium-umrah-package", name: "Premium", stars: 5, images: ["/images/umrah.jpg", "/images/hajj.jpg"],
+    distance: "Closest to the Haram, many with Haram views",
+    summary: "5-star hotels closest to the Haram, with breakfast, for elderly parents or anyone who wants the shortest walk.",
+    includes: [...included, "Breakfast daily"], excludes: excluded.filter((x) => !x.startsWith("Meals")), fromPKR: null, sharing: "double", nights: 14, checked: null, departures: [],
+    hotels: [{ city: "Makkah", nights: 7, level: "5-star next to the Haram, many with Haram views" }, { city: "Madinah", nights: 7, level: "5-star next to Masjid an-Nabawi" }],
+  },
 ];
+
+export const umrahTierBySlug = (slug: string) => umrahTiers.find((t) => t.slug === slug);
+
+/** Sample 14-night Umrah plan, shared by the three tiers. */
+export const umrahItinerary: Day[] = [
+  { title: "Fly to Jeddah", text: "Fly from Pakistan in ihram (or change before the miqat). Transfer by road to your hotel in Makkah." },
+  { title: "Umrah", text: "Perform Umrah with guidance from our team if you wish: tawaf, sa'i and halq or taqsir." },
+  { title: "Prayers in Masjid al-Haram", text: "Days for prayer and worship in the Haram. Your hotel level decides the walk." },
+  { title: "Makkah ziyarat", text: "Guided visit to Jabal al-Nour, Jabal Thawr, Mina, Muzdalifah and Arafat." },
+  { title: "More days in Makkah", text: "Free days for worship. Optional second Umrah from Masjid Aisha (Taneem)." },
+  { title: "Travel to Madinah", text: "Road transfer to Madinah (or the Haramain train as an extra). Check in near Masjid an-Nabawi." },
+  { title: "Masjid an-Nabawi", text: "Prayers at the Prophet's Mosque. Ask us about booking a Riyad ul-Jannah visit through the official app." },
+  { title: "Madinah ziyarat", text: "Guided visit to Masjid Quba, Masjid al-Qiblatayn, Uhud and the Seven Mosques area." },
+  { title: "Fly home", text: "Transfer to Madinah airport, or back to Jeddah, for your flight to Pakistan." },
+];
+
+export const umrahTierFaqs = [
+  { q: "What does the room sharing mean for the price?", a: "Prices are per person. Quad means four people share a room, triple three and double two. The fewer people per room, the higher the price per person." },
+  { q: "Can I choose a different number of nights?", a: "Yes. The plan shows 14 nights, but we arrange 7, 21 and 28-night packages, or any length the visa allows." },
+  { q: "Can I mix hotel levels?", a: "Yes. Many families choose a closer hotel in Makkah and a more economical one in Madinah. Tell us in the WhatsApp message." },
+];
+
+/** Hajj: /umrah-packages/hajj-package */
+export const hajjPackage = {
+  slug: "hajj-package",
+  name: "Hajj",
+  images: ["/images/hajj.jpg", "/images/umrah.jpg"],
+  summary: "Private Hajj packages arranged through operators approved by Pakistan's Ministry of Religious Affairs, with a named adviser from registration to your return.",
+  nights: 30,
+  fromPKR: null as number | null,
+  priceBasis: "per person, sharing as quoted",
+  checked: null as string | null,
+  departures: [] as string[],
+  hotels: [
+    { city: "Makkah", nights: 15, level: "Hotel as per the approved package category" },
+    { city: "Mina and Arafat", nights: 5, level: "Tents as allotted by the Saudi authorities" },
+    { city: "Madinah", nights: 8, level: "Hotel near Masjid an-Nabawi" },
+  ] satisfies HotelStay[],
+  includes: ["Hajj visa", "Return flights", "Hotels in Makkah and Madinah", "Mina and Arafat services as allotted", "Transport between the holy sites", "Hajj training sessions before departure", "Qurbani if included in the package category"],
+  excludes: ["Personal expenses", "Meals not stated in the package", "Extra nights before or after the group dates", "Travel insurance (available on request)"],
+  itinerary: [
+    { title: "Hajj training", text: "Training sessions in Pakistan on the rites of Hajj, documents and what to pack." },
+    { title: "Arrive and Umrah", text: "Fly to Jeddah or Madinah. In Makkah, perform Umrah (Hajj Tamattu)." },
+    { title: "Days in Makkah", text: "Prayers in Masjid al-Haram while you wait for the days of Hajj." },
+    { title: "8 Dhul Hijjah: Mina", text: "Enter ihram for Hajj and move to the tents at Mina." },
+    { title: "9 Dhul Hijjah: Arafat", text: "The day of Arafat, then the night at Muzdalifah." },
+    { title: "10 Dhul Hijjah: Eid", text: "Rami at Jamarat al-Aqaba, qurbani, halq, and Tawaf al-Ifadah." },
+    { title: "11–13 Dhul Hijjah: Tashreeq", text: "Days at Mina with the stoning of the three Jamarat." },
+    { title: "Tawaf al-Wida and Madinah", text: "Farewell tawaf in Makkah, then travel to Madinah for prayers at Masjid an-Nabawi." },
+    { title: "Fly home", text: "Return flight to Pakistan." },
+  ] satisfies Day[],
+  faqs: [
+    { q: "How does private Hajj work in Pakistan?", a: "Private Hajj is arranged through Hajj Group Organisers approved by the Ministry of Religious Affairs, within the yearly quota. We confirm the current year's schedule, packages and deadlines when you contact us." },
+    { q: "When should I register?", a: "Registration usually opens months before Hajj and closes when the quota is full. Message us early so we can tell you this year's dates." },
+    { q: "Can women perform Hajj without a mahram?", a: "Saudi rules on this have changed in recent years and depend on age and group. We confirm the current rule for you." },
+  ],
+};
 
 export type UmrahPage = {
   slug: string;

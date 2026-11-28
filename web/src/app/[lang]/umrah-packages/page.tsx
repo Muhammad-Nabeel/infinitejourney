@@ -7,6 +7,8 @@ import { umrahFaqs, umrahPages, umrahTiers } from "@/data/umrah";
 import { UmrahQuote } from "@/components/UmrahQuote";
 import { Breadcrumbs, Faq, JsonLd, PageHero } from "@/components/ui";
 import { HowToBook, UmrahTiers } from "@/components/sections";
+import { PackageCard } from "@/components/PackageCard";
+import { hajjView, internationalTours } from "@/lib/packages";
 
 export async function generateMetadata() {
   return pageMeta({
@@ -29,7 +31,7 @@ export default async function UmrahPage() {
 
   return (
     <>
-      <JsonLd data={umrahTiers.map((tier) => productSchema({ name: `${tier.name} Umrah package (${tier.stars}-star, ${tier.nights} nights)`, description: `${tier.distance}. Includes ${tier.includes.join(", ")}.`, image: "/images/umrah.jpg", path: "/umrah-packages", pricePKR: tier.fromPKR }))} />
+      <JsonLd data={umrahTiers.map((tier) => productSchema({ name: `${tier.name} Umrah package (${tier.stars}-star, ${tier.nights} nights)`, description: `${tier.distance}. Includes ${tier.includes.join(", ")}.`, image: "/images/umrah.jpg", path: `/umrah-packages/${tier.slug}`, pricePKR: tier.fromPKR }))} />
       <Breadcrumbs locale={locale} items={[{ name: t.common.home, path: "/" }, { name: t.nav.umrah, path: "/umrah-packages" }]} />
       <PageHero title="Umrah Packages from Pakistan" sub="Visa, flights, hotels near the Haram and transport, planned by a named adviser in DHA Lahore. Every price is per person and states the room sharing." image="/images/umrah.jpg">
         <a href="#quote" className="btn-primary">{t.common.getQuote}</a>
@@ -38,6 +40,15 @@ export default async function UmrahPage() {
       <UmrahTiers t={t} locale={locale} />
 
       <section className="section container-page">
+        <h2 className="h2 mb-6">Hajj and Islamic heritage tours</h2>
+        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {[hajjView(), ...internationalTours().filter((p) => p.badge === "Islamic heritage")].map((p) => (
+            <li key={p.key} data-reveal><PackageCard p={p} locale={locale} /></li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="section container-page pt-0">
         <h2 className="h2 mb-6">Find your Umrah package</h2>
         <div className="grid gap-8 md:grid-cols-3">
           {groups.map((g) => (

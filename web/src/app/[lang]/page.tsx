@@ -2,9 +2,11 @@ import Image from "next/image";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { pageMeta } from "@/lib/seo";
 import { searchOptions } from "@/lib/search-props";
+import { homeFaqs } from "@/data/faqs";
 import { SearchBox } from "@/components/client/SearchBox";
 import { Reviews } from "@/components/Reviews";
-import { AirlineLogos, DealsStrip, Destinations, HowToBook, LatestPosts, NewsletterSection, ToolsGrid, TrustStrip, UmrahTiers, WhyUs } from "@/components/sections";
+import { Faq } from "@/components/ui";
+import { HowToBook, PopularRoutes, ToursGrid, TrustStrip, UmrahTiers } from "@/components/sections";
 
 export async function generateMetadata() {
   const locale = await getLocale();
@@ -17,36 +19,34 @@ export async function generateMetadata() {
   });
 }
 
+// Order (brief): hero + tabbed search → trust strip → Umrah tiers → tours → popular routes
+// → Google reviews → how to book → FAQ → footer.
 export default async function Home() {
   const t = await getDictionary();
   const locale = await getLocale();
 
   return (
     <>
-      {/* Hero: one photo instead of a loader and two videos (plan: load in under 2.5s on 4G) */}
+      {/* One photo, no loader or background video (plan: under 2.5s on 4G) */}
       <section className="relative isolate overflow-hidden bg-navy-900 text-white">
         <Image src="/images/umrah.jpg" alt="" fill priority sizes="100vw" className="-z-10 object-cover opacity-40" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-b from-navy-950/70 via-navy-900/60 to-navy-900" />
-        <div className="container-page pt-12 pb-10 sm:pt-20 sm:pb-16">
+        <div className="container-page pt-10 pb-10 sm:pt-20 sm:pb-16">
           <h1 className="max-w-3xl text-3xl font-bold tracking-tight sm:text-5xl">{t.hero.h1}</h1>
           <p className="mt-4 max-w-2xl text-lg text-white/85">{t.hero.sub}</p>
           <div className="mt-8">
-            <SearchBox t={t.search} locale={locale} {...searchOptions} />
+            <SearchBox t={t.search} locale={locale} {...searchOptions} tabs={["flights", "umrah", "visa", "hotels"]} />
           </div>
         </div>
       </section>
 
       <TrustStrip t={t} />
-      <DealsStrip t={t} locale={locale} />
       <UmrahTiers t={t} locale={locale} />
-      <Destinations t={t} locale={locale} />
-      <WhyUs t={t} />
-      <HowToBook t={t} />
-      <ToolsGrid t={t} locale={locale} />
+      <ToursGrid t={t} locale={locale} />
+      <PopularRoutes t={t} locale={locale} />
       <Reviews title={t.home.reviewsTitle} />
-      <AirlineLogos t={t} locale={locale} />
-      <LatestPosts t={t} locale={locale} />
-      <NewsletterSection t={t} />
+      <HowToBook t={t} />
+      <Faq title={t.common.faq} faqs={homeFaqs} />
     </>
   );
 }

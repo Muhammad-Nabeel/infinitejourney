@@ -1,18 +1,20 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Calculator, CircleCheck, Luggage, Stamp, Ticket, Users } from "lucide-react";
+import { ArrowRight, BadgeCheck, Calculator, Luggage, Plane, Stamp, Ticket } from "lucide-react";
 import type { Dictionary } from "@/lib/dictionaries/en";
 import { href, type Locale } from "@/lib/i18n";
 import { site } from "@/lib/site";
 import { waLink } from "@/lib/whatsapp";
 import { activeDeals } from "@/data/deals";
-import { umrahTiers } from "@/data/umrah";
 import { airlines } from "@/data/airlines";
 import { posts } from "@/data/blog";
-import { CardLink, Photo, SectionTitle } from "./ui";
+import { routes, routeSlug } from "@/data/routes";
+import { routePath, routeView } from "@/lib/route-helpers";
+import { internationalTours, umrahPackages } from "@/lib/packages";
+import { CardLink, SectionTitle } from "./ui";
 import { Price } from "./client/switchers";
-import { Newsletter } from "./client/Newsletter";
 import { WhatsAppIcon } from "./brand-icons";
+import { PackageCard } from "./PackageCard";
 import { getGoogleReviews, Stars } from "./Reviews";
 
 /* ---------------- Trust strip: proof, not claims ---------------- */
@@ -72,35 +74,15 @@ export function DealsStrip({ t, locale, showEmpty = false }: { t: Dictionary; lo
   );
 }
 
-/* ---------------- Umrah tiers ---------------- */
+/* ---------------- Umrah tiers: cards link to each tier's package page ---------------- */
 export function UmrahTiers({ t, locale }: { t: Dictionary; locale: Locale }) {
   return (
     <section className="section bg-sand">
       <div className="container-page">
-        <SectionTitle title={t.home.umrahTitle} sub={t.home.umrahSub} action={<Link href={href(locale, "/umrah-packages")} className="font-semibold text-brand-dark hover:underline">{t.common.viewAll} →</Link>} />
-        <ul className="grid gap-6 md:grid-cols-3">
-          {umrahTiers.map((tier) => (
-            <li key={tier.id} className={`card flex flex-col p-6 ${tier.id === "standard" ? "ring-2 ring-brand" : ""}`}>
-              <div className="flex items-center justify-between">
-                <h3 className="text-xl font-bold">{tier.name}</h3>
-                <span className="text-amber-500" aria-label={`${tier.stars}-star hotels`}>{"★".repeat(tier.stars)}</span>
-              </div>
-              <p className="mt-1 text-sm text-slate-600">{tier.nights} {t.common.nights} · {tier.stars}-star hotels</p>
-              <p className="mt-3 text-sm">{tier.distance}</p>
-              <ul className="mt-4 space-y-1.5 text-sm">
-                {tier.includes.map((i) => (
-                  <li key={i} className="flex gap-2"><CircleCheck className="mt-0.5 size-4 shrink-0 text-wa-dark" aria-hidden /> {i}</li>
-                ))}
-              </ul>
-              <div className="mt-auto pt-5">
-                {tier.fromPKR ? (
-                  <p className="text-2xl font-bold">{t.common.from} <Price pkr={tier.fromPKR} /> <span className="block text-xs font-normal text-slate-500">{t.common.perPerson}, {tier.sharing} sharing{tier.checked ? ` · checked ${tier.checked}` : ""}</span></p>
-                ) : (
-                  <p className="font-semibold text-slate-700">{t.common.askPrice}</p>
-                )}
-                <Link href={`${href(locale, "/umrah-packages")}#quote`} className="btn-primary mt-4 w-full">{t.common.getQuote}</Link>
-              </div>
-            </li>
+        <SectionTitle title={t.home.umrahTitle} sub={t.home.umrahSub} action={<ViewAll href={href(locale, "/umrah-packages")} label={t.common.viewAll} />} />
+        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {umrahPackages().map((p) => (
+            <li key={p.key} data-reveal><PackageCard p={p} locale={locale} cta="View package" /></li>
           ))}
         </ul>
       </div>
@@ -108,44 +90,15 @@ export function UmrahTiers({ t, locale }: { t: Dictionary; locale: Locale }) {
   );
 }
 
-/* ---------------- Popular destinations ---------------- */
-const intlDest = [
-  { name: "Dubai", path: "/flights/lahore-to-dubai", image: "/images/dubai.jpg" },
-  { name: "Jeddah", path: "/flights/lahore-to-jeddah", image: "/images/umrah.jpg" },
-  { name: "London", path: "/flights/islamabad-to-london", image: "/images/london.jpg" },
-  { name: "Istanbul", path: "/flights/lahore-to-istanbul", image: "/images/turkey.jpg" },
-  { name: "Kuala Lumpur", path: "/flights/lahore-to-kuala-lumpur", image: "/images/malaysia.jpg" },
-  { name: "Bangkok", path: "/flights/lahore-to-bangkok", image: "/images/thailand.jpg" },
-];
-const domDest = [
-  { name: "Karachi → Lahore", path: "/flights/karachi-to-lahore" },
-  { name: "Karachi → Islamabad", path: "/flights/karachi-to-islamabad" },
-  { name: "Islamabad → Skardu", path: "/flights/islamabad-to-skardu" },
-  { name: "Islamabad → Gilgit", path: "/flights/islamabad-to-gilgit" },
-  { name: "Hunza tour", path: "/tours/pakistan/hunza" },
-  { name: "Skardu tour", path: "/tours/pakistan/skardu" },
-];
-
-export function Destinations({ t, locale }: { t: Dictionary; locale: Locale }) {
+/* ---------------- Tours grid ---------------- */
+export function ToursGrid({ t, locale, title = "Tour packages" }: { t: Dictionary; locale: Locale; title?: string }) {
   return (
     <section className="section">
       <div className="container-page">
-        <SectionTitle title={t.home.destTitle} />
-        <h3 className="mb-3 font-semibold text-slate-600">{t.home.international}</h3>
-        <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
-          {intlDest.map((d) => (
-            <li key={d.path}>
-              <Link href={href(locale, d.path)} className="group relative block overflow-hidden rounded-[var(--radius-card)]">
-                <Photo src={d.image} alt={d.name} className="aspect-[3/4] w-full transition group-hover:scale-105" sizes="(max-width: 768px) 50vw, 16vw" />
-                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent p-3 pt-10 font-semibold text-white">{d.name}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <h3 className="mt-8 mb-3 font-semibold text-slate-600">{t.home.domestic}</h3>
-        <ul className="flex flex-wrap gap-2">
-          {domDest.map((d) => (
-            <li key={d.path}><Link href={href(locale, d.path)} className="inline-block rounded-full border border-slate-300 px-4 py-2 text-sm font-medium hover:border-brand hover:text-brand-dark">{d.name}</Link></li>
+        <SectionTitle title={title} sub="Islamic heritage tours and family holidays, each with a day-by-day plan, hotels and what's included." action={<ViewAll href={href(locale, "/tours")} label={t.common.viewAll} />} />
+        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {internationalTours().filter((p) => p.images.length).map((p) => (
+            <li key={p.key} data-reveal><PackageCard p={p} locale={locale} /></li>
           ))}
         </ul>
       </div>
@@ -153,6 +106,46 @@ export function Destinations({ t, locale }: { t: Dictionary; locale: Locale }) {
   );
 }
 
+/* ---------------- Popular routes ---------------- */
+const popular = ["lahore-to-dubai", "lahore-to-jeddah", "karachi-to-jeddah", "islamabad-to-london", "karachi-to-lahore", "islamabad-to-skardu", "karachi-to-dubai", "lahore-to-istanbul"];
+
+export function PopularRoutes({ t, locale }: { t: Dictionary; locale: Locale }) {
+  const list = popular.map((s) => routes.find((r) => routeSlug(r) === s)).filter((r): r is NonNullable<typeof r> => Boolean(r));
+  return (
+    <section className="section bg-sand">
+      <div className="container-page">
+        <SectionTitle title="Popular routes" sub="Airlines, flight times and the cheapest months for each route. Ask for today's fare on WhatsApp." action={<ViewAll href={href(locale, "/flights")} label={t.common.viewAll} />} />
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {list.map((r) => {
+            const v = routeView(r);
+            return (
+              <li key={routeSlug(r)} data-reveal>
+                <Link href={href(locale, routePath(r))} className="card group flex h-full flex-col p-5 transition duration-300 hover:-translate-y-1 hover:shadow-[0_14px_30px_-12px_rgba(0,31,63,0.35)]">
+                  <span className="flex items-center gap-2 text-lg font-semibold">
+                    {v.from.name} <Plane className="size-4 text-brand rtl:-scale-x-100" aria-hidden /> {v.to.name}
+                  </span>
+                  <span className="mt-1 text-sm text-slate-600" dir="ltr">{v.from.airport} → {v.to.airport}{r.duration ? ` · ${r.duration}` : ""}</span>
+                  <span className="mt-1 text-sm text-slate-600">{v.stopsText}{v.airlineRows.length ? ` · ${v.airlineRows.length} airline${v.airlineRows.length > 1 ? "s" : ""}` : ""}</span>
+                  <span className="mt-auto flex items-center gap-1 pt-4 text-sm font-semibold text-accent">
+                    {r.fareFromPKR ? <>{t.common.from} <Price pkr={r.fareFromPKR} /></> : "Today's fare"} <ArrowRight className="size-4 transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" aria-hidden />
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function ViewAll({ href: to, label }: { href: string; label: string }) {
+  return (
+    <Link href={to} className="link-arrow inline-flex items-center gap-1 font-semibold text-brand-dark">
+      {label} <ArrowRight className="btn-arrow size-4" aria-hidden />
+    </Link>
+  );
+}
 /* ---------------- Why us / How to book ---------------- */
 export function WhyUs({ t }: { t: Dictionary }) {
   return (
@@ -180,7 +173,7 @@ export function HowToBook({ t }: { t: Dictionary }) {
         <h2 className="h2 mb-8">{t.home.howTitle}</h2>
         <ol className="grid gap-6 md:grid-cols-4">
           {t.how.map((s, i) => (
-            <li key={s.title} className="card p-6">
+            <li key={s.title} className="card p-6" data-reveal>
               <span className="flex size-10 items-center justify-center rounded-full bg-brand text-lg font-bold text-white">{i + 1}</span>
               <h3 className="mt-4 text-lg font-semibold">{s.title}</h3>
               <p className="mt-1 text-slate-600">{s.text}</p>
@@ -259,24 +252,6 @@ export function LatestPosts({ t, locale, limit = 4 }: { t: Dictionary; locale: L
             </li>
           ))}
         </ul>
-      </div>
-    </section>
-  );
-}
-
-/* ---------------- Newsletter / fare alerts ---------------- */
-export function NewsletterSection({ t }: { t: Dictionary }) {
-  return (
-    <section className="section bg-brand text-white">
-      <div className="container-page flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
-        <div className="flex items-start gap-4">
-          <Users className="mt-1 size-8 shrink-0" aria-hidden />
-          <div>
-            <h2 className="h2">{t.home.newsTitle}</h2>
-            <p className="mt-1 text-white/85">{t.home.newsSub}</p>
-          </div>
-        </div>
-        <Newsletter placeholder={t.common.emailOrPhone} button={t.common.subscribe} thanks={t.common.thanks} error={t.common.error} />
       </div>
     </section>
   );

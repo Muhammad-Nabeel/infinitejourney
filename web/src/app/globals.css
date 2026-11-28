@@ -10,7 +10,11 @@
   --color-brand-dark: #1565c0;
   --color-sand: #f6f3ee;
   --color-wa: #25d366;
-  --color-wa-dark: #128c4b;
+  --color-wa-dark: #0f7a41; /* white text on this = 5.3:1 */
+  /* One warm accent for prices and primary buttons. #b4500e on white = 5.1:1 contrast. */
+  --color-accent: #b4500e;
+  --color-accent-bright: #cc5c12;
+  --color-accent-soft: #fdf1e7;
 
   --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
   --font-urdu: var(--font-nastaliq), var(--font-poppins), serif;
@@ -45,16 +49,50 @@ html[lang="ur"] :where(h1, h2, h3) {
   .card {
     @apply rounded-[var(--radius-card)] border border-slate-200 bg-white shadow-sm;
   }
+  /* Buttons brighten on hover; an arrow inside (.btn-arrow) moves forward. */
   .btn-primary,
+  .btn-accent,
   .btn-wa,
   .btn-outline {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 font-semibold transition duration-200 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60;
   }
   .btn-primary {
-    @apply bg-brand text-white hover:bg-brand-dark;
+    @apply bg-accent text-white shadow-sm hover:bg-accent-bright hover:shadow-md;
+  }
+  .btn-accent {
+    @apply bg-accent text-white shadow-sm hover:bg-accent-bright hover:shadow-md;
   }
   .btn-wa {
-    @apply bg-wa text-white hover:bg-wa-dark;
+    @apply bg-wa-dark text-white shadow-sm hover:shadow-md;
+  }
+  .btn-arrow {
+    @apply transition-transform duration-200;
+  }
+  :where(.btn-primary, .btn-accent, .btn-wa, .btn-outline, .link-arrow):hover .btn-arrow {
+    transform: translateX(4px);
+  }
+  [dir="rtl"] :where(.btn-primary, .btn-accent, .btn-wa, .btn-outline, .link-arrow):hover .btn-arrow {
+    transform: translateX(-4px) rotate(180deg);
+  }
+  [dir="rtl"] .btn-arrow {
+    transform: rotate(180deg);
+  }
+
+  /* Nav links: sliding underline */
+  .nav-link {
+    @apply relative;
+  }
+  .nav-link::after {
+    content: "";
+    @apply absolute inset-x-3 bottom-0.5 h-0.5 origin-left scale-x-0 rounded-full bg-brand transition-transform duration-300;
+  }
+  [dir="rtl"] .nav-link::after {
+    transform-origin: right;
+  }
+  .nav-link:hover::after,
+  .nav-link:focus-visible::after,
+  .nav-link[aria-current="page"]::after {
+    @apply scale-x-100;
   }
   .btn-outline {
     @apply border border-current hover:bg-navy-900 hover:text-white;
@@ -82,5 +120,48 @@ html[lang="ur"] :where(h1, h2, h3) {
   }
   .prose-ij a {
     @apply text-brand-dark underline;
+  }
+}
+
+/*
+ * Scroll reveal. Content is visible by default; the RevealObserver only marks
+ * elements that start BELOW the screen as "pending", then shows each once.
+ * 0.4s max, runs once, a fail-safe reveals everything, and it is off entirely
+ * for reduced-motion users (the observer never runs and no CSS hides anything).
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal="pending"] {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  [data-reveal="shown"] {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.4s ease-out, transform 0.4s ease-out;
+  }
+}
+
+/* Reduced motion: no transforms, zooms or smooth scrolling anywhere. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .group:hover .group-hover\:scale-105,
+  .hover\:-translate-y-1\.5:hover {
+    transform: none !important;
+  }
+}
+
+/* Phones: room for the sticky WhatsApp/Call bar */
+@media (max-width: 639px) {
+  body {
+    padding-bottom: calc(4.25rem + env(safe-area-inset-bottom, 0px));
   }
 }

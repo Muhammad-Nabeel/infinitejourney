@@ -111,36 +111,6 @@
   </footer>
 
   <script>
-    // Infinite loop carousel
-    function initCarousel(carouselId) {
-      const carousel = document.getElementById(carouselId);
-      const track = carousel.querySelector(".carousel-track");
-      const cards = carousel.querySelectorAll(".tour-card");
-
-      // Clone the first 3 cards and append them to the end
-      for (let i = 0; i < 3; i++) {
-        track.appendChild(cards[i].cloneNode(true));
-      }
-
-      let index = 0;
-      function moveCarousel() {
-        index++;
-        track.style.transition = "transform 0.8s ease-in-out";
-        track.style.transform = `translateX(-${index * (cards[0].offsetWidth + 20)}px)`;
-
-        if (index >= cards.length) {
-          setTimeout(() => {
-            track.style.transition = "none";
-            track.style.transform = "translateX(0)";
-            index = 0;
-          }, 800);
-        }
-      }
-      setInterval(moveCarousel, 3000);
-    }
-    initCarousel("islamicCarousel");
-    initCarousel("worldCarousel");
-
     const toggle = document.getElementById('menu-toggle');
     const navbar = document.getElementById('navbar');
     toggle.addEventListener('click', () => navbar.classList.toggle('active'));

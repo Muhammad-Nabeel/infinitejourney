@@ -3,7 +3,7 @@ import { abs } from "@/lib/seo";
 import { href, locales } from "@/lib/i18n";
 import { routes, routeSlug } from "@/data/routes";
 import { airlines } from "@/data/airlines";
-import { umrahPages } from "@/data/umrah";
+import { hajjPackage, umrahPages, umrahTiers } from "@/data/umrah";
 import { visas } from "@/data/visas";
 import { tours, tourHref } from "@/data/tours";
 import { posts } from "@/data/blog";
@@ -26,6 +26,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/blog", priority: 0.6 },
     { path: "/about-us", priority: 0.5 },
     { path: "/contact", priority: 0.5 },
+    ...umrahTiers.map((t) => ({ path: `/umrah-packages/${t.slug}`, priority: 0.9 })),
+    { path: `/umrah-packages/${hajjPackage.slug}`, priority: 0.85 },
     ...umrahPages.map((p) => ({ path: `/umrah-packages/${p.slug}`, priority: 0.85 })),
     // Route pages only once they have a hand-written intro (others are noindex)
     ...routes.filter((r) => r.intro?.length).map((r) => ({ path: `/flights/${routeSlug(r)}`, priority: 0.8 })),

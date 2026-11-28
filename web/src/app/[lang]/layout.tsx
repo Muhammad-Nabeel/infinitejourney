@@ -9,6 +9,8 @@ import { travelAgencySchema } from "@/lib/seo";
 import { TopBar, Header, Footer } from "@/components/Chrome";
 import { WhatsAppFloat } from "@/components/client/WhatsAppFloat";
 import { Analytics } from "@/components/client/Analytics";
+import { MobileActionBar } from "@/components/client/MobileActionBar";
+import { RevealObserver } from "@/components/client/RevealObserver";
 import { JsonLd } from "@/components/ui";
 import { getGoogleReviews } from "@/components/Reviews";
 
@@ -46,6 +48,8 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <main id="main" className="flex-1">{children}</main>
         <Footer t={t} locale={lang} />
         <WhatsAppFloat label={t.top.whatsapp} />
+        <MobileActionBar phone={site.phoneE164} phoneLabel={site.phoneDisplay} callLabel={t.top.call} waLabel={t.top.whatsapp} />
+        <RevealObserver />
         <Analytics />
       </body>
     </html>

@@ -2,7 +2,8 @@ import { notFound } from "next/navigation";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { pageMeta } from "@/lib/seo";
 import { tourBySlug, tours } from "@/data/tours";
-import { TourDetail } from "@/components/TourDetail";
+import { domesticTours, tourPackage } from "@/lib/packages";
+import { PackageDetail } from "@/components/PackageDetail";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => tours.filter((t) => t.domestic).map((t) => ({ slug: t.slug }));
@@ -16,5 +17,6 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/tours/paki
 export default async function DomesticTourPage({ params }: PageProps<"/[lang]/tours/pakistan/[slug]">) {
   const tour = tourBySlug((await params).slug, true);
   if (!tour) notFound();
-  return <TourDetail tour={tour} t={await getDictionary()} locale={await getLocale()} />;
+  const p = tourPackage(tour);
+  return <PackageDetail p={p} t={await getDictionary()} locale={await getLocale()} related={domesticTours().filter((x) => x.key !== p.key)} />;
 }

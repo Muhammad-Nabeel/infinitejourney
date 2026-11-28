@@ -33,6 +33,8 @@ The `src/data` files have the same shape as CMS tables, so moving them into Sani
 - A route without an `intro` is live for visitors but marked **noindex** and left out of the sitemap. This follows the plan's rule against thin pages. Write a 300 to 600 word intro by hand and the page gets indexed.
 - `fareFromPKR` must be a **real** fare, with the date it was checked in `fareChecked`. While it is `null`, the page shows "Ask for today's fare".
 
+**Package pages** (`/tours/{slug}`, `/umrah-packages/{tier}-umrah-package`, `/umrah-packages/hajj-package`) are built from `tours.ts` and `umrah.ts`. Each package has `images` (the first is the cover; add real trip photos), `nights`, `hotels`, `includes`, `excludes`, `itinerary` (day by day), `departures` (real group dates, `YYYY-MM-DD`) and `faqs`. Cards link to these pages, and each page's WhatsApp button fills in the package name, date and number of travellers.
+
 **Show prices.** Set `fromPKR`, `sharing` and `checked` on the Umrah tiers (`umrah.ts`) or on tours. Every price shows "per person" and the room sharing.
 
 **Add a deal.** Add a row to `deals.ts`. Expired deals hide themselves.

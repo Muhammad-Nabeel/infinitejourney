@@ -2,7 +2,8 @@ import { notFound } from "next/navigation";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { pageMeta } from "@/lib/seo";
 import { tourBySlug, tours } from "@/data/tours";
-import { TourDetail } from "@/components/TourDetail";
+import { internationalTours, tourPackage, umrahPackages } from "@/lib/packages";
+import { PackageDetail } from "@/components/PackageDetail";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => tours.filter((t) => !t.domestic).map((t) => ({ slug: t.slug }));
@@ -10,11 +11,14 @@ export const generateStaticParams = () => tours.filter((t) => !t.domestic).map((
 export async function generateMetadata({ params }: PageProps<"/[lang]/tours/[slug]">) {
   const tour = tourBySlug((await params).slug, false);
   if (!tour) return {};
-  return pageMeta({ locale: await getLocale(), path: `/tours/${tour.slug}`, title: `${tour.name} Tour Packages from Pakistan`, description: `${tour.summary} Best time: ${tour.bestTime}. Get a quote on WhatsApp.`, image: tour.image || undefined });
+  const p = tourPackage(tour);
+  return pageMeta({ locale: await getLocale(), path: p.path, title: `${tour.name} Tour Package from Pakistan: ${p.durationLabel}`, description: `${tour.summary} Day-by-day plan, hotels and what's included. Ask for the price on WhatsApp.`, image: p.images[0] });
 }
 
 export default async function TourPage({ params }: PageProps<"/[lang]/tours/[slug]">) {
   const tour = tourBySlug((await params).slug, false);
   if (!tour) notFound();
-  return <TourDetail tour={tour} t={await getDictionary()} locale={await getLocale()} />;
+  const p = tourPackage(tour);
+  const related = [...internationalTours().filter((x) => x.key !== p.key && (tour.islamic ? x.badge === p.badge : true)), ...umrahPackages()];
+  return <PackageDetail p={p} t={await getDictionary()} locale={await getLocale()} related={related} />;
 }

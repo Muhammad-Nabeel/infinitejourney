@@ -2302,6 +2302,26 @@ nav ul li a:hover {
   border: 0;
 }
 
+/* Tour cards: responsive grid instead of the auto-scrolling carousel.
+   The carousel cloned cards (duplicates) and its min-width:100% + margins
+   made cards wider than the phone screen. */
+.carousel {
+  overflow: visible;
+}
+.carousel-track {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 16px;
+  transform: none !important;
+}
+.carousel-track .tour-card {
+  min-width: 0 !important;
+  margin: 0;
+}
+
 /* Newsletter form status */
 .newsletter-status {
   margin-top: 8px;

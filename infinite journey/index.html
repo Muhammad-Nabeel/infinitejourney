@@ -420,31 +420,6 @@
     <img src="infinite logo white.png" alt="Infinite Journey logo">
   </div>
 </section>
-<!-- customer suppoert section -->
-<section class="customer-support">
-  <h2 class="choose-title">Customer Support</h2>
-  <div class="choose-container">
-    
-    <div class="choose-box">
-      <img src="customer_11zon.jpg" alt="24/7 Customer Support">
-      <h3>24/7 Customer Support</h3>
-      <p>We’re always available to assist you anytime, anywhere.</p>
-    </div>
-
-    <div class="choose-box">
-      <img src="refund_11zon.jpg" alt="Refunds within 7 Days">
-      <h3>Refunds within 7 Days</h3>
-      <p>Quick and hassle-free refund process for your peace of mind.</p>
-    </div>
-  
-    <div class="choose-box">
-      <img src="secure_11zon.jpg" alt="Secure Transaction">
-      <h3>Secure Transaction Guaranteed</h3>
-      <p>Your payments are 100% safe with end-to-end encryption.</p>
-    </div>
-
-  </div>
-</section>
 <!-- infinite journey stats  -->
  <section class="ij-stats-section">
     <div class="ij-stats-grid">
@@ -855,40 +830,6 @@ document.addEventListener("DOMContentLoaded", () => {
 </script>
 
 
-<!-- tours animation  -->
- <script>
-    // Infinite loop carousel function
-    function initCarousel(carouselId) {
-      const carousel = document.getElementById(carouselId);
-      const track = carousel.querySelector(".carousel-track");
-      let cards = carousel.querySelectorAll(".tour-card");
-
-      // Clone first 3 cards and append to the end
-      for (let i = 0; i < 3; i++) {
-        track.appendChild(cards[i].cloneNode(true));
-      }
-
-      let index = 0;
-      function moveCarousel() {
-        index++;
-        track.style.transition = "transform 0.8s ease-in-out";
-        track.style.transform = `translateX(-${index * (cards[0].offsetWidth + 20)}px)`;
-
-        if (index >= cards.length) {
-          setTimeout(() => {
-            track.style.transition = "none";
-            track.style.transform = "translateX(0)";
-            index = 0;
-          }, 800);
-        }
-      }
-
-      setInterval(moveCarousel, 3000);
-    }
-
-    initCarousel("islamicCarousel");
-    initCarousel("worldCarousel");
-  </script>
   <!-- scrooll animation for travel experience -->
    <script>
 document.addEventListener("DOMContentLoaded", function () {

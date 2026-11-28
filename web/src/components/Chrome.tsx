@@ -7,6 +7,8 @@ import { site, fullAddress } from "@/lib/site";
 import { waLink } from "@/lib/whatsapp";
 import { FacebookIcon, InstagramIcon, LinkedinIcon, WhatsAppIcon } from "./brand-icons";
 import { CurrencySwitch, LangSwitch } from "./client/switchers";
+import { ScrollHeader } from "./client/ScrollHeader";
+import { Newsletter } from "./client/Newsletter";
 
 export function TopBar({ t, locale }: { t: Dictionary; locale: Locale }) {
   return (
@@ -50,17 +52,17 @@ export function Header({ t, locale }: { t: Dictionary; locale: Locale }) {
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur" style={{ top: "env(safe-area-inset-top, 0px)" }}>
-      <div className="container-page flex items-center gap-4 py-2">
+    <ScrollHeader>
+      <div className="container-page flex items-center gap-4 py-2.5 transition-[padding] duration-300 group-data-[scrolled=true]/header:py-1">
         <Link href={L("/")} className="shrink-0" aria-label={`${site.name} home`}>
-          <Image src="/images/logo.png" alt={`${site.name} logo`} width={266} height={158} className="h-12 w-auto sm:h-14" priority />
+          <Image src="/images/logo.png" alt={`${site.name} logo`} width={266} height={158} className="h-12 w-auto transition-[height] duration-300 sm:h-14 group-data-[scrolled=true]/header:h-10 sm:group-data-[scrolled=true]/header:h-11" priority />
         </Link>
 
         <nav aria-label="Services" className="-mx-1 hidden flex-1 lg:block">
           <ul className="flex items-center justify-center gap-1">
             {tabs.map(({ label, path, Icon }) => (
               <li key={path}>
-                <Link href={L(path)} className="flex flex-col items-center gap-0.5 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-brand-dark">
+                <Link href={L(path)} className="nav-link flex flex-col items-center gap-0.5 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-700 hover:text-brand-dark">
                   <Icon className="size-5" aria-hidden />
                   {label}
                 </Link>
@@ -112,7 +114,7 @@ export function Header({ t, locale }: { t: Dictionary; locale: Locale }) {
           ))}
         </ul>
       </nav>
-    </header>
+    </ScrollHeader>
   );
 }
 
@@ -125,6 +127,15 @@ export function Footer({ t, locale }: { t: Dictionary; locale: Locale }) {
   ];
   return (
     <footer className="bg-navy-950 text-white/85" style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
+      <div className="border-b border-white/10">
+        <div className="container-page flex flex-col items-start justify-between gap-5 py-10 lg:flex-row lg:items-center">
+          <div>
+            <h2 className="text-xl font-bold text-white">{t.home.newsTitle}</h2>
+            <p className="mt-1 text-sm">{t.home.newsSub}</p>
+          </div>
+          <Newsletter placeholder={t.common.emailOrPhone} button={t.common.subscribe} thanks={t.common.thanks} error={t.common.error} />
+        </div>
+      </div>
       <div className="container-page grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-5">
         <div className="lg:col-span-2">
           <Image src="/images/logo-white.png" alt={`${site.name} logo`} width={532} height={318} className="h-20 w-auto" />
