@@ -22,14 +22,26 @@ export type Lead = {
 export type NewLead = Omit<Lead, "id" | "created_at" | "status">;
 
 /*
- * Storage: Supabase (PostgreSQL) when SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY
- * are set (see supabase/schema.sql). Otherwise a local JSON file, which is fine
- * for development and for a single VPS, but NOT for Vercel (read-only disk).
+ * Storage, in order of preference:
+ * 1. Supabase (PostgreSQL) when SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are set (see supabase/schema.sql).
+ * 2. Netlify Blobs when running on Netlify (no setup needed; Netlify's disk is read-only).
+ * 3. A local JSON file (.data/leads.json) for development or a single VPS.
  */
 const sbUrl = process.env.SUPABASE_URL;
 const sbKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const useSupabase = Boolean(sbUrl && sbKey);
 const file = path.join(process.cwd(), ".data", "leads.json");
+
+/** Netlify Blobs store, or null when not running on Netlify. */
+async function blobStore() {
+  if (useSupabase) return null;
+  try {
+    const { getStore } = await import("@netlify/blobs");
+    return getStore({ name: "leads", consistency: "strong" });
+  } catch {
+    return null; // MissingBlobsEnvironmentError: not on Netlify
+  }
+}
 
 async function sb(pathAndQuery: string, init: RequestInit = {}) {
   const res = await fetch(`${sbUrl}/rest/v1/${pathAndQuery}`, {
@@ -62,8 +74,11 @@ async function writeFile(leads: Lead[]) {
 
 export async function saveLead(input: NewLead): Promise<Lead> {
   const lead: Lead = { ...input, id: randomUUID(), created_at: new Date().toISOString(), status: "new" };
+  const store = await blobStore();
   if (useSupabase) {
     await sb("leads", { method: "POST", body: JSON.stringify(lead) });
+  } else if (store) {
+    await store.setJSON(lead.id, lead);
   } else {
     const all = await readFile();
     all.unshift(lead);
@@ -75,12 +90,24 @@ export async function saveLead(input: NewLead): Promise<Lead> {
 
 export async function listLeads(): Promise<Lead[]> {
   if (useSupabase) return (await sb("leads?select=*&order=created_at.desc&limit=500")) as Lead[];
+  const store = await blobStore();
+  if (store) {
+    const { blobs } = await store.list();
+    const leads = await Promise.all(blobs.map((b) => store.get(b.key, { type: "json" }) as Promise<Lead | null>));
+    return leads.filter((l): l is Lead => Boolean(l)).sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 500);
+  }
   return readFile();
 }
 
 export async function setLeadStatus(id: string, status: LeadStatus) {
   if (useSupabase) {
     await sb(`leads?id=eq.${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify({ status }) });
+    return;
+  }
+  const store = await blobStore();
+  if (store) {
+    const lead = (await store.get(id, { type: "json" })) as Lead | null;
+    if (lead) await store.setJSON(id, { ...lead, status });
     return;
   }
   const all = await readFile();
