@@ -9,6 +9,11 @@
 [build.environment]
   NODE_VERSION = "22"
 
+# Netlify's Next.js runtime (server rendering, API routes, proxy, images).
+# Declared explicitly: without it Netlify publishes the raw .next folder and every page 404s.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
 # Deploy previews and branch deploys must never be indexed by Google.
 [context.deploy-preview.environment]
   NEXT_PUBLIC_NOINDEX = "1"
