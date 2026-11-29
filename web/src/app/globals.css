@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Brand: dark navy and white (from the current site), with a bright blue accent. */
+/* Brand: dark navy and white with the logo's sky blue (no orange). */
 @theme {
   --color-navy-950: #00142a;
   --color-navy-900: #001f3f;
@@ -11,10 +11,11 @@
   --color-sand: #f6f3ee;
   --color-wa: #25d366;
   --color-wa-dark: #0f7a41; /* white text on this = 5.3:1 */
-  /* One warm accent for prices and primary buttons. #b4500e on white = 5.1:1 contrast. */
-  --color-accent: #b4500e;
-  --color-accent-bright: #cc5c12;
-  --color-accent-soft: #fdf1e7;
+  /* Sky blue from the logo's globe, for prices and primary buttons.
+     #0f7cc0 is a slightly deeper shade of the logo's #1a88cc so white button text stays readable (4.5:1). */
+  --color-accent: #0f7cc0;
+  --color-accent-bright: #1a88cc;
+  --color-accent-soft: #e8f4fc;
 
   --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
   --font-urdu: var(--font-nastaliq), var(--font-poppins), serif;
