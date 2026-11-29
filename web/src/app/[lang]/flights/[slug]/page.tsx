@@ -6,6 +6,7 @@ import { href } from "@/lib/i18n";
 import { pageMeta } from "@/lib/seo";
 import { searchOptions } from "@/lib/search-props";
 import { waLink } from "@/lib/whatsapp";
+import { site } from "@/lib/site";
 import { routes, routeBySlug, routeSlug, routesFrom, routesTo } from "@/data/routes";
 import { cityBySlug } from "@/data/places";
 import { routeName, routePath, routeView, fromHubs, toHubs } from "@/lib/route-helpers";
@@ -125,7 +126,11 @@ export default async function FlightPage({ params }: PageProps<"/[lang]/flights/
                       <td className="py-3 pe-4 font-medium">{a.slug ? <Link href={href(locale, `/airlines/${a.slug}`)} className="hover:text-brand-dark hover:underline">{a.name}</Link> : a.name}</td>
                       <td className="py-3 pe-4">{v.stopsText}</td>
                       <td className="py-3 pe-4">{route.stops === "direct" && route.duration ? route.duration : "Depends on connection"}</td>
-                      <td className="py-3">Depends on fare; shown in your quote{a.baggageUrl ? <> · <a href={a.baggageUrl} target="_blank" rel="noopener" className="text-brand-dark underline">airline site</a></> : null}</td>
+                      <td className="py-3">
+                        Depends on fare. Confirm on{" "}
+                        <a href={`tel:${site.phoneE164}`} className="text-brand-dark underline">call</a> or{" "}
+                        <a href={waLink(`Assalam o Alaikum, what is the ${a.name.split(" (")[0]} baggage allowance on ${name}?`)} target="_blank" rel="noopener" className="text-brand-dark underline">WhatsApp</a>
+                      </td>
                     </tr>
                   ))}
                 </tbody>

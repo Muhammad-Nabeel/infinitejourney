@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { pageMeta } from "@/lib/seo";
 import { waLink } from "@/lib/whatsapp";
+import { site } from "@/lib/site";
 import { airlines, airlineBySlug } from "@/data/airlines";
 import { routes } from "@/data/routes";
 import { RouteList } from "@/components/RouteList";
@@ -48,7 +49,7 @@ export default async function AirlinePage({ params }: PageProps<"/[lang]/airline
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <a href={waLink(`Assalam o Alaikum, I want a ${a.name} fare.\nFrom: \nTo: \nDate: `)} target="_blank" rel="noopener" className="btn-wa"><WhatsAppIcon /> {t.common.askWhatsapp}</a>
-          <a href={a.baggageUrl} target="_blank" rel="noopener" className="btn-outline">Baggage rules on {a.name.split(" (")[0]}&apos;s website</a>
+          <a href={`tel:${site.phoneE164}`} className="btn-outline">Confirm baggage on call: {site.phoneDisplay}</a>
         </div>
       </section>
       {served.length ? (

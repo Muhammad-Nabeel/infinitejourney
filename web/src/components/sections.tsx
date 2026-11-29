@@ -191,7 +191,7 @@ export const toolList = [
   { slug: "pnr-converter", title: "PNR Converter", text: "Paste a booking (PNR) and get a clean, readable itinerary to share on WhatsApp.", Icon: Ticket },
   { slug: "umrah-cost-calculator", title: "Umrah cost calculator", text: "Estimate your Umrah cost by nights, travellers and hotel level.", Icon: Calculator },
   { slug: "visa-checker", title: "Visa checker", text: "Pick a country to see documents, steps and how we help.", Icon: Stamp },
-  { slug: "baggage-allowance", title: "Baggage allowance by airline", text: "What to check before you pack, with links to each airline's rules.", Icon: Luggage },
+  { slug: "baggage-allowance", title: "Baggage allowance by airline", text: "What to check before you pack, and how to confirm yours with us.", Icon: Luggage },
 ];
 
 export function ToolsGrid({ t, locale }: { t: Dictionary; locale: Locale }) {
