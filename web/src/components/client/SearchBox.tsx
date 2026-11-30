@@ -1,19 +1,19 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { BedDouble, Landmark, Map, Plane, Stamp } from "lucide-react";
 import type { Dictionary } from "@/lib/dictionaries/en";
 import { enquireOnWhatsApp, track } from "@/lib/client";
 import { waLink, waMessage } from "@/lib/whatsapp";
 import { WhatsAppIcon } from "../brand-icons";
+import { AirportInput } from "./AirportInput";
 
 type Tab = "flights" | "umrah" | "hotels" | "visa" | "tours";
 type Opt = { value: string; label: string };
 
 type Props = {
   t: Dictionary["search"];
-  airports: string[];
   visaOptions: Opt[]; // value = path
   tourOptions: string[];
   departureCities: string[];
@@ -32,12 +32,10 @@ function fmtMonth(v: string) {
   return new Date(+y, +m - 1, 1).toLocaleString("en-GB", { month: "long", year: "numeric" });
 }
 
-export function SearchBox({ t, airports, visaOptions, tourOptions, departureCities, initialTab = "flights", presetFrom = "", presetTo = "", tabs = ["flights", "umrah", "hotels", "visa", "tours"], locale }: Props) {
+export function SearchBox({ t, visaOptions, tourOptions, departureCities, initialTab = "flights", presetFrom = "", presetTo = "", tabs = ["flights", "umrah", "hotels", "visa", "tours"], locale }: Props) {
   const [tab, setTab] = useState<Tab>(initialTab);
   const [trip, setTrip] = useState<"oneway" | "return" | "multi">("return");
   const router = useRouter();
-  const id = useId();
-  const listId = `${id}-airports`;
 
   function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -82,9 +80,10 @@ export function SearchBox({ t, airports, visaOptions, tourOptions, departureCiti
   const submitLabel = { flights: t.submitFlights, umrah: t.submitUmrah, hotels: t.submitHotels, visa: t.submitVisa, tours: t.submitTours }[tab];
 
   return (
-    <div className="card overflow-hidden text-navy-900 shadow-xl">
+    // No overflow-hidden on the card: it would cut off the airport dropdown. The tab bar rounds its own top corners.
+    <div className="card text-navy-900 shadow-xl">
       {tabs.length > 1 ? (
-        <div role="tablist" className="flex overflow-x-auto border-b border-slate-200 bg-slate-50">
+        <div role="tablist" className="flex overflow-x-auto rounded-t-[var(--radius-card)] border-b border-slate-200 bg-slate-50">
           {tabs.map((k) => {
             const Icon = icons[k];
             return (
@@ -104,12 +103,6 @@ export function SearchBox({ t, airports, visaOptions, tourOptions, departureCiti
       ) : null}
 
       <form onSubmit={submit} className="p-4 sm:p-6" key={tab}>
-        <datalist id={listId}>
-          {airports.map((a) => (
-            <option key={a} value={a} />
-          ))}
-        </datalist>
-
         {tab === "flights" && (
           <div className="grid gap-4">
             <div className="flex flex-wrap gap-4 text-sm font-medium">
@@ -120,8 +113,8 @@ export function SearchBox({ t, airports, visaOptions, tourOptions, departureCiti
               ))}
             </div>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <Field label={t.from}><input name="from" list={listId} defaultValue={presetFrom} required className="field" placeholder="Lahore (LHE)" autoComplete="off" /></Field>
-              <Field label={t.to}><input name="to" list={listId} defaultValue={presetTo} required className="field" placeholder="Dubai (DXB)" autoComplete="off" /></Field>
+              <Field label={t.from}><AirportInput name="from" defaultValue={presetFrom} required placeholder={t.fromPlaceholder} noResults={t.noAirport} /></Field>
+              <Field label={t.to}><AirportInput name="to" defaultValue={presetTo} required placeholder={t.toPlaceholder} noResults={t.noAirport} /></Field>
               <Field label={t.depart}><input name="depart" type="date" required className="field" /></Field>
               {trip === "return" ? <Field label={t.returnDate}><input name="return" type="date" className="field" /></Field> : <div className="hidden lg:block" />}
             </div>

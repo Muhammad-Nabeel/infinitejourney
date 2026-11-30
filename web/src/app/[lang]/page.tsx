@@ -28,7 +28,7 @@ export default async function Home() {
   return (
     <>
       {/* One photo, no loader or background video (plan: under 2.5s on 4G) */}
-      <section className="relative isolate overflow-hidden bg-navy-900 text-white">
+      <section className="relative isolate z-10 overflow-x-clip bg-navy-900 text-white">
         <Image src="/images/umrah.jpg" alt="" fill priority sizes="100vw" className="-z-10 object-cover opacity-40" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-b from-navy-950/70 via-navy-900/60 to-navy-900" />
         <div className="container-page pt-10 pb-10 sm:pt-20 sm:pb-16">

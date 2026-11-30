@@ -41,6 +41,3 @@ export const cities: City[] = [
 ];
 
 export const cityBySlug = (slug: string) => cities.find((c) => c.slug === slug);
-
-/** Options for the search box: "Lahore (LHE)" */
-export const airportOptions = cities.map((c) => `${c.name} (${c.airport})`);

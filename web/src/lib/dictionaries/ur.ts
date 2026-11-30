@@ -69,6 +69,9 @@ const ur: Dictionary = {
     submitTours: "ٹور کی قیمت معلوم کریں",
     multiCityNote: "باقی سفر واٹس ایپ چیٹ میں لکھیں۔",
     opensWhatsapp: "واٹس ایپ آپ کی تفصیلات کے ساتھ کھلے گا۔",
+    fromPlaceholder: "شہر یا ایئرپورٹ، مثلاً Lahore یا LHE",
+    toPlaceholder: "شہر یا ایئرپورٹ، مثلاً Dubai یا DXB",
+    noAirport:"کوئی ایئرپورٹ نہیں ملا۔ شہر کا نام لکھیں، ہم آپ کے لیے تلاش کر لیں گے۔",
   },
   trust: {
     years: "سال کا تجربہ",

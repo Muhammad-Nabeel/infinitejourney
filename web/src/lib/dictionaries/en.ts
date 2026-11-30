@@ -65,6 +65,9 @@ const en = {
     submitTours: "Get tour quote",
     multiCityNote: "Add the other legs in the WhatsApp chat.",
     opensWhatsapp: "Opens WhatsApp with your details already typed.",
+    fromPlaceholder: "City or airport, e.g. Lahore or LHE",
+    toPlaceholder: "City or airport, e.g. Dubai or DXB",
+    noAirport:"No airport found. Type the city name and we'll find it for you.",
   },
   trust: {
     years: "years in business",

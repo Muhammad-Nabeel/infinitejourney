@@ -26,7 +26,8 @@ export function Photo({ src, alt, className = "", sizes = "(max-width: 768px) 10
 
 export function PageHero({ title, sub, image, children }: { title: string; sub?: string; image?: string; children?: React.ReactNode }) {
   return (
-    <section className="relative isolate overflow-hidden bg-navy-900 text-white">
+    // overflow-x-clip (not overflow-hidden) and z-10 so the airport dropdown can hang below the hero
+    <section className="relative isolate z-10 overflow-x-clip bg-navy-900 text-white">
       {image ? <Image src={image} alt="" fill priority sizes="100vw" className="-z-10 object-cover opacity-35" /> : null}
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-navy-950/90 to-navy-900/40" />
       <div className="container-page py-14 sm:py-20">
