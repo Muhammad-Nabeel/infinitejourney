@@ -11,7 +11,7 @@ export const site = {
   phoneDisplay: "03 111 147 247",
   phoneE164: "+923111147247",
   whatsapp: "923111147247", // digits only, for wa.me links
-  email: "infinitejourneyteam@gmail.com",
+  email: "info@infinitejourney.com.pk",
   address: {
     street: "Plaza 8N, Sector N, DHA Phase 1 Commercial",
     city: "Lahore",

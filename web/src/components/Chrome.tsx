@@ -9,6 +9,7 @@ import { FacebookIcon, InstagramIcon, LinkedinIcon, WhatsAppIcon } from "./brand
 import { CurrencySwitch, LangSwitch } from "./client/switchers";
 import { ScrollHeader } from "./client/ScrollHeader";
 import { Newsletter } from "./client/Newsletter";
+import { HeaderMenu } from "./client/HeaderMenu";
 
 export function TopBar({ t, locale }: { t: Dictionary; locale: Locale }) {
   return (
@@ -75,11 +76,15 @@ export function Header({ t, locale }: { t: Dictionary; locale: Locale }) {
           <Link href={L("/contact")} className="hidden rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold hover:border-brand xl:inline-flex">
             {t.nav.contact}
           </Link>
-          <details className="group relative">
-            <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-full border border-slate-300 px-3 py-2 text-sm font-semibold hover:border-brand [&::-webkit-details-marker]:hidden">
-              <Menu className="size-5" aria-hidden /> {t.nav.menu}
-            </summary>
-            <div className="absolute end-0 top-full z-50 mt-2 w-64 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
+          <HeaderMenu
+            summary={
+              <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-full border border-slate-300 px-3 py-2 text-sm font-semibold hover:border-brand [&::-webkit-details-marker]:hidden">
+                <Menu className="size-5" aria-hidden /> {t.nav.menu}
+              </summary>
+            }
+          >
+            {/* Scrolls inside itself on short phones: scrolling the page closes the menu */}
+            <div className="absolute end-0 top-full z-50 mt-2 max-h-[calc(100dvh-7rem)] w-64 overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
               <ul className="grid gap-0.5 lg:hidden">
                 {tabs.map(({ label, path, Icon }) => (
                   <li key={path}>
@@ -98,7 +103,7 @@ export function Header({ t, locale }: { t: Dictionary; locale: Locale }) {
                 ))}
               </ul>
             </div>
-          </details>
+          </HeaderMenu>
         </div>
       </div>
 
@@ -172,6 +177,10 @@ export function Footer({ t, locale }: { t: Dictionary; locale: Locale }) {
         <div className="container-page flex flex-wrap items-center justify-between gap-2 py-5 text-xs text-white/60">
           <p>© {new Date().getFullYear()} {site.name}. {t.footer.rights}</p>
           <p>No card or passport details are collected on this website.</p>
+          <p className="w-full sm:w-auto">
+            Developed by{" "}
+            <a href="https://masif.tech/" target="_blank" rel="noopener" className="font-semibold text-white/85 underline-offset-2 hover:text-white hover:underline">ASIF RANA</a>
+          </p>
         </div>
       </div>
     </footer>
