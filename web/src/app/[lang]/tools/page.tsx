@@ -7,7 +7,7 @@ export async function generateMetadata() {
   return pageMeta({
     locale: await getLocale(),
     path: "/tools",
-    title: "Free Travel Tools: PNR Converter, Umrah Calculator & Visa Checker",
+    title: "Free Travel Tools: PNR Converter & Umrah Calculator",
     description: "Free tools for travellers from Pakistan: PNR converter, Umrah cost calculator, visa checker and airline baggage rules.",
   });
 }

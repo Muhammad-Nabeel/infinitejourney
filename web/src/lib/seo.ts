@@ -1,8 +1,20 @@
 import type { Metadata } from "next";
 import { site, fullAddress } from "./site";
-import { href, type Locale } from "./i18n";
+import { href, isTranslated, type Locale } from "./i18n";
 
 export const abs = (path: string) => `${site.url}${path === "/" ? "" : path}`;
+
+/** Google shows about 60 characters of a title; longer ones get cut or rewritten. */
+export const maxTitleLength = 60;
+
+/**
+ * The Umrah season year to put in titles ("Umrah Packages 2027"). From October the site moves to
+ * next year, when Pakistani searches switch to the winter and Ramadan season.
+ * Pages are built at deploy time, so a deploy after 1 October picks up the new year.
+ */
+export function seasonYear(now = new Date()) {
+  return now.getFullYear() + (now.getMonth() >= 9 ? 1 : 0);
+}
 
 type MetaInput = {
   title: string;
@@ -11,20 +23,32 @@ type MetaInput = {
   locale: Locale;
   image?: string;
   noindex?: boolean;
-  /** true = use the title as-is (homepage); otherwise " | Infinite Journey" is appended. */
+  /** true = use the title as-is (homepage); otherwise " | Infinite Journey" is appended when it fits. */
   absolute?: boolean;
 };
+
+/** "Title | Infinite Journey" when that fits in 60 characters; otherwise the title alone (Google adds the site name itself). */
+export function fullTitle(short: string) {
+  const branded = `${short} | ${site.name}`;
+  return branded.length <= maxTitleLength ? branded : short;
+}
 
 /** Unique title + description, canonical, hreflang (en/ur), Open Graph and Twitter. */
 export function pageMeta({ title: short, description, path, locale, image = "/images/logo-og.jpg", noindex, absolute }: MetaInput): Metadata {
   const url = abs(href(locale, path));
-  const title = absolute ? short : `${short} | ${site.name}`;
+  const title = absolute ? short : fullTitle(short);
+  const urdu = isTranslated("ur", path);
   return {
     title: { absolute: title },
     description,
     alternates: {
       canonical: url,
-      languages: { en: abs(href("en", path)), ur: abs(href("ur", path)), "x-default": abs(href("en", path)) },
+      // "ur" alternate only for pages that are really translated (see translatedToUrdu in i18n.ts).
+      languages: {
+        en: abs(href("en", path)),
+        ...(urdu ? { ur: abs(href("ur", path)) } : {}),
+        "x-default": abs(href("en", path)),
+      },
     },
     openGraph: {
       title,
@@ -36,7 +60,8 @@ export function pageMeta({ title: short, description, path, locale, image = "/im
       images: [{ url: abs(image) }],
     },
     twitter: { card: "summary_large_image", title, description, images: [abs(image)] },
-    robots: noindex ? { index: false, follow: true } : undefined,
+    // Untranslated Urdu pages are noindex too: their content is the English page's.
+    robots: noindex || !isTranslated(locale, path) ? { index: false, follow: true } : undefined,
   };
 }
 

@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/tours/[slu
   const tour = tourBySlug((await params).slug, false);
   if (!tour) return {};
   const p = tourPackage(tour);
-  return pageMeta({ locale: await getLocale(), path: p.path, title: `${tour.name} Tour Package from Pakistan: ${p.durationLabel}`, description: `${tour.summary} Day-by-day plan, hotels and what's included. Ask for the price on WhatsApp.`, image: p.images[0] });
+  return pageMeta({ locale: await getLocale(), path: p.path, title: p.h1, description: `${tour.summary} Day-by-day plan, hotels and what's included. Ask for the price on WhatsApp.`, image: p.images[0] });
 }
 
 export default async function TourPage({ params }: PageProps<"/[lang]/tours/[slug]">) {

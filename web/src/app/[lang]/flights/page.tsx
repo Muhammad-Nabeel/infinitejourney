@@ -17,7 +17,7 @@ export async function generateMetadata() {
   return pageMeta({
     locale: await getLocale(),
     path: "/flights",
-    title: "Cheap Flights from Pakistan: Domestic & International Air Tickets",
+    title: "Cheap Flights & Air Tickets from Pakistan",
     description: "Air tickets from Lahore, Karachi, Islamabad and Multan to Dubai, Jeddah, London and more, plus domestic flights. Compare airlines and get fares on WhatsApp.",
   });
 }

@@ -8,7 +8,7 @@ export async function generateMetadata() {
   return pageMeta({
     locale: await getLocale(),
     path: "/visa",
-    title: "Visit Visa Services from Pakistan: Dubai, Saudi, UK, Schengen & More",
+    title: "Visit Visas from Pakistan: Dubai, Saudi, UK & More",
     description: "Visit visa help for Pakistani passport holders: Dubai, Saudi Arabia, UK, Schengen, Turkey, Malaysia, Thailand and more. Documents, steps and fees from Infinite Journey, Lahore.",
     image: "/images/visa.jpg",
   });

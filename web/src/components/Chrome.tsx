@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { BedDouble, Bus, Clock, Landmark, Mail, Map, MapPin, Menu, Phone, Plane, ShieldCheck, Stamp } from "lucide-react";
+import { BedDouble, Bus, Clock, Landmark, LockKeyhole, Mail, Map, MapPin, Menu, Phone, Plane, ShieldCheck, Stamp } from "lucide-react";
 import type { Dictionary } from "@/lib/dictionaries/en";
 import { href, type Locale } from "@/lib/i18n";
 import { site, fullAddress } from "@/lib/site";
@@ -177,6 +177,9 @@ export function Footer({ t, locale }: { t: Dictionary; locale: Locale }) {
         <div className="container-page flex flex-wrap items-center justify-between gap-2 py-5 text-xs text-white/60">
           <p>© {new Date().getFullYear()} {site.name}. {t.footer.rights}</p>
           <p>No card or passport details are collected on this website.</p>
+          <Link href="/admin/login" prefetch={false} rel="nofollow" className="inline-flex items-center gap-1 hover:text-white hover:underline">
+            <LockKeyhole className="size-3" aria-hidden /> {t.footer.staffLogin}
+          </Link>
           <p className="w-full sm:w-auto">
             Developed by{" "}
             <a href="https://masif.tech/" target="_blank" rel="noopener" className="font-semibold text-white/85 underline-offset-2 hover:text-white hover:underline">ASIF RANA</a>

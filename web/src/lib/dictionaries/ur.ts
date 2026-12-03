@@ -147,6 +147,7 @@ const ur: Dictionary = {
     refund: "ریفنڈ اور منسوخی",
     cookies: "کوکی پالیسی",
     umrahTerms: "عمرہ کی شرائط",
+    staffLogin: "اسٹاف لاگ اِن",
   },
 };
 

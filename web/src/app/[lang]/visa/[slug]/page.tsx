@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/visa/[slug
   return pageMeta({
     locale: await getLocale(),
     path: `/visa/${v.slug}`,
-    title: `${v.label} for Pakistanis: Documents, Fee & Processing Time`,
+    title: `${v.titleName} Visa for Pakistanis: Fee & Documents`,
     description: `${v.label} from Pakistan: documents checklist, step-by-step process and how Infinite Journey helps. Ask for the current fee on WhatsApp.`,
     image: v.image || undefined,
   });

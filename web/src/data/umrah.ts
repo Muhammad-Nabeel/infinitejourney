@@ -6,6 +6,7 @@
  * room sharing. While null, cards show "Price on request".
  */
 import type { Day, HotelStay } from "./tours";
+import { seasonYear } from "@/lib/seo";
 
 export type UmrahTier = {
   id: "economy" | "standard" | "premium";
@@ -131,7 +132,7 @@ const nightsPage = (n: number, intro: string[]): UmrahPage => ({
 
 const cityPage = (slug: string, name: string, intro: string[]): UmrahPage => ({
   slug: `from-${slug}`, kind: "city", title: `Umrah Packages from ${name}`,
-  metaTitle: `Umrah Packages from ${name} 2027`,
+  metaTitle: `Umrah Packages from ${name} ${seasonYear()}`,
   description: `Umrah packages departing from ${name}: flights, visa, hotels near the Haram and transport. Quote on WhatsApp from Infinite Journey.`,
   intro, preset: { city: name },
 });
@@ -154,7 +155,7 @@ export const umrahPages: UmrahPage[] = [
     "For a month-long trip, price per night matters. We compare monthly rates and apartment-style hotels, and plan ziyarat so the days have a gentle rhythm.",
   ]),
   {
-    slug: "ramadan", kind: "month", title: "Ramadan Umrah Packages", metaTitle: "Ramadan Umrah Packages 2027 from Pakistan",
+    slug: "ramadan", kind: "month", title: "Ramadan Umrah Packages", metaTitle: `Ramadan Umrah Packages ${seasonYear()} from Pakistan`,
     description: "Ramadan Umrah packages from Pakistan, including the last ten nights. Book early: hotels near the Haram fill months ahead.",
     intro: [
       "Umrah in Ramadan carries great reward, and the last ten nights are the busiest time of the whole year in Makkah. Hotels close to the Haram sell out months ahead and prices are at their highest.",

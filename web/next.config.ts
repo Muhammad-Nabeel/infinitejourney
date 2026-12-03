@@ -35,8 +35,18 @@ const nextConfig: NextConfig = {
   async headers() {
     return process.env.NEXT_PUBLIC_NOINDEX === "1" ? [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }] : [];
   },
+  // NEXT_PUBLIC_CF_IMAGES=1 (production behind Cloudflare only): Cloudflare resizes images at the edge.
+  // Otherwise Next.js's built-in optimizer is used (local dev, Netlify previews).
+  // R2_PUBLIC_URL: images uploaded in /admin/media can be used in next/image by their full URL.
   images: {
-    formats: ["image/avif", "image/webp"],
+    ...(process.env.NEXT_PUBLIC_CF_IMAGES === "1"
+      ? { loader: "custom" as const, loaderFile: "./src/lib/cloudflare-image-loader.ts" }
+      : { formats: ["image/avif" as const, "image/webp" as const] }),
+    remotePatterns: process.env.R2_PUBLIC_URL ? [new URL(`${process.env.R2_PUBLIC_URL.replace(/\/+$/, "")}/**`)] : [],
+  },
+  // /admin/media uploads go through a server action. Netlify functions take about 6 MB per request.
+  experimental: {
+    serverActions: { bodySizeLimit: "6mb" },
   },
 };
 

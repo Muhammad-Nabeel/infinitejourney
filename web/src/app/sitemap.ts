@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { abs } from "@/lib/seo";
-import { href, locales } from "@/lib/i18n";
+import { href, isTranslated, locales } from "@/lib/i18n";
 import { routes, routeSlug } from "@/data/routes";
 import { airlines } from "@/data/airlines";
 import { hajjPackage, umrahPages, umrahTiers } from "@/data/umrah";
@@ -11,7 +11,7 @@ import { policies } from "@/data/policies";
 import { toolList } from "@/components/sections";
 import { fromHubs, toHubs } from "@/lib/route-helpers";
 
-/** Every indexable page, in English and Urdu, with hreflang alternates. New data rows appear automatically. */
+/** Every indexable page in English, plus its Urdu version once translated, with hreflang alternates. New data rows appear automatically. */
 export default function sitemap(): MetadataRoute.Sitemap {
   const paths: { path: string; priority: number }[] = [
     { path: "/", priority: 1 },
@@ -42,12 +42,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ];
 
   const now = new Date();
-  return paths.flatMap(({ path, priority }) =>
-    locales.map((l) => ({
+  return paths.flatMap(({ path, priority }) => {
+    // Urdu URLs only for pages that are really translated (see translatedToUrdu in i18n.ts).
+    const live = locales.filter((l) => isTranslated(l, path));
+    return live.map((l) => ({
       url: abs(href(l, path)),
       lastModified: now,
       priority: l === "en" ? priority : Math.max(0.1, priority - 0.2),
-      alternates: { languages: { en: abs(href("en", path)), ur: abs(href("ur", path)) } },
-    })),
-  );
+      ...(live.length > 1 ? { alternates: { languages: Object.fromEntries(live.map((x) => [x, abs(href(x, path))])) } } : {}),
+    }));
+  });
 }

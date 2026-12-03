@@ -14,7 +14,7 @@ export async function generateMetadata() {
     locale,
     path: "/",
     absolute: true,
-    title: "Umrah Packages, Air Tickets & Visit Visas from Pakistan | Infinite Journey",
+    title: "Umrah Packages, Air Tickets & Visas | Infinite Journey",
     description: "Infinite Journey, DHA Lahore: Umrah packages, domestic and international air tickets, visit visas, hotels and tours. Get a quote on WhatsApp or call 03 111 147 247.",
   });
 }

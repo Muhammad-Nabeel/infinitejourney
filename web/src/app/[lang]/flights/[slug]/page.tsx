@@ -45,7 +45,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/flights/[s
     return pageMeta({
       locale,
       path: `/flights/${slug}`,
-      title: `${v.from.name} to ${v.to.name} Flights: Fares, Airlines & Flight Time`,
+      title: `${v.from.name} to ${v.to.name} Flights: Fares & Airlines`,
       description: `Cheap ${v.from.name} to ${v.to.name} flights${v.airlineRows.length ? ` on ${v.airlineRows.slice(0, 3).map((a) => a.name.split(" (")[0]).join(", ")}` : ""}. Compare airlines, flight time and baggage, and get today's fare on WhatsApp.`,
       image: v.to.image,
       // Plan: no thin pages in Google. Indexed only once a hand-written intro is added.

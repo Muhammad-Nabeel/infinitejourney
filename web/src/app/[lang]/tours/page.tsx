@@ -8,7 +8,7 @@ export async function generateMetadata() {
   return pageMeta({
     locale: await getLocale(),
     path: "/tours",
-    title: "Tour Packages from Pakistan: Turkey, Dubai, UK, Hunza & More",
+    title: "Tour Packages from Pakistan: Turkey, Dubai & Hunza",
     description: "Tour packages from Pakistan with day-by-day plans: Turkey, Uzbekistan, Dubai, Thailand, Malaysia, Singapore, UK, Canada, Australia and northern Pakistan.",
     image: "/images/turkey.jpg",
   });

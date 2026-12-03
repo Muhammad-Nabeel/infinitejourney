@@ -1,9 +1,11 @@
 import { Fragment } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { leadStatuses, listLeads, type Lead } from "@/lib/leads";
 import { updateStatus } from "./actions";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Leads | Infinite Journey admin" };
 
 const badge: Record<string, string> = {
   new: "bg-blue-100 text-blue-800",
@@ -19,20 +21,10 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
   const all = await listLeads();
   const leads = status ? all.filter((l) => l.status === status) : all;
 
-  // Which pages bring enquiries and bookings
-  const byPage = new Map<string, { leads: number; booked: number }>();
-  for (const l of all) {
-    const row = byPage.get(l.page) ?? { leads: 0, booked: 0 };
-    row.leads++;
-    if (l.status === "booked" || l.status === "travelled") row.booked++;
-    byPage.set(l.page, row);
-  }
-  const topPages = [...byPage.entries()].sort((a, b) => b[1].booked - a[1].booked || b[1].leads - a[1].leads).slice(0, 15);
-
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       <h1 className="text-2xl font-bold text-navy-900">Leads</h1>
-      <p className="mt-1 text-sm text-slate-600">{all.length} total. Every search, quote form and WhatsApp click on the website, with the page it came from.</p>
+      <p className="mt-1 text-sm text-slate-600">{all.length} total. Every search, quote form and WhatsApp click on the website, with the page it came from. See <Link href="/admin/tracking-report" className="underline">Tracking Report</Link> for which pages bring them.</p>
 
       <nav className="mt-6 flex flex-wrap gap-2 text-sm">
         <Link href="/admin/leads" className={`rounded-full px-3 py-1 ${!status ? "bg-navy-900 text-white" : "bg-white ring-1 ring-slate-300"}`}>All ({all.length})</Link>
@@ -55,15 +47,6 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
         </table>
       </div>
 
-      <h2 className="mt-10 text-lg font-bold text-navy-900">Pages that bring enquiries</h2>
-      <table className="mt-3 w-full max-w-2xl text-left text-sm">
-        <thead className="text-slate-600"><tr><th className="py-2">Page</th><th className="py-2">Leads</th><th className="py-2">Booked</th></tr></thead>
-        <tbody>
-          {topPages.map(([page, v]) => (
-            <tr key={page} className="border-t border-slate-200"><td className="py-2 font-mono text-xs">{page}</td><td className="py-2">{v.leads}</td><td className="py-2">{v.booked}</td></tr>
-          ))}
-        </tbody>
-      </table>
     </div>
   );
 }

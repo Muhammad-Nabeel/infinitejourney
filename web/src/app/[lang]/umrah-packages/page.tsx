@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Bus, TrainFront } from "lucide-react";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { href } from "@/lib/i18n";
-import { pageMeta, productSchema } from "@/lib/seo";
+import { pageMeta, productSchema, seasonYear } from "@/lib/seo";
 import { umrahFaqs, umrahPages, umrahTiers } from "@/data/umrah";
 import { UmrahQuote } from "@/components/UmrahQuote";
 import { Breadcrumbs, Faq, JsonLd, PageHero } from "@/components/ui";
@@ -14,7 +14,7 @@ export async function generateMetadata() {
   return pageMeta({
     locale: await getLocale(),
     path: "/umrah-packages",
-    title: "Umrah Packages 2027 from Pakistan: 7, 14, 21 & 28 Nights",
+    title: `Umrah Packages ${seasonYear()} from Pakistan: 7–28 Nights`,
     description: "Umrah packages from Lahore, Karachi and Islamabad with 3, 4 and 5-star hotels near the Haram. Visa, flights, hotels and transport. Quote on WhatsApp.",
     image: "/images/umrah.jpg",
   });

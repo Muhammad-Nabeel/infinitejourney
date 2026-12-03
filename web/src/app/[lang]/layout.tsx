@@ -25,6 +25,11 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: `${site.name} | Umrah, Air Tickets & Visas`, template: `%s | ${site.name}` },
   applicationName: site.name,
+  // Search Console / Bing Webmaster Tools ownership tags (the Google HTML file in public/ also stays).
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION || undefined,
+    other: process.env.NEXT_PUBLIC_BING_VERIFICATION ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_VERIFICATION } : undefined,
+  },
 };
 
 export const viewport: Viewport = {

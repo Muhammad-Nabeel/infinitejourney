@@ -143,6 +143,7 @@ const en = {
     refund: "Refund & cancellation",
     cookies: "Cookie policy",
     umrahTerms: "Umrah terms",
+    staffLogin: "Staff login",
   },
 };
 

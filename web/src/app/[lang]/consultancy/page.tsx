@@ -11,7 +11,7 @@ export async function generateMetadata() {
   return pageMeta({
     locale: await getLocale(),
     path: "/consultancy",
-    title: "Visa Consultancy in Lahore: UK, Canada, Schengen, Australia & Japan",
+    title: "Visa Consultancy in Lahore: UK, Canada & Schengen",
     description: "Visa consultancy from DHA Lahore: file review, document checklists and application support for UK, Canada, Schengen, Australia, Japan and Turkey visit visas.",
     image: "/images/europe.jpg",
   });
