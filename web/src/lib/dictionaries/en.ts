@@ -78,6 +78,12 @@ const en = {
     errDate: "Choose a date.",
     errPast: "This date has passed. Choose today or a later date.",
     errReturn: "Choose a return date.",
+    hotelCityPlaceholder: "Makkah, Madinah, Dubai…",
+    errCity: "Enter the city you want to stay in.",
+    errCheckIn: "Choose a check-in date.",
+    errCheckOut: "Choose a check-out date.",
+    oneNight: "night",
+    manyNights: "nights",
     noAirport:"No airport found. Type the city name and we'll find it for you.",
   },
   trust: {
