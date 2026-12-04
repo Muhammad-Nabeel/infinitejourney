@@ -7,7 +7,7 @@ import type { Dictionary } from "@/lib/dictionaries/en";
 import { enquireOnWhatsApp, track } from "@/lib/client";
 import { waLink, waMessage } from "@/lib/whatsapp";
 import { WhatsAppIcon } from "../brand-icons";
-import { AirportInput } from "./AirportInput";
+import { FlightSearchForm } from "../search/FlightSearchForm";
 
 type Tab = "flights" | "umrah" | "hotels" | "visa" | "tours";
 type Opt = { value: string; label: string };
@@ -34,7 +34,6 @@ function fmtMonth(v: string) {
 
 export function SearchBox({ t, visaOptions, tourOptions, departureCities, initialTab = "flights", presetFrom = "", presetTo = "", tabs = ["flights", "umrah", "hotels", "visa", "tours"], locale }: Props) {
   const [tab, setTab] = useState<Tab>(initialTab);
-  const [trip, setTrip] = useState<"oneway" | "return" | "multi">("return");
   const router = useRouter();
 
   function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -51,17 +50,7 @@ export function SearchBox({ t, visaOptions, tourOptions, departureCities, initia
 
     let intro = "";
     let details: Record<string, string> = {};
-    if (tab === "flights") {
-      const pax = [g("adults") && `${g("adults")} adult(s)`, +g("children") ? `${g("children")} child(ren)` : "", +g("infants") ? `${g("infants")} infant(s)` : ""].filter(Boolean).join(", ");
-      intro = `Assalam o Alaikum, I want a ${g("from") || "?"} to ${g("to") || "?"} fare.`;
-      details = {
-        Trip: trip === "oneway" ? "One-way" : trip === "return" ? "Return" : "Multi-city",
-        From: g("from"), To: g("to"), Depart: g("depart"), Return: trip === "return" ? g("return") : "",
-        Passengers: pax, Cabin: g("cabin"),
-        "Direct only": f.get("direct") ? "Yes" : "", "Flexible dates": f.get("flexible") ? "Yes (±3 days)" : "",
-      };
-      track("search_flights", { from: g("from"), to: g("to") });
-    } else if (tab === "umrah") {
+    if (tab === "umrah") {
       intro = "Assalam o Alaikum, I would like an Umrah quote.";
       details = { Month: fmtMonth(g("month")) || "Flexible", Nights: g("nights"), "Departure city": g("city"), Travellers: g("travellers"), Hotels: g("stars") };
       track("search_umrah", { nights: g("nights") });
@@ -77,7 +66,7 @@ export function SearchBox({ t, visaOptions, tourOptions, departureCities, initia
     enquireOnWhatsApp({ kind: tab, details }, waLink(waMessage(intro, details, location.pathname)));
   }
 
-  const submitLabel = { flights: t.submitFlights, umrah: t.submitUmrah, hotels: t.submitHotels, visa: t.submitVisa, tours: t.submitTours }[tab];
+  const submitLabel = { flights: "", umrah: t.submitUmrah, hotels: t.submitHotels, visa: t.submitVisa, tours: t.submitTours }[tab];
 
   return (
     // No overflow-hidden on the card: it would cut off the airport dropdown. The tab bar rounds its own top corners.
@@ -102,40 +91,11 @@ export function SearchBox({ t, visaOptions, tourOptions, departureCities, initia
         </div>
       ) : null}
 
+      {/* Flights: one shared form for the homepage, /flights and every route page */}
+      {tab === "flights" ? (
+        <FlightSearchForm t={t} locale={locale} presetFrom={presetFrom} presetTo={presetTo} />
+      ) : (
       <form onSubmit={submit} className="p-4 sm:p-6" key={tab}>
-        {tab === "flights" && (
-          <div className="grid gap-4">
-            <div className="flex flex-wrap gap-4 text-sm font-medium">
-              {([["oneway", t.oneWay], ["return", t.return], ["multi", t.multiCity]] as const).map(([v, l]) => (
-                <label key={v} className="flex items-center gap-2">
-                  <input type="radio" name="trip" checked={trip === v} onChange={() => setTrip(v)} className="accent-brand" /> {l}
-                </label>
-              ))}
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <Field label={t.from}><AirportInput name="from" defaultValue={presetFrom} required placeholder={t.fromPlaceholder} noResults={t.noAirport} /></Field>
-              <Field label={t.to}><AirportInput name="to" defaultValue={presetTo} required placeholder={t.toPlaceholder} noResults={t.noAirport} /></Field>
-              <Field label={t.depart}><input name="depart" type="date" required className="field" /></Field>
-              {trip === "return" ? <Field label={t.returnDate}><input name="return" type="date" className="field" /></Field> : <div className="hidden lg:block" />}
-            </div>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <Field label={t.adults}><input name="adults" type="number" min={1} max={9} defaultValue={1} className="field" /></Field>
-              <Field label={t.children}><input name="children" type="number" min={0} max={9} defaultValue={0} className="field" /></Field>
-              <Field label={t.infants}><input name="infants" type="number" min={0} max={9} defaultValue={0} className="field" /></Field>
-              <Field label={t.cabin}>
-                <select name="cabin" className="field">
-                  <option>{t.economy}</option><option>{t.premiumEconomy}</option><option>{t.business}</option><option>{t.first}</option>
-                </select>
-              </Field>
-            </div>
-            <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-              <label className="flex items-center gap-2"><input type="checkbox" name="direct" className="accent-brand" /> {t.directOnly}</label>
-              <label className="flex items-center gap-2"><input type="checkbox" name="flexible" className="accent-brand" /> {t.flexible}</label>
-              {trip === "multi" ? <span className="text-slate-500">{t.multiCityNote}</span> : null}
-            </div>
-          </div>
-        )}
-
         {tab === "umrah" && (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             <Field label={t.month}><input name="month" type="month" className="field" /></Field>
@@ -187,6 +147,7 @@ export function SearchBox({ t, visaOptions, tourOptions, departureCities, initia
           {tab !== "visa" ? <span className="text-xs text-slate-500">{t.opensWhatsapp}</span> : null}
         </div>
       </form>
+      )}
     </div>
   );
 }
