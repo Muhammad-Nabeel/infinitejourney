@@ -1,12 +1,15 @@
 "use server";
 
-import { randomBytes, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import nodemailer from "nodemailer";
 import { requireAdmin } from "@/lib/admin-session";
 import { businessTag, getBusiness, saveBusiness, type Business } from "@/lib/business";
-import { putObject, r2Configured } from "@/lib/r2";
+import { brandTag, isImageRef, saveBrand, type Brand } from "@/lib/brand";
+import { contactTag, saveContact } from "@/lib/contact";
+import { toWhatsAppDigits, weekDays, type Contact } from "@/lib/contact-info";
+import { site } from "@/lib/site";
 import { currencies, getSettings, paymentMethods, saveSettings, sabreBaseUrls, tracingRates, type Branch, type Currency, type Settings } from "@/lib/settings";
 import type { AreaId } from "./areas";
 
@@ -23,52 +26,22 @@ function back(area: AreaId, msg: { ok?: string; error?: string }): never {
 /** A blank secret field keeps the saved one. */
 const secret = (fd: FormData, k: string, saved: string) => str(fd, k) || saved;
 
-/* ---------- 1. Brand ---------- */
+/* ---------- 1. Brand (Supabase, read by the public site) ---------- */
 
-const logoTypes: Record<string, string> = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/svg+xml": "svg" };
-
-export async function saveBrandName(fd: FormData) {
+export async function saveBrandDetails(fd: FormData) {
   await requireAdmin();
-  const name = str(fd, "name");
-  if (!name) back("brand", { error: "Enter a brand name." });
-  const s = await getSettings();
-  await saveSettings("brand", { ...s.brand, name });
-  back("brand", { ok: "Brand name saved." });
-}
-
-export async function uploadLogo(fd: FormData) {
-  await requireAdmin();
-  if (!r2Configured) back("brand", { error: "Cloudflare R2 is not connected, so logos cannot be stored. See Media." });
-  const file = fd.get("logo");
-  if (!(file instanceof File) || !file.size) back("brand", { error: "Choose a logo file." });
-  const ext = logoTypes[file.type];
-  if (!ext) back("brand", { error: "Logo must be PNG, JPG, WebP or SVG." });
-  if (file.size > 2 * 1024 * 1024) back("brand", { error: "Logo is over 2 MB." });
-  let url = "";
+  const value: Brand = { logo: str(fd, "logo"), logoWhite: str(fd, "logoWhite") };
+  for (const [k, label] of [["logo", "Header logo"], ["logoWhite", "Footer logo"]] as const) {
+    if (value[k] && !isImageRef(value[k])) back("brand", { error: `${label} must be a path like /images/logo.png or a full https:// link to an image.` });
+  }
   try {
-    url = await putObject(`brand/logo-${randomBytes(3).toString("hex")}.${ext}`, await file.arrayBuffer(), file.type);
+    await saveBrand(value);
   } catch (e) {
     back("brand", { error: (e as Error).message });
   }
-  const s = await getSettings();
-  await saveSettings("brand", { ...s.brand, logoUrl: url });
-  back("brand", { ok: "Logo replaced." });
-}
-
-export async function chooseLogo(fd: FormData) {
-  await requireAdmin();
-  const url = str(fd, "url");
-  if (!/^https:\/\//.test(url)) back("brand", { error: "Pick an image from the library." });
-  const s = await getSettings();
-  await saveSettings("brand", { ...s.brand, logoUrl: url });
-  back("brand", { ok: "Logo set from the media library." });
-}
-
-export async function removeLogo() {
-  await requireAdmin();
-  const s = await getSettings();
-  await saveSettings("brand", { ...s.brand, logoUrl: "" });
-  back("brand", { ok: "Logo removed. The file stays in the media library." });
+  updateTag(brandTag);
+  revalidatePath("/", "layout");
+  back("brand", { ok: "Brand saved. The website shows it now." });
 }
 
 /* ---------- 2. Site Analytics ---------- */
@@ -250,20 +223,49 @@ export async function deleteBranch(fd: FormData) {
   back("branches", { ok: "Branch deleted." });
 }
 
-/* ---------- 9. Contact Details ---------- */
+/* ---------- 9. Contact Details (Supabase, read by the public site) ---------- */
 
-export async function saveContact(fd: FormData) {
+const httpsUrl = (v: string) => /^https:\/\/\S+\.\S+$/.test(v);
+const hhmm = (v: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
+
+export async function saveContactDetails(fd: FormData) {
   await requireAdmin();
-  const v: Settings["contact"] = {
+  const whatsappRaw = str(fd, "whatsapp");
+  const value: Contact = {
+    phoneDisplay: str(fd, "phoneDisplay"),
+    phoneE164: `+${str(fd, "phoneE164").replace(/\D/g, "")}`,
+    whatsapp: toWhatsAppDigits(whatsappRaw),
     email: str(fd, "email"),
-    whatsapp: str(fd, "whatsapp"),
-    mobile: str(fd, "mobile"),
-    landline: str(fd, "landline"),
-    address: str(fd, "address"),
+    address: { street: str(fd, "street"), city: str(fd, "city"), region: str(fd, "region"), country: str(fd, "country").toUpperCase() },
+    mapQuery: str(fd, "mapQuery"),
+    hours: { days: weekDays.filter((d) => bool(fd, `day_${d}`)), opens: str(fd, "opens"), closes: str(fd, "closes"), display: str(fd, "hoursDisplay") },
+    social: { facebook: str(fd, "facebook"), instagram: str(fd, "instagram"), linkedin: str(fd, "linkedin") },
   };
-  if (v.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) back("contact", { error: "Support email is not a valid address." });
-  await saveSettings("contact", v);
-  back("contact", { ok: "Contact details saved." });
+
+  const problem =
+    (!value.phoneDisplay && "Enter the phone number as shown.") ||
+    (!/^\+\d{10,15}$/.test(value.phoneE164) && "International phone should look like +923111147247 (country code, then the number).") ||
+    (!value.whatsapp && `"${whatsappRaw}" does not look like a WhatsApp number. Use e.g. 0311 1147247 or +92 311 1147247.`) ||
+    (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.email) && "Email is not a valid address.") ||
+    ((!value.address.street || !value.address.city) && "Enter the street and city of the office.") ||
+    (!/^[A-Z]{2}$/.test(value.address.country) && "Country code is two letters, e.g. PK.") ||
+    (!value.hours.days.length && "Tick at least one office day.") ||
+    ((!hhmm(value.hours.opens) || !hhmm(value.hours.closes)) && "Enter opening and closing times.") ||
+    (value.hours.opens >= value.hours.closes && "Closing time must be after opening time.") ||
+    (!value.hours.display && "Enter the office hours sentence shown on the site.") ||
+    (Object.entries(value.social).find(([, v]) => v && !httpsUrl(v))?.[0] &&
+      `Social links must be full https:// links (check ${Object.entries(value.social).find(([, v]) => v && !httpsUrl(v))?.[0]}).`);
+  if (problem) back("contact", { error: problem });
+
+  try {
+    await saveContact(value);
+  } catch (e) {
+    back("contact", { error: (e as Error).message });
+  }
+  // Clear the cached details, then rebuild every public page that shows them.
+  updateTag(contactTag);
+  revalidatePath("/", "layout");
+  back("contact", { ok: "Contact details saved. The website shows them now." });
 }
 
 /* ---------- 9b. Business Details (Supabase, read by the public site) ---------- */
@@ -452,9 +454,9 @@ export async function testSmtp(fd: FormData) {
     await transport.verify();
     if (to) {
       await transport.sendMail({
-        from: { name: v.fromName || s.brand.name, address: v.fromEmail || v.username },
+        from: { name: v.fromName || site.name, address: v.fromEmail || v.username },
         to,
-        subject: `${s.brand.name}: SMTP test`,
+        subject: `${site.name}: SMTP test`,
         text: "This test email was sent from Admin > Settings > Email (SMTP). If you can read it, sending works.",
       });
       result = { ok: `The server accepted the login and a test email was sent to ${to}.` };

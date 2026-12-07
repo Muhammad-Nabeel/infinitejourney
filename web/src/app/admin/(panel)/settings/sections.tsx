@@ -1,6 +1,9 @@
-import { listObjects, r2Configured } from "@/lib/r2";
 import { currencies, paymentMethods, sabreBaseUrls, tracingRates, type Branch, type PublicSettings } from "@/lib/settings";
-import { businessStoreConfigured, getBusiness } from "@/lib/business";
+import { getBusiness } from "@/lib/business";
+import { defaultBrand, getBrand } from "@/lib/brand";
+import { getContact } from "@/lib/contact";
+import { weekDays } from "@/lib/contact-info";
+import { siteSettingsConfigured } from "@/lib/site-settings";
 import { site } from "@/lib/site";
 import { CopyButton } from "../media/CopyButton";
 import * as act from "./actions";
@@ -11,83 +14,54 @@ import { Actions, Card, Check, Field, Grid, Input, Note, Primary, Secondary, Sec
 
 type S = PublicSettings;
 
-/* 1. Brand */
-async function Brand({ s }: { s: S }) {
-  let library: { key: string; url: string }[] = [];
-  if (r2Configured) {
-    try {
-      library = (await listObjects()).filter((o) => /\.(png|jpe?g|webp|svg)$/i.test(o.key)).slice(0, 60);
-    } catch {
-      library = [];
-    }
-  }
+/* 1. Brand: stored in Supabase and shown on the public site */
+async function Brand() {
+  const b = await getBrand({ fresh: true });
+  const slots = [
+    { name: "logo", label: "Header logo", hint: "On a white background.", value: b.logo, bg: "bg-white" },
+    { name: "logoWhite", label: "Footer logo", hint: "On the navy footer, so a white version.", value: b.logoWhite, bg: "bg-navy-950" },
+  ] as const;
   return (
-    <Card title="Brand" description="Brand name and logo shown in the header, footer, page titles, emails and search results. Logos are stored on Cloudflare R2.">
-      <form action={act.saveBrandName} className="flex flex-wrap items-end gap-3">
-        <div className="min-w-64 flex-1">
-          <Field label="Brand Name">
-            <Input name="name" defaultValue={s.brand.name} required />
-          </Field>
-        </div>
-        <Primary>Save Name</Primary>
-      </form>
-
-      <div className="mt-8 border-t border-slate-100 pt-6">
-        <p className="text-sm font-medium text-navy-900">Logo</p>
-        <div className="mt-3 flex flex-wrap items-center gap-6">
-          <div className="flex h-24 w-56 items-center justify-center rounded-lg bg-[repeating-conic-gradient(#f1f5f9_0_25%,#fff_0_50%)] bg-[length:16px_16px] ring-1 ring-slate-200">
-            {s.brand.logoUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={s.brand.logoUrl} alt="Current logo" className="max-h-16 max-w-48 object-contain" />
-            ) : (
-              <span className="text-xs text-slate-500">No logo: the site uses its built-in logo</span>
-            )}
-          </div>
-          {s.brand.logoUrl ? (
-            <form action={act.removeLogo}>
-              <button className="rounded-lg px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50">Remove</button>
-            </form>
-          ) : null}
-        </div>
-
-        {!r2Configured ? (
-          <div className="mt-4">
-            <Note tone="amber">Cloudflare R2 is not connected, so logos cannot be uploaded yet. Set the R2_* variables (see Media).</Note>
-          </div>
-        ) : (
-          <>
-            <form action={act.uploadLogo} className="mt-4 flex flex-wrap items-end gap-3">
-              <Field label="Replace logo" hint="PNG, JPG, WebP or SVG, max 2 MB. A wide logo about 36 px tall works best.">
-                <input type="file" name="logo" required accept="image/png,image/jpeg,image/webp,image/svg+xml" className="text-sm" />
-              </Field>
-              <Secondary>Replace Logo</Secondary>
-            </form>
-
-            <details className="mt-4">
-              <summary className="cursor-pointer text-sm font-semibold text-navy-900">From Library</summary>
-              {library.length ? (
-                <ul className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
-                  {library.map((o) => (
-                    <li key={o.key}>
-                      <form action={act.chooseLogo}>
-                        <input type="hidden" name="url" value={o.url} />
-                        <button title={o.key} className="flex h-20 w-full items-center justify-center rounded-lg bg-slate-50 p-2 ring-1 ring-slate-200 hover:ring-brand">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={o.url} alt={o.key} loading="lazy" className="max-h-full max-w-full object-contain" />
-                        </button>
-                      </form>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="mt-2 text-sm text-slate-500">No images in the media library yet.</p>
-              )}
-            </details>
-          </>
-        )}
+    <Card
+      title="Brand"
+      description="Logos in the header and footer. These are live: saving updates every page straight away. The brand name is still set in code (site.ts)."
+    >
+      <StoreNote />
+      <div className="mb-5">
+        <Note>
+          Image upload comes with Supabase Storage. Until then, enter a path to a file the site already has (for example{" "}
+          <code>{defaultBrand.logo}</code>) or a full <code>https://</code> link to an image. Leave a field empty to use the built-in logo.
+        </Note>
       </div>
+      <form action={act.saveBrandDetails}>
+        <div className="grid gap-6 sm:grid-cols-2">
+          {slots.map((x) => (
+            <div key={x.name}>
+              <Field label={x.label} hint={x.hint}>
+                <Input name={x.name} defaultValue={x.value} placeholder={defaultBrand[x.name]} />
+              </Field>
+              <div className={`mt-3 flex h-24 items-center justify-center rounded-lg ring-1 ring-slate-200 ${x.bg}`}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={x.value} alt={`Current ${x.label.toLowerCase()}`} className="max-h-16 max-w-48 object-contain" />
+              </div>
+            </div>
+          ))}
+        </div>
+        <Actions>
+          <Primary disabled={!siteSettingsConfigured}>Save Brand</Primary>
+        </Actions>
+      </form>
     </Card>
   );
+}
+
+/** Shown on every Supabase-backed area while the database is not connected. */
+function StoreNote() {
+  return !siteSettingsConfigured ? (
+    <div className="mb-5">
+      <Note tone="amber">Supabase is not connected (SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY), so changes cannot be saved. The website shows the defaults from its code.</Note>
+    </div>
+  ) : null;
 }
 
 /* 2. Site Analytics */
@@ -337,20 +311,63 @@ function Branches({ s }: { s: S }) {
   );
 }
 
-/* 9. Contact Details */
-function Contact({ s }: { s: S }) {
+/* 9. Contact Details: stored in Supabase and shown on the public site */
+async function Contact() {
+  const c = await getContact({ fresh: true });
   return (
-    <Card title="Contact Details" description="Shown on the Contact Us page, the footer, the Arrange a Call page and in search-engine business details.">
-      <form action={act.saveContact}>
-        <Grid>
-          <Field label="Support Email"><Input type="email" name="email" defaultValue={s.contact.email} /></Field>
-          <Field label="WhatsApp Number"><Input name="whatsapp" defaultValue={s.contact.whatsapp} placeholder="+92…" /></Field>
-          <Field label="Mobile Number"><Input name="mobile" defaultValue={s.contact.mobile} /></Field>
-          <Field label="Landline Number"><Input name="landline" defaultValue={s.contact.landline} /></Field>
-          <Field label="Office Address" wide><Input name="address" defaultValue={s.contact.address} /></Field>
-        </Grid>
+    <Card
+      title="Contact Details"
+      description="Phone, WhatsApp, email, address, office hours and social links. These are live: saving updates the top bar, footer, Contact and About pages, the phone bar, every WhatsApp button, the policies and the business details search engines read."
+    >
+      <StoreNote />
+      <form action={act.saveContactDetails} className="space-y-8">
+        <fieldset>
+          <legend className="text-sm font-semibold text-navy-900">Phone, WhatsApp and email</legend>
+          <div className="mt-3"><Grid>
+            <Field label="Phone, as shown" hint="How visitors read it, e.g. 03 111 147 247."><Input name="phoneDisplay" defaultValue={c.phoneDisplay} required /></Field>
+            <Field label="Phone, international" hint="For the call buttons, e.g. +923111147247."><Input name="phoneE164" defaultValue={c.phoneE164} required /></Field>
+            <Field label="WhatsApp number" hint="Any format: 0311 1147247 and +92 311 1147247 both work."><Input name="whatsapp" defaultValue={`+${c.whatsapp}`} required /></Field>
+            <Field label="Email"><Input type="email" name="email" defaultValue={c.email} required /></Field>
+          </Grid></div>
+        </fieldset>
+
+        <fieldset>
+          <legend className="text-sm font-semibold text-navy-900">Office address</legend>
+          <div className="mt-3"><Grid>
+            <Field label="Street" wide><Input name="street" defaultValue={c.address.street} required /></Field>
+            <Field label="City"><Input name="city" defaultValue={c.address.city} required /></Field>
+            <Field label="Province / region"><Input name="region" defaultValue={c.address.region} /></Field>
+            <Field label="Country code" hint="Two letters, e.g. PK."><Input name="country" defaultValue={c.address.country} maxLength={2} required /></Field>
+            <Field label="Map search" hint="What the map on Contact and About looks up. Empty = the street and city."><Input name="mapQuery" defaultValue={c.mapQuery} /></Field>
+          </Grid></div>
+        </fieldset>
+
+        <fieldset>
+          <legend className="text-sm font-semibold text-navy-900">Office hours</legend>
+          <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+            {weekDays.map((d) => <Check key={d} name={`day_${d}`} label={d} defaultChecked={c.hours.days.includes(d)} />)}
+          </div>
+          <div className="mt-4"><Grid>
+            <Field label="Opens"><Input type="time" name="opens" defaultValue={c.hours.opens} required /></Field>
+            <Field label="Closes"><Input type="time" name="closes" defaultValue={c.hours.closes} required /></Field>
+            <Field label="Hours, as shown" hint="The sentence on the site, e.g. Monday to Saturday, 10:00 AM to 7:00 PM. Sunday closed." wide>
+              <Input name="hoursDisplay" defaultValue={c.hours.display} required />
+            </Field>
+          </Grid></div>
+        </fieldset>
+
+        <fieldset>
+          <legend className="text-sm font-semibold text-navy-900">Social links</legend>
+          <p className="mt-1 text-xs text-slate-500">Full https:// links. Leave one empty to hide its icon in the footer.</p>
+          <div className="mt-3"><Grid>
+            <Field label="Facebook"><Input type="url" name="facebook" defaultValue={c.social.facebook} /></Field>
+            <Field label="Instagram"><Input type="url" name="instagram" defaultValue={c.social.instagram} /></Field>
+            <Field label="LinkedIn"><Input type="url" name="linkedin" defaultValue={c.social.linkedin} /></Field>
+          </Grid></div>
+        </fieldset>
+
         <Actions>
-          <Primary>Save Contact Details</Primary>
+          <Primary disabled={!siteSettingsConfigured}>Save Contact Details</Primary>
         </Actions>
       </form>
     </Card>
@@ -366,11 +383,7 @@ async function Business() {
       title="Business Details"
       description="Trust numbers, licences, the company bank account and exchange rates. These are live: saving updates the homepage, footer, About and Contact pages straight away. Leave a field empty to hide it on the website."
     >
-      {!businessStoreConfigured ? (
-        <div className="mb-5">
-          <Note tone="amber">Supabase is not connected (SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY), so changes cannot be saved. The website shows the defaults from its code.</Note>
-        </div>
-      ) : null}
+      <StoreNote />
       <form action={act.saveBusinessDetails} className="space-y-8">
         <fieldset>
           <legend className="text-sm font-semibold text-navy-900">Trust numbers</legend>
@@ -417,7 +430,7 @@ async function Business() {
         </fieldset>
 
         <Actions>
-          <Primary disabled={!businessStoreConfigured}>Save Business Details</Primary>
+          <Primary disabled={!siteSettingsConfigured}>Save Business Details</Primary>
         </Actions>
       </form>
     </Card>

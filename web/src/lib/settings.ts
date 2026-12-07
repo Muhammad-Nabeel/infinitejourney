@@ -48,7 +48,6 @@ export type Branch = {
 };
 
 export type Settings = {
-  brand: { name: string; logoUrl: string };
   analytics: { mode: "ga4" | "gtm"; gtmId: string; ga4Id: string };
   googleSignIn: { enabled: boolean; clientId: string; clientSecret: string };
   formProtection: { enabled: boolean; siteKey: string; secretKey: string };
@@ -56,7 +55,6 @@ export type Settings = {
   pricing: { serviceChargePercent: number };
   payments: Record<PaymentMethodId, boolean>;
   branches: Branch[];
-  contact: { email: string; whatsapp: string; mobile: string; landline: string; address: string };
   currency: { selectorEnabled: boolean; defaultCurrency: "PKR" | "USD"; selectable: Currency[] };
   sabre: {
     enabled: boolean;
@@ -78,7 +76,6 @@ export type Settings = {
 };
 
 export const defaultSettings: Settings = {
-  brand: { name: site.name, logoUrl: "" },
   analytics: { mode: "gtm", gtmId: "", ga4Id: process.env.NEXT_PUBLIC_GA_ID ?? "" },
   googleSignIn: { enabled: false, clientId: "", clientSecret: "" },
   formProtection: { enabled: false, siteKey: "", secretKey: "" },
@@ -86,13 +83,6 @@ export const defaultSettings: Settings = {
   pricing: { serviceChargePercent: 0 },
   payments: { cod: true, branch: true, wise: false, stripe: false, paypal: false, sumup: false, paymob: false },
   branches: [],
-  contact: {
-    email: site.email,
-    whatsapp: `+${site.whatsapp}`,
-    mobile: site.phoneDisplay,
-    landline: "",
-    address: `${site.address.street}, ${site.address.city}`,
-  },
   currency: { selectorEnabled: false, defaultCurrency: "PKR", selectable: ["PKR", "USD"] },
   sabre: {
     enabled: false,
