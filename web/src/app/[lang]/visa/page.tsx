@@ -3,6 +3,7 @@ import { href } from "@/lib/i18n";
 import { pageMeta } from "@/lib/seo";
 import { visas } from "@/data/visas";
 import { Breadcrumbs, CardLink, PageHero } from "@/components/ui";
+import { getBanner } from "@/lib/page-banners";
 
 export async function generateMetadata() {
   return pageMeta({
@@ -27,7 +28,7 @@ export default async function VisaIndex() {
   return (
     <>
       <Breadcrumbs locale={locale} items={[{ name: t.common.home, path: "/" }, { name: t.nav.visa, path: "/visa" }]} />
-      <PageHero title="Visit Visa Services from Pakistan" sub="Pick a country to see the documents, the steps and how we help. We confirm the current fee and processing time on WhatsApp." image="/images/visa.jpg" />
+      <PageHero {...await getBanner("visa")} />
       <section className="section container-page space-y-12">
         {regions.map((r) => {
           const list = visas.filter((v) => v.region === r.key);

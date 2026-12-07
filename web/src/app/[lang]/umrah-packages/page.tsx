@@ -9,6 +9,7 @@ import { Breadcrumbs, Faq, JsonLd, PageHero } from "@/components/ui";
 import { HowToBook, UmrahTiers } from "@/components/sections";
 import { PackageCard } from "@/components/PackageCard";
 import { hajjView, internationalTours } from "@/lib/packages";
+import { getBanner } from "@/lib/page-banners";
 
 export async function generateMetadata() {
   return pageMeta({
@@ -33,7 +34,7 @@ export default async function UmrahPage() {
     <>
       <JsonLd data={umrahTiers.map((tier) => productSchema({ name: `${tier.name} Umrah package (${tier.stars}-star, ${tier.nights} nights)`, description: `${tier.distance}. Includes ${tier.includes.join(", ")}.`, image: "/images/umrah.jpg", path: `/umrah-packages/${tier.slug}`, pricePKR: tier.fromPKR }))} />
       <Breadcrumbs locale={locale} items={[{ name: t.common.home, path: "/" }, { name: t.nav.umrah, path: "/umrah-packages" }]} />
-      <PageHero title="Umrah Packages from Pakistan" sub="Visa, flights, hotels near the Haram and transport, planned by a named adviser in DHA Lahore. Every price is per person and states the room sharing." image="/images/umrah.jpg">
+      <PageHero {...await getBanner("umrah")}>
         <a href="#quote" className="btn-primary">{t.common.getQuote}</a>
       </PageHero>
 

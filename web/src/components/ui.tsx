@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { breadcrumbSchema, faqSchema } from "@/lib/seo";
 import { href, type Locale } from "@/lib/i18n";
+import { isRemoteImage } from "@/lib/image-ref";
 
 export function JsonLd({ data }: { data: object | object[] }) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
@@ -24,11 +25,12 @@ export function Photo({ src, alt, className = "", sizes = "(max-width: 768px) 10
   );
 }
 
-export function PageHero({ title, sub, image, children }: { title: string; sub?: string; image?: string; children?: React.ReactNode }) {
+/** Page banner. Main pages pass their admin-edited banner: <PageHero {...await getBanner("visa")} />. */
+export function PageHero({ title, sub, image, alt = "", children }: { title: string; sub?: string; image?: string; alt?: string; children?: React.ReactNode }) {
   return (
     // overflow-x-clip (not overflow-hidden) and z-10 so the airport dropdown can hang below the hero
     <section className="relative isolate z-10 overflow-x-clip bg-navy-900 text-white">
-      {image ? <Image src={image} alt="" fill priority sizes="100vw" className="-z-10 object-cover opacity-35" /> : null}
+      {image ? <Image src={image} alt={alt} unoptimized={isRemoteImage(image)} fill priority sizes="100vw" className="-z-10 object-cover opacity-35" /> : null}
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-navy-950/90 to-navy-900/40" />
       <div className="container-page py-14 sm:py-20">
         <h1 className="max-w-3xl text-3xl font-bold tracking-tight sm:text-5xl">{title}</h1>

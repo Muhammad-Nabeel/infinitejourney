@@ -7,6 +7,7 @@ import { getBusiness } from "@/lib/business";
 import { Breadcrumbs, PageHero, Photo } from "@/components/ui";
 import { Reviews } from "@/components/Reviews";
 import { TrustStrip, WhyUs } from "@/components/sections";
+import { getBanner } from "@/lib/page-banners";
 
 export async function generateMetadata() {
   const contact = await getContact();
@@ -27,7 +28,7 @@ export default async function AboutPage() {
   return (
     <>
       <Breadcrumbs locale={locale} items={[{ name: t.common.home, path: "/" }, { name: t.nav.about, path: "/about-us" }]} />
-      <PageHero title="About Infinite Journey" sub="A travel agency in DHA Lahore arranging Umrah, flights, visas, hotels and tours, with a named adviser for every booking." image="/images/office.jpg" />
+      <PageHero {...await getBanner("about")} />
       <TrustStrip t={t} />
 
       <section className="section container-page grid items-center gap-10 lg:grid-cols-2">

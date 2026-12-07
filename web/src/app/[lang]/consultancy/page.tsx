@@ -6,6 +6,7 @@ import { site } from "@/lib/site";
 import { visas } from "@/data/visas";
 import { QuoteForm } from "@/components/client/QuoteForm";
 import { Breadcrumbs, CardLink, PageHero } from "@/components/ui";
+import { getBanner } from "@/lib/page-banners";
 
 export async function generateMetadata() {
   return pageMeta({
@@ -25,7 +26,7 @@ export default async function ConsultancyPage() {
   return (
     <>
       <Breadcrumbs locale={locale} items={[{ name: t.common.home, path: "/" }, { name: t.nav.consultancy, path: "/consultancy" }]} />
-      <PageHero title="Visa Consultancy in Lahore" sub="For visas where the file decides the outcome. We review your situation, build your checklist and prepare a complete, consistent application." image="/images/europe.jpg" />
+      <PageHero {...await getBanner("consultancy")} />
       <section className="container-page grid gap-10 py-12 lg:grid-cols-5">
         <div className="lg:col-span-3">
           <h2 className="h2 mb-4">What we do</h2>

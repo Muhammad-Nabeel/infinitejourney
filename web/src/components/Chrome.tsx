@@ -6,6 +6,7 @@ import { href, type Locale } from "@/lib/i18n";
 import { site } from "@/lib/site";
 import { fullAddress, type Contact } from "@/lib/contact-info";
 import type { Brand } from "@/lib/brand";
+import { isRemoteImage as isRemote } from "@/lib/image-ref";
 import { getBusiness } from "@/lib/business";
 import { waLink } from "@/lib/whatsapp";
 import { FacebookIcon, InstagramIcon, LinkedinIcon, WhatsAppIcon } from "./brand-icons";
@@ -13,9 +14,6 @@ import { CurrencySwitch, LangSwitch } from "./client/switchers";
 import { ScrollHeader } from "./client/ScrollHeader";
 import { Newsletter } from "./client/Newsletter";
 import { HeaderMenu } from "./client/HeaderMenu";
-
-/** Logos saved as full URLs (later: Supabase Storage) are shown as-is; /public paths go through image optimisation. */
-const isRemote = (src: string) => /^https?:\/\//.test(src);
 
 export function TopBar({ t, locale, contact }: { t: Dictionary; locale: Locale; contact: Contact }) {
   return (

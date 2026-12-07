@@ -25,6 +25,3 @@ export async function getBrand({ fresh = false } = {}): Promise<Brand> {
 }
 
 export const saveBrand = (value: Brand) => writeSetting("brand", value);
-
-/** A brand image is a site path (/images/…) or an https:// URL. */
-export const isImageRef = (v: string) => /^\/[\w\-./]+\.(png|jpe?g|webp|svg|avif)$/i.test(v) || /^https:\/\/\S+$/.test(v);

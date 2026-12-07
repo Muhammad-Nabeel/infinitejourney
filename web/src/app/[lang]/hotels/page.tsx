@@ -1,11 +1,11 @@
 import { CircleCheck } from "lucide-react";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { pageMeta } from "@/lib/seo";
-import { site } from "@/lib/site";
 import { searchOptions } from "@/lib/search-props";
 import { hotelCities } from "@/data/hotels";
 import { SearchBox } from "@/components/client/SearchBox";
 import { Breadcrumbs, PageHero, Photo } from "@/components/ui";
+import { getBanner } from "@/lib/page-banners";
 
 export async function generateMetadata() {
   return pageMeta({
@@ -23,7 +23,7 @@ export default async function HotelsPage() {
   return (
     <>
       <Breadcrumbs locale={locale} items={[{ name: t.common.home, path: "/" }, { name: t.nav.hotels, path: "/hotels" }]} />
-      <PageHero title="Hotels in Makkah, Madinah, Dubai & Istanbul" sub={`Tell us your city, dates and budget. We compare hotels and reply on WhatsApp. ${site.replyPromise}`} image="/images/dubai.jpg">
+      <PageHero {...await getBanner("hotels")}>
         <SearchBox t={t.search} locale={locale} {...searchOptions} tabs={["hotels"]} initialTab="hotels" />
       </PageHero>
       <section className="section container-page grid gap-8 md:grid-cols-2">

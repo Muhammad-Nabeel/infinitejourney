@@ -3,6 +3,7 @@ import { pageMeta } from "@/lib/seo";
 import { domesticTours, internationalTours } from "@/lib/packages";
 import { Breadcrumbs, PageHero } from "@/components/ui";
 import { PackageCard } from "@/components/PackageCard";
+import { getBanner } from "@/lib/page-banners";
 
 export async function generateMetadata() {
   return pageMeta({
@@ -24,7 +25,7 @@ export default async function ToursPage() {
   return (
     <>
       <Breadcrumbs locale={locale} items={[{ name: t.common.home, path: "/" }, { name: t.nav.tours, path: "/tours" }]} />
-      <PageHero title="Tour Packages from Pakistan" sub="Every tour has a day-by-day plan, hotels and a clear list of what's included. Open a trip to see the details and ask on WhatsApp." image="/images/turkey.jpg" />
+      <PageHero {...await getBanner("tours")} />
       <section className="section container-page space-y-14">
         {groups.map((g) => (
           <div key={g.id} id={g.id} className="scroll-mt-28">

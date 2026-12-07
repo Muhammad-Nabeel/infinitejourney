@@ -13,6 +13,7 @@ import { Breadcrumbs, PageHero } from "@/components/ui";
 import { AirlineLogos } from "@/components/sections";
 import { WhatsAppIcon } from "@/components/brand-icons";
 import { getContact } from "@/lib/contact";
+import { getBanner } from "@/lib/page-banners";
 
 export async function generateMetadata() {
   return pageMeta({
@@ -37,7 +38,7 @@ export default async function FlightsPage() {
   return (
     <>
       <Breadcrumbs locale={locale} items={[{ name: t.common.home, path: "/" }, { name: t.nav.flights, path: "/flights" }]} />
-      <PageHero title="Cheap Flights from Pakistan" sub="Domestic and international air tickets. Search once and we compare airlines for you, then send options on WhatsApp." image="/images/london-tower.jpg">
+      <PageHero {...await getBanner("flights")}>
         <SearchBox t={t.search} locale={locale} {...searchOptions} tabs={["flights"]} />
       </PageHero>
 
