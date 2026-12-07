@@ -3,13 +3,13 @@ import { BedDouble, CalendarDays, Check, Moon, Phone, Sun, X } from "lucide-reac
 import type { Dictionary } from "@/lib/dictionaries/en";
 import { href, type Locale } from "@/lib/i18n";
 import { productSchema } from "@/lib/seo";
-import { site } from "@/lib/site";
 import type { PackageView } from "@/lib/packages";
 import { PackageEnquiry } from "./client/PackageEnquiry";
 import { Price } from "./client/switchers";
 import { PackageCard } from "./PackageCard";
 import { Breadcrumbs, Faq, JsonLd, Photo } from "./ui";
 import { getContact } from "@/lib/contact";
+import { getReplyPromise } from "@/lib/site-pages";
 
 function Gallery({ images, name }: { images: string[]; name: string }) {
   if (!images.length) return <Photo src="" alt={name} className="aspect-[16/7] w-full rounded-[var(--radius-card)]" />;
@@ -131,7 +131,7 @@ export async function PackageDetail({ p, t, locale, related }: { p: PackageView;
             <hr className="my-5 border-slate-200" />
             <PackageEnquiry packageName={p.name} departures={p.departures} priceBasis={p.priceBasis} />
             <a href={`tel:${contact.phoneE164}`} className="mt-4 flex items-center justify-center gap-2 text-sm font-semibold text-navy-900 hover:text-brand-dark" dir="ltr"><Phone className="size-4" aria-hidden /> {contact.phoneDisplay}</a>
-            <p className="mt-2 text-center text-xs text-slate-500">{site.replyPromise}</p>
+            <p className="mt-2 text-center text-xs text-slate-500">{await getReplyPromise()}</p>
           </div>
         </aside>
       </div>

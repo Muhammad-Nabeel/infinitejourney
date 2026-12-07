@@ -1,7 +1,6 @@
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { seoMeta } from "@/lib/seo";
-import { site } from "@/lib/site";
 import { getContact } from "@/lib/contact";
 import { fullAddress, mapEmbedSrc, whatsappDisplay } from "@/lib/contact-info";
 import { getBusiness } from "@/lib/business";
@@ -10,6 +9,7 @@ import { QuoteForm } from "@/components/client/QuoteForm";
 import { Breadcrumbs, Faq } from "@/components/ui";
 import { WhatsAppIcon } from "@/components/brand-icons";
 import { getFaqs } from "@/lib/service-faqs";
+import { getSitePages } from "@/lib/site-pages";
 
 export async function generateMetadata() {
   return seoMeta("contact");
@@ -18,15 +18,15 @@ export async function generateMetadata() {
 export default async function ContactPage() {
   const t = await getDictionary();
   const locale = await getLocale();
-  const [{ bankAccount }, contact] = await Promise.all([getBusiness(), getContact()]);
+  const [{ bankAccount }, contact, { contact: page }] = await Promise.all([getBusiness(), getContact(), getSitePages()]);
   const mapSrc = mapEmbedSrc(contact);
   return (
     <>
       <Breadcrumbs locale={locale} items={[{ name: t.common.home, path: "/" }, { name: t.nav.contact, path: "/contact" }]} />
       <section className="container-page grid gap-10 py-10 lg:grid-cols-2">
         <div>
-          <h1 className="text-3xl font-bold sm:text-4xl">Contact Infinite Journey</h1>
-          <p className="mt-3 text-lg text-slate-700">{site.replyPromise}</p>
+          <h1 className="text-3xl font-bold sm:text-4xl">{page.heading}</h1>
+          <p className="mt-3 text-lg text-slate-700">{page.replyPromise}</p>
           <ul className="mt-8 space-y-5">
             <li className="flex gap-3"><Phone className="mt-1 size-5 text-brand" aria-hidden /><div><p className="font-semibold">Phone (UAN)</p><a href={`tel:${contact.phoneE164}`} dir="ltr" className="text-lg hover:underline">{contact.phoneDisplay}</a></div></li>
             <li className="flex gap-3"><WhatsAppIcon className="mt-1 size-5 text-wa-dark" /><div><p className="font-semibold">WhatsApp</p><a href={waLink(contact.whatsapp, "Assalam o Alaikum, I have a travel enquiry.")} target="_blank" rel="noopener" className="text-lg hover:underline" dir="ltr">{whatsappDisplay(contact)}</a></div></li>

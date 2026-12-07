@@ -4,20 +4,16 @@
  * until the business decides them.
  */
 import { site } from "@/lib/site";
-import { fullAddress, type Contact } from "@/lib/contact-info";
 import type { Block } from "./blog";
 
 export type Policy = { slug: string; title: string; description: string; body: Block[] };
 
 /*
- * {phone}, {email} and {address} are filled in from admin Contact Details when the page is built (fillContact below),
- * so a new number or address shows in every policy without editing this file.
+ * {phone}, {email} and {address} are filled in from admin Contact Details when the page is built (tokens.ts).
+ * These are the defaults; Admin → Page Content → Site pages edits the live text (site-pages.ts).
  */
 const contact: Block = { p: "Questions: call {phone}, email {email}, or visit us at {address}." };
 
-export function fillContact(text: string, c: Contact) {
-  return text.replaceAll("{phone}", c.phoneDisplay).replaceAll("{email}", c.email).replaceAll("{address}", fullAddress(c));
-}
 
 export const policies: Policy[] = [
   {

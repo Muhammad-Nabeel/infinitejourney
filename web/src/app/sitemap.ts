@@ -10,10 +10,12 @@ import { posts } from "@/data/blog";
 import { policies } from "@/data/policies";
 import { toolList } from "@/components/sections";
 import { fromHubs, toHubs } from "@/lib/route-helpers";
+import { getSitePages } from "@/lib/site-pages";
 
 /** Every indexable page in English, plus its Urdu version once translated, with hreflang alternates. New data rows appear automatically. */
-export default function sitemap(): MetadataRoute.Sitemap {
-  const paths: { path: string; priority: number }[] = [
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const pages = await getSitePages();
+  const paths: { path: string; priority: number; lastModified?: Date }[] = [
     { path: "/", priority: 1 },
     { path: "/umrah-packages", priority: 0.95 },
     { path: "/flights", priority: 0.9 },
@@ -38,16 +40,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...tours.map((t) => ({ path: tourHref(t), priority: 0.7 })),
     ...toolList.map((t) => ({ path: `/tools/${t.slug}`, priority: 0.6 })),
     ...posts.map((p) => ({ path: `/blog/${p.slug}`, priority: 0.6 })),
-    ...policies.map((p) => ({ path: `/${p.slug}`, priority: 0.2 })),
+    // Policies: the "Last updated" date shown on the page (changes when admin edits the text).
+    ...policies.map((p) => ({ path: `/${p.slug}`, priority: 0.2, lastModified: new Date(`${pages.policies[p.slug].updated}T00:00:00Z`) })),
   ];
 
   const now = new Date();
-  return paths.flatMap(({ path, priority }) => {
+  return paths.flatMap(({ path, priority, lastModified }) => {
     // Urdu URLs only for pages that are really translated (see translatedToUrdu in i18n.ts).
     const live = locales.filter((l) => isTranslated(l, path));
     return live.map((l) => ({
       url: abs(href(l, path)),
-      lastModified: now,
+      lastModified: lastModified ?? now,
       priority: l === "en" ? priority : Math.max(0.1, priority - 0.2),
       ...(live.length > 1 ? { alternates: { languages: Object.fromEntries(live.map((x) => [x, abs(href(x, path))])) } } : {}),
     }));

@@ -1,18 +1,18 @@
 import type { Dictionary } from "@/lib/dictionaries/en";
-import { site } from "@/lib/site";
+import { getReplyPromise } from "@/lib/site-pages";
 import { searchOptions } from "@/lib/search-props";
 import { QuoteForm } from "./client/QuoteForm";
 
 const stars = ["3-star (economy)", "4-star (standard)", "5-star (premium)"];
 
-export function UmrahQuote({ t, preset = {} }: { t: Dictionary; preset?: { nights?: string; month?: string; city?: string } }) {
+export async function UmrahQuote({ t, preset = {} }: { t: Dictionary; preset?: { nights?: string; month?: string; city?: string } }) {
   return (
     <QuoteForm
       kind="umrah"
       title={t.home.umrahTitle + " – " + t.common.getQuote}
       intro="Assalam o Alaikum, I would like an Umrah quote."
       submitLabel={t.search.submitUmrah}
-      note={site.replyPromise}
+      note={await getReplyPromise()}
       fields={[
         { name: "nights", label: t.search.nights, type: "select", options: ["7", "14", "21", "28", "Flexible"], defaultValue: preset.nights ?? "14" },
         preset.month && !/^\d/.test(preset.month)

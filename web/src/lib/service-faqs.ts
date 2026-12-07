@@ -1,7 +1,7 @@
 import "server-only";
 import { umrahFaqs } from "@/data/umrah";
 import { getContact } from "./contact";
-import { site } from "./site";
+import { getReplyPromise } from "./site-pages";
 import { readSetting, settingTag, writeSetting } from "./site-settings";
 import { fillTokens } from "./tokens";
 
@@ -58,8 +58,8 @@ export async function getFaqLists({ fresh = false } = {}): Promise<Record<FaqKey
 
 /** One service's FAQs for a public page, with {phone}, {hours}… filled in. */
 export async function getFaqs(key: FaqKey): Promise<FaqItem[]> {
-  const [lists, contact] = await Promise.all([getFaqLists(), getContact()]);
-  const fill = (s: string) => fillTokens(s, contact, site.replyPromise);
+  const [lists, contact, replyPromise] = await Promise.all([getFaqLists(), getContact(), getReplyPromise()]);
+  const fill = (s: string) => fillTokens(s, contact, replyPromise);
   return lists[key].map((f) => ({ q: fill(f.q), a: fill(f.a) }));
 }
 

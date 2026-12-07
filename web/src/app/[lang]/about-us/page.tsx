@@ -1,6 +1,5 @@
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { seoMeta } from "@/lib/seo";
-import { site } from "@/lib/site";
 import { getContact } from "@/lib/contact";
 import { fullAddress, mapEmbedSrc } from "@/lib/contact-info";
 import { getBusiness } from "@/lib/business";
@@ -8,6 +7,9 @@ import { Breadcrumbs, PageHero, Photo } from "@/components/ui";
 import { Reviews } from "@/components/Reviews";
 import { TrustStrip, WhyUs } from "@/components/sections";
 import { getBanner } from "@/lib/page-banners";
+import { getSitePages } from "@/lib/site-pages";
+import { textToBlocks } from "@/lib/plain-text";
+import { fillTokens } from "@/lib/tokens";
 
 export async function generateMetadata() {
   return seoMeta("about", { image: "/images/office.jpg" });
@@ -16,7 +18,8 @@ export async function generateMetadata() {
 export default async function AboutPage() {
   const t = await getDictionary();
   const locale = await getLocale();
-  const [{ licences }, contact] = await Promise.all([getBusiness(), getContact()]);
+  const [{ licences }, contact, { about, contact: contactPage }] = await Promise.all([getBusiness(), getContact(), getSitePages()]);
+  const fill = (text: string) => fillTokens(text, contact, contactPage.replyPromise);
   const mapSrc = mapEmbedSrc(contact);
   return (
     <>
@@ -27,10 +30,13 @@ export default async function AboutPage() {
       <section className="section container-page grid items-center gap-10 lg:grid-cols-2">
         <div className="prose-ij">
           <h2>Who we are</h2>
-          <p>Infinite Journey arranges domestic and international air tickets, visit visas, hotel bookings, Umrah packages and tailor-made tours. Our team works from our office at {fullAddress(contact)}, and stays with you on WhatsApp from your first question until you are home.</p>
-          <p>We keep things simple: a written quote with the price per person and what is included, payment at our office or by bank transfer, and documents shared on WhatsApp rather than uploaded to a website.</p>
-          <h2>Our directors</h2>
-          <ul>{site.directors.map((d) => <li key={d}>{d}</li>)}</ul>
+          {textToBlocks(about.story).map((b, i) => ("h2" in b ? <h3 key={i}>{fill(b.h2)}</h3> : "p" in b ? <p key={i}>{fill(b.p)}</p> : <ul key={i}>{b.ul.map((x) => <li key={x}>{fill(x)}</li>)}</ul>))}
+          {about.directors.length ? (
+            <>
+              <h2>Our directors</h2>
+              <ul>{about.directors.map((d) => <li key={d}>{d}</li>)}</ul>
+            </>
+          ) : null}
           {licences.length ? (
             <>
               <h2>Licences and registrations</h2>
@@ -39,8 +45,9 @@ export default async function AboutPage() {
           ) : null}
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Photo src="/images/office.jpg" alt="Infinite Journey office in DHA Lahore" className="aspect-[4/5] rounded-[var(--radius-card)]" />
-          <Photo src="/images/office-day.jpg" alt="Infinite Journey team at the office" className="aspect-[4/5] rounded-[var(--radius-card)] sm:mt-10" />
+          {about.photos.map((ph, i) => (
+            <Photo key={ph.src} src={ph.src} alt={ph.alt} className={`aspect-[4/5] rounded-[var(--radius-card)] ${i % 2 ? "sm:mt-10" : ""}`} />
+          ))}
         </div>
       </section>
 

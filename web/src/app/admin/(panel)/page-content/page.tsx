@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import { bannerPages, defaultBanners, getBanners } from "@/lib/page-banners";
 import { siteSettingsConfigured } from "@/lib/site-settings";
 import { Actions, Card, Field, Grid, Input, Note, Primary, inputCls } from "../settings/ui";
-import { saveBanner, saveFaqs } from "./actions";
+import { saveAboutPage, saveBanner, saveContactPage, saveFaqs, savePolicy } from "./actions";
+import { getSitePages } from "@/lib/site-pages";
+import { policies } from "@/data/policies";
+import { seoLimits } from "@/lib/seo-copy";
+import { CountedField } from "../seo/CountedField";
 import { faqGroups, getFaqLists } from "@/lib/service-faqs";
 import { tokenHelp } from "@/lib/tokens";
 import Link from "next/link";
@@ -13,6 +17,7 @@ export const metadata: Metadata = { title: "Page Content | Infinite Journey admi
 const tabs = [
   { id: "banners", label: "Banners", intro: "The banner at the top of each main page: its heading, the line under it and the background photo." },
   { id: "faqs", label: "FAQs", intro: "The questions and answers on each service page. An empty list hides the FAQ section on that page." },
+  { id: "pages", label: "Site pages", intro: "The text of the About and Contact pages and the policies." },
 ] as const;
 type TabId = (typeof tabs)[number]["id"];
 
@@ -48,7 +53,7 @@ export default async function PageContentPage({ searchParams }: PageProps<"/admi
         {error ? <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800 ring-1 ring-red-200">{error}</p> : null}
       </div>
 
-      {tab === "banners" ? <BannersTab /> : <FaqsTab />}
+      {tab === "banners" ? <BannersTab /> : tab === "faqs" ? <FaqsTab /> : <SitePagesTab />}
     </div>
   );
 }
@@ -152,5 +157,90 @@ async function FaqsTab() {
         })}
       </div>
     </>
+  );
+}
+
+const formatHelp = (
+  <>
+    Write <code>## </code> at the start of a line for a heading, <code>- </code> for a list item, and leave a blank line between paragraphs. You can use {tokenHelp}.
+  </>
+);
+
+async function SitePagesTab() {
+  const pages = await getSitePages({ fresh: true });
+  const { about, contact } = pages;
+  const photoRows = [...about.photos, { src: "", alt: "" }];
+  return (
+    <div className="mt-6 space-y-6">
+      <div id="page-about" className="scroll-mt-6">
+        <Card title="About us" description={<>Page: <a href="/about-us" target="_blank" rel="noopener" className="underline">/about-us</a>. Shown under &quot;Who we are&quot;.</>}>
+          <form action={saveAboutPage} className="space-y-4">
+            <Field label="Who we are" hint={formatHelp}>
+              <textarea name="story" rows={8} defaultValue={about.story} className={inputCls} required />
+            </Field>
+            <Field label="Directors" hint="One name per line. Empty = the Directors heading is hidden.">
+              <textarea name="directors" rows={3} defaultValue={about.directors.join("\n")} className={inputCls} />
+            </Field>
+            <fieldset>
+              <legend className="text-sm font-medium text-navy-900">Office photos</legend>
+              <p className="mt-1 text-xs text-slate-500">A /images/… path or https:// link, with a short description. Clear the path to remove a photo.</p>
+              <div className="mt-2 space-y-2">
+                {photoRows.map((ph, i) => (
+                  <div key={i} className="grid gap-2 sm:grid-cols-2">
+                    <Input name={`photo_${i}`} defaultValue={ph.src} placeholder="/images/office.jpg" aria-label={`Photo ${i + 1}`} />
+                    <Input name={`alt_${i}`} defaultValue={ph.alt} placeholder="What the photo shows" aria-label={`Photo ${i + 1} description`} />
+                  </div>
+                ))}
+              </div>
+              <input type="hidden" name="photos" value={photoRows.length} />
+            </fieldset>
+            <Actions>
+              <Primary disabled={!siteSettingsConfigured}>Save About us</Primary>
+            </Actions>
+          </form>
+        </Card>
+      </div>
+
+      <div id="page-contact" className="scroll-mt-6">
+        <Card title="Contact" description={<>Page: <a href="/contact" target="_blank" rel="noopener" className="underline">/contact</a>. Phone, email and address are in Settings → Contact Details.</>}>
+          <form action={saveContactPage}>
+            <Grid>
+              <Field label="Heading" wide><Input name="heading" defaultValue={contact.heading} required maxLength={90} /></Field>
+              <Field label="Reply promise" hint="Shown on the Contact page and next to every enquiry form. Only promise what the team keeps to." wide>
+                <Input name="replyPromise" defaultValue={contact.replyPromise} required maxLength={160} />
+              </Field>
+            </Grid>
+            <Actions>
+              <Primary disabled={!siteSettingsConfigured}>Save Contact</Primary>
+            </Actions>
+          </form>
+        </Card>
+      </div>
+
+      {policies.map(({ slug }) => {
+        const p = pages.policies[slug];
+        return (
+          <div key={slug} id={`page-${slug}`} className="scroll-mt-6">
+            <Card title={p.title} description={<>Page: <a href={`/${slug}`} target="_blank" rel="noopener" className="underline">/{slug}</a> · Last updated {p.updated}. The date changes by itself when the title or text changes.</>}>
+              <form action={savePolicy} className="space-y-4">
+                <input type="hidden" name="slug" value={slug} />
+                <Field label="Title">
+                  <CountedField name="title" defaultValue={p.title} placeholder="" max={seoLimits.title} />
+                </Field>
+                <Field label="Description (for Google)">
+                  <CountedField name="description" defaultValue={p.description} placeholder="" min={seoLimits.descriptionMin} max={seoLimits.descriptionMax} rows={2} />
+                </Field>
+                <Field label="Text" hint={formatHelp}>
+                  <textarea name="body" rows={14} defaultValue={p.body} className={`${inputCls} font-mono text-xs`} required />
+                </Field>
+                <Actions>
+                  <Primary disabled={!siteSettingsConfigured}>Save {p.title}</Primary>
+                </Actions>
+              </form>
+            </Card>
+          </div>
+        );
+      })}
+    </div>
   );
 }

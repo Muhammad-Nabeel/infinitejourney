@@ -3,11 +3,11 @@ import { CircleCheck } from "lucide-react";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { href } from "@/lib/i18n";
 import { pageMeta } from "@/lib/seo";
-import { site } from "@/lib/site";
 import { visaBySlug, visas } from "@/data/visas";
 import { tours } from "@/data/tours";
 import { QuoteForm } from "@/components/client/QuoteForm";
 import { Breadcrumbs, Faq, PageHero, RelatedLinks } from "@/components/ui";
+import { getReplyPromise } from "@/lib/site-pages";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => visas.map((v) => ({ slug: v.slug }));
@@ -64,7 +64,7 @@ export default async function VisaPage({ params }: PageProps<"/[lang]/visa/[slug
             title={`Apply for a ${v.label}`}
             intro={`Assalam o Alaikum, I need help with a ${v.label}.`}
             submitLabel={t.common.askWhatsapp}
-            note={site.replyPromise}
+            note={await getReplyPromise()}
             fields={[
               { name: "travel", label: "Planned travel month", type: "month" },
               { name: "travellers", label: t.search.travellers, type: "number", defaultValue: "1" },

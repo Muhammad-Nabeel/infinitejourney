@@ -2,12 +2,12 @@ import { CircleCheck } from "lucide-react";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { href } from "@/lib/i18n";
 import { seoMeta } from "@/lib/seo";
-import { site } from "@/lib/site";
 import { visas } from "@/data/visas";
 import { QuoteForm } from "@/components/client/QuoteForm";
 import { Breadcrumbs, CardLink, PageHero, Faq } from "@/components/ui";
 import { getBanner } from "@/lib/page-banners";
 import { getFaqs } from "@/lib/service-faqs";
+import { getReplyPromise } from "@/lib/site-pages";
 
 export async function generateMetadata() {
   return seoMeta("consultancy", { image: "/images/europe.jpg" });
@@ -42,7 +42,7 @@ export default async function ConsultancyPage() {
             title="Book a consultation"
             intro="Assalam o Alaikum, I would like visa consultancy."
             submitLabel={t.common.askWhatsapp}
-            note={site.replyPromise}
+            note={await getReplyPromise()}
             fields={[
               { name: "country", label: t.search.country, type: "select", options: ["UK", "Canada", "Schengen (Europe)", "Australia", "Japan", "Turkey", "Other"] },
               { name: "month", label: "Planned travel month", type: "month" },

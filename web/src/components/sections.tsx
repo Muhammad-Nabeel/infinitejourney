@@ -3,7 +3,6 @@ import Link from "next/link";
 import { ArrowRight, BadgeCheck, Calculator, Luggage, Plane, Stamp, Ticket } from "lucide-react";
 import type { Dictionary } from "@/lib/dictionaries/en";
 import { href, type Locale } from "@/lib/i18n";
-import { site } from "@/lib/site";
 import { getBusiness } from "@/lib/business";
 import { waLink } from "@/lib/whatsapp";
 import { getContact } from "@/lib/contact";
@@ -18,6 +17,7 @@ import { Price } from "./client/switchers";
 import { WhatsAppIcon } from "./brand-icons";
 import { PackageCard } from "./PackageCard";
 import { getGoogleReviews, Stars } from "./Reviews";
+import { getReplyPromise } from "@/lib/site-pages";
 
 /* ---------------- Trust strip: proof, not claims ---------------- */
 export async function TrustStrip({ t }: { t: Dictionary }) {
@@ -171,7 +171,7 @@ export async function WhyUs({ t }: { t: Dictionary }) {
 }
 
 export async function HowToBook({ t }: { t: Dictionary }) {
-  const { hours } = await getContact();
+  const [{ hours }, replyPromise] = await Promise.all([getContact(), getReplyPromise()]);
   return (
     <section className="section">
       <div className="container-page">
@@ -185,7 +185,7 @@ export async function HowToBook({ t }: { t: Dictionary }) {
             </li>
           ))}
         </ol>
-        <p className="mt-6 text-sm text-slate-600">{site.replyPromise} {hours.display}</p>
+        <p className="mt-6 text-sm text-slate-600">{replyPromise} {hours.display}</p>
       </div>
     </section>
   );
