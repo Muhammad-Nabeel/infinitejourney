@@ -1,5 +1,5 @@
 import { tours, tourHref, type Day, type HotelStay, type Tour } from "@/data/tours";
-import { hajjPackage, umrahItinerary, umrahTierFaqs, umrahTiers, umrahFaqs, type UmrahTier } from "@/data/umrah";
+import { hajjPackage, umrahItinerary, umrahTierFaqs, umrahTiers, type UmrahTier } from "@/data/umrah";
 
 /** One shape for every package page and card (Umrah tiers, Hajj, tours). */
 export type PackageView = {
@@ -76,7 +76,7 @@ export function umrahPackage(t: UmrahTier): PackageView {
     excludes: t.excludes,
     itinerary: umrahItinerary,
     departures: t.departures,
-    faqs: [...umrahTierFaqs, ...umrahFaqs],
+    faqs: umrahTierFaqs, // + the Umrah FAQs from admin, added by the page
     visaSlug: "saudi-visit-visa",
     section: { name: "Umrah", path: "/umrah-packages" },
   };

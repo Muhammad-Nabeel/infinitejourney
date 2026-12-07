@@ -3,13 +3,14 @@ import { Bus, TrainFront } from "lucide-react";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { href } from "@/lib/i18n";
 import { seoMeta, productSchema } from "@/lib/seo";
-import { umrahFaqs, umrahPages, umrahTiers } from "@/data/umrah";
+import { umrahPages, umrahTiers } from "@/data/umrah";
 import { UmrahQuote } from "@/components/UmrahQuote";
 import { Breadcrumbs, Faq, JsonLd, PageHero } from "@/components/ui";
 import { HowToBook, UmrahTiers } from "@/components/sections";
 import { PackageCard } from "@/components/PackageCard";
 import { hajjView, internationalTours } from "@/lib/packages";
 import { getBanner } from "@/lib/page-banners";
+import { getFaqs } from "@/lib/service-faqs";
 
 export async function generateMetadata() {
   return seoMeta("umrah", { image: "/images/umrah.jpg" });
@@ -80,7 +81,7 @@ export default async function UmrahPage() {
       </section>
 
       <HowToBook t={t} />
-      <Faq title={t.common.faq} faqs={umrahFaqs} />
+      <Faq title={t.common.faq} faqs={await getFaqs("umrah")} />
     </>
   );
 }

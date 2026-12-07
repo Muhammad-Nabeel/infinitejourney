@@ -4,8 +4,9 @@ import { seoMeta } from "@/lib/seo";
 import { searchOptions } from "@/lib/search-props";
 import { hotelCities } from "@/data/hotels";
 import { SearchBox } from "@/components/client/SearchBox";
-import { Breadcrumbs, PageHero, Photo } from "@/components/ui";
+import { Breadcrumbs, PageHero, Photo, Faq } from "@/components/ui";
 import { getBanner } from "@/lib/page-banners";
+import { getFaqs } from "@/lib/service-faqs";
 
 export async function generateMetadata() {
   return seoMeta("hotels", { image: "/images/dubai.jpg" });
@@ -34,6 +35,7 @@ export default async function HotelsPage() {
           </article>
         ))}
       </section>
+      <Faq title={t.common.faq} faqs={await getFaqs("hotels")} />
     </>
   );
 }

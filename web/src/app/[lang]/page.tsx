@@ -2,14 +2,13 @@ import Image from "next/image";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { seoMeta } from "@/lib/seo";
 import { searchOptions } from "@/lib/search-props";
-import { homeFaqs } from "@/data/faqs";
-import { getContact } from "@/lib/contact";
 import { getBanner } from "@/lib/page-banners";
 import { isRemoteImage } from "@/lib/image-ref";
 import { SearchBox } from "@/components/client/SearchBox";
 import { Reviews } from "@/components/Reviews";
 import { Faq } from "@/components/ui";
 import { HowToBook, PopularRoutes, ToursGrid, TrustStrip, UmrahTiers } from "@/components/sections";
+import { getFaqs } from "@/lib/service-faqs";
 
 export async function generateMetadata() {
   return seoMeta("home");
@@ -46,7 +45,7 @@ export default async function Home() {
       <PopularRoutes t={t} locale={locale} />
       <Reviews title={t.home.reviewsTitle} />
       <HowToBook t={t} />
-      <Faq title={t.common.faq} faqs={homeFaqs(await getContact())} />
+      <Faq title={t.common.faq} faqs={await getFaqs("flights")} />
     </>
   );
 }

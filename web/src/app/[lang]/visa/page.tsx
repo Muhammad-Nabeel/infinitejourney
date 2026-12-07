@@ -2,8 +2,9 @@ import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { href } from "@/lib/i18n";
 import { seoMeta } from "@/lib/seo";
 import { visas } from "@/data/visas";
-import { Breadcrumbs, CardLink, PageHero } from "@/components/ui";
+import { Breadcrumbs, CardLink, PageHero, Faq } from "@/components/ui";
 import { getBanner } from "@/lib/page-banners";
+import { getFaqs } from "@/lib/service-faqs";
 
 export async function generateMetadata() {
   return seoMeta("visa", { image: "/images/visa.jpg" });
@@ -39,6 +40,7 @@ export default async function VisaIndex() {
           );
         })}
       </section>
+      <Faq title={t.common.faq} faqs={await getFaqs("visa")} />
     </>
   );
 }

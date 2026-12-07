@@ -5,8 +5,9 @@ import { seoMeta } from "@/lib/seo";
 import { site } from "@/lib/site";
 import { visas } from "@/data/visas";
 import { QuoteForm } from "@/components/client/QuoteForm";
-import { Breadcrumbs, CardLink, PageHero } from "@/components/ui";
+import { Breadcrumbs, CardLink, PageHero, Faq } from "@/components/ui";
 import { getBanner } from "@/lib/page-banners";
+import { getFaqs } from "@/lib/service-faqs";
 
 export async function generateMetadata() {
   return seoMeta("consultancy", { image: "/images/europe.jpg" });
@@ -58,6 +59,7 @@ export default async function ConsultancyPage() {
           ))}
         </ul>
       </section>
+      <Faq title={t.common.faq} faqs={await getFaqs("consultancy")} />
     </>
   );
 }

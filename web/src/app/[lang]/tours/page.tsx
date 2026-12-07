@@ -1,9 +1,10 @@
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { seoMeta } from "@/lib/seo";
 import { domesticTours, internationalTours } from "@/lib/packages";
-import { Breadcrumbs, PageHero } from "@/components/ui";
+import { Breadcrumbs, PageHero, Faq } from "@/components/ui";
 import { PackageCard } from "@/components/PackageCard";
 import { getBanner } from "@/lib/page-banners";
+import { getFaqs } from "@/lib/service-faqs";
 
 export async function generateMetadata() {
   return seoMeta("tours", { image: "/images/turkey.jpg" });
@@ -30,6 +31,7 @@ export default async function ToursPage() {
           </div>
         ))}
       </section>
+      <Faq title={t.common.faq} faqs={await getFaqs("tours")} />
     </>
   );
 }

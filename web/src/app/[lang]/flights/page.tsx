@@ -9,11 +9,12 @@ import { routes } from "@/data/routes";
 import { fromHubs } from "@/lib/route-helpers";
 import { SearchBox } from "@/components/client/SearchBox";
 import { RouteList } from "@/components/RouteList";
-import { Breadcrumbs, PageHero } from "@/components/ui";
+import { Breadcrumbs, PageHero, Faq } from "@/components/ui";
 import { AirlineLogos } from "@/components/sections";
 import { WhatsAppIcon } from "@/components/brand-icons";
 import { getContact } from "@/lib/contact";
 import { getBanner } from "@/lib/page-banners";
+import { getFaqs } from "@/lib/service-faqs";
 
 export async function generateMetadata() {
   return seoMeta("flights");
@@ -70,6 +71,7 @@ export default async function FlightsPage() {
       </section>
 
       <AirlineLogos t={t} locale={locale} />
+      <Faq title={t.common.faq} faqs={await getFaqs("flights")} />
     </>
   );
 }

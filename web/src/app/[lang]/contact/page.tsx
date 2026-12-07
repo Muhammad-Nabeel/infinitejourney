@@ -7,8 +7,9 @@ import { fullAddress, mapEmbedSrc, whatsappDisplay } from "@/lib/contact-info";
 import { getBusiness } from "@/lib/business";
 import { waLink } from "@/lib/whatsapp";
 import { QuoteForm } from "@/components/client/QuoteForm";
-import { Breadcrumbs } from "@/components/ui";
+import { Breadcrumbs, Faq } from "@/components/ui";
 import { WhatsAppIcon } from "@/components/brand-icons";
+import { getFaqs } from "@/lib/service-faqs";
 
 export async function generateMetadata() {
   return seoMeta("contact");
@@ -63,6 +64,7 @@ export default async function ContactPage() {
           ]}
         />
       </section>
+      <Faq title={t.common.faq} faqs={await getFaqs("general")} />
       <iframe src={mapSrc} title="Map of the Infinite Journey office" loading="lazy" className="h-96 w-full border-0" referrerPolicy="no-referrer-when-downgrade" />
     </>
   );
