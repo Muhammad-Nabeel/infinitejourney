@@ -1,0 +1,11 @@
+# Local development image (used by compose.yaml). Not used by Netlify.
+# Node 22 matches NODE_VERSION in ../netlify.toml: change both together.
+FROM node:22
+
+WORKDIR /app
+# Owned by the "node" user (uid 1000) so the Docker volumes for these folders are writable,
+# and files the app writes to .data/ on your machine stay owned by you.
+RUN mkdir -p node_modules .next .data && chown -R node:node /app
+USER node
+
+EXPOSE 3000
