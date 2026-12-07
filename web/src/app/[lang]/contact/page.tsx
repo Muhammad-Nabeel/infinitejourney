@@ -1,6 +1,6 @@
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
-import { pageMeta } from "@/lib/seo";
+import { seoMeta } from "@/lib/seo";
 import { site } from "@/lib/site";
 import { getContact } from "@/lib/contact";
 import { fullAddress, mapEmbedSrc, whatsappDisplay } from "@/lib/contact-info";
@@ -11,13 +11,7 @@ import { Breadcrumbs } from "@/components/ui";
 import { WhatsAppIcon } from "@/components/brand-icons";
 
 export async function generateMetadata() {
-  const contact = await getContact();
-  return pageMeta({
-    locale: await getLocale(),
-    path: "/contact",
-    title: "Contact Us: DHA Lahore Travel Agency",
-    description: `Call ${contact.phoneDisplay}, WhatsApp us or visit ${fullAddress(contact)} for Umrah, flights, visas and tours.`,
-  });
+  return seoMeta("contact");
 }
 
 export default async function ContactPage() {

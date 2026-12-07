@@ -1,18 +1,12 @@
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { href } from "@/lib/i18n";
-import { pageMeta } from "@/lib/seo";
+import { seoMeta } from "@/lib/seo";
 import { visas } from "@/data/visas";
 import { Breadcrumbs, CardLink, PageHero } from "@/components/ui";
 import { getBanner } from "@/lib/page-banners";
 
 export async function generateMetadata() {
-  return pageMeta({
-    locale: await getLocale(),
-    path: "/visa",
-    title: "Visit Visas from Pakistan: Dubai, Saudi, UK & More",
-    description: "Visit visa help for Pakistani passport holders: Dubai, Saudi Arabia, UK, Schengen, Turkey, Malaysia, Thailand and more. Documents, steps and fees from Infinite Journey, Lahore.",
-    image: "/images/visa.jpg",
-  });
+  return seoMeta("visa", { image: "/images/visa.jpg" });
 }
 
 const regions = [

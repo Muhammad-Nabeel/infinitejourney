@@ -1,7 +1,7 @@
 import { CircleCheck } from "lucide-react";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { href } from "@/lib/i18n";
-import { pageMeta } from "@/lib/seo";
+import { seoMeta } from "@/lib/seo";
 import { site } from "@/lib/site";
 import { visas } from "@/data/visas";
 import { QuoteForm } from "@/components/client/QuoteForm";
@@ -9,13 +9,7 @@ import { Breadcrumbs, CardLink, PageHero } from "@/components/ui";
 import { getBanner } from "@/lib/page-banners";
 
 export async function generateMetadata() {
-  return pageMeta({
-    locale: await getLocale(),
-    path: "/consultancy",
-    title: "Visa Consultancy in Lahore: UK, Canada & Schengen",
-    description: "Visa consultancy from DHA Lahore: file review, document checklists and application support for UK, Canada, Schengen, Australia, Japan and Turkey visit visas.",
-    image: "/images/europe.jpg",
-  });
+  return seoMeta("consultancy", { image: "/images/europe.jpg" });
 }
 
 const focus = ["uk-visit-visa", "canada-visit-visa", "schengen-visa", "australia-visit-visa", "japan-visit-visa", "turkey-visit-visa"];

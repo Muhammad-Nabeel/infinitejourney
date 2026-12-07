@@ -1,15 +1,10 @@
 import { getDictionary, getLocale } from "@/lib/dictionaries";
-import { pageMeta } from "@/lib/seo";
+import { seoMeta } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/ui";
 import { ToolsGrid } from "@/components/sections";
 
 export async function generateMetadata() {
-  return pageMeta({
-    locale: await getLocale(),
-    path: "/tools",
-    title: "Free Travel Tools: PNR Converter & Umrah Calculator",
-    description: "Free tools for travellers from Pakistan: PNR converter, Umrah cost calculator, visa checker and airline baggage rules.",
-  });
+  return seoMeta("tools");
 }
 
 export default async function ToolsPage() {

@@ -1,5 +1,5 @@
 import { getDictionary, getLocale } from "@/lib/dictionaries";
-import { pageMeta } from "@/lib/seo";
+import { seoMeta } from "@/lib/seo";
 import { site } from "@/lib/site";
 import { getContact } from "@/lib/contact";
 import { fullAddress, mapEmbedSrc } from "@/lib/contact-info";
@@ -10,14 +10,7 @@ import { TrustStrip, WhyUs } from "@/components/sections";
 import { getBanner } from "@/lib/page-banners";
 
 export async function generateMetadata() {
-  const contact = await getContact();
-  return pageMeta({
-    locale: await getLocale(),
-    path: "/about-us",
-    title: "About Us: Travel Agency in DHA Lahore",
-    description: `Infinite Journey is a travel agency at ${fullAddress(contact)}: Umrah packages, air tickets, visit visas, hotels and tours, with a named adviser for every booking.`,
-    image: "/images/office.jpg",
-  });
+  return seoMeta("about", { image: "/images/office.jpg" });
 }
 
 export default async function AboutPage() {

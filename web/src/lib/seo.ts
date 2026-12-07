@@ -2,8 +2,14 @@ import type { Metadata } from "next";
 import { site } from "./site";
 import { fullAddress, type Contact } from "./contact-info";
 import { href, isTranslated, type Locale } from "./i18n";
+import { getSeo, type SeoSettings } from "./seo-settings";
+import { fillSeo, seoPages, type SeoKey } from "./seo-copy";
+import { getContact } from "./contact";
+import { getLocale } from "./dictionaries";
 
 export const abs = (path: string) => `${site.url}${path === "/" ? "" : path}`;
+/** Share images may be full https:// links (admin) or site paths. */
+const absImage = (src: string) => (/^https?:\/\//.test(src) ? src : abs(src));
 
 /** Google shows about 60 characters of a title; longer ones get cut or rewritten. */
 export const maxTitleLength = 60;
@@ -34,8 +40,12 @@ export function fullTitle(short: string) {
   return branded.length <= maxTitleLength ? branded : short;
 }
 
-/** Unique title + description, canonical, hreflang (en/ur), Open Graph and Twitter. */
-export function pageMeta({ title: short, description, path, locale, image = "/images/logo-og.jpg", noindex, absolute }: MetaInput): Metadata {
+/**
+ * Unique title + description, canonical, hreflang (en/ur), Open Graph and Twitter.
+ * Pages without their own photo get the share image from Admin → SEO.
+ */
+export async function pageMeta({ title: short, description, path, locale, image, noindex, absolute }: MetaInput): Promise<Metadata> {
+  image ??= (await getSeo()).shareImage;
   const url = abs(href(locale, path));
   const title = absolute ? short : fullTitle(short);
   const urdu = isTranslated("ur", path);
@@ -58,20 +68,40 @@ export function pageMeta({ title: short, description, path, locale, image = "/im
       siteName: site.name,
       type: "website",
       locale: locale === "ur" ? "ur_PK" : "en_PK",
-      images: [{ url: abs(image) }],
+      images: [{ url: absImage(image) }],
     },
-    twitter: { card: "summary_large_image", title, description, images: [abs(image)] },
+    twitter: { card: "summary_large_image", title, description, images: [absImage(image)] },
     // Untranslated Urdu pages are noindex too: their content is the English page's.
     robots: noindex || !isTranslated(locale, path) ? { index: false, follow: true } : undefined,
   };
 }
 
-export function travelAgencySchema(contact: Contact, rating?: { value: number; count: number } | null) {
+/**
+ * Metadata for a main page: title and description from Admin → SEO, else the defaults in seo-copy.ts,
+ * with {year}, {phone} and {address} filled in.
+ */
+export async function seoMeta(key: SeoKey, extra: { image?: string } = {}): Promise<Metadata> {
+  const page = seoPages.find((p) => p.key === key)!;
+  const [seo, contact, locale] = await Promise.all([getSeo(), getContact(), getLocale()]);
+  const saved = seo.pages[key];
+  const tokens = { year: seasonYear(), phone: contact.phoneDisplay, address: fullAddress(contact) };
+  return pageMeta({
+    locale,
+    path: page.path,
+    absolute: "absolute" in page ? page.absolute : undefined,
+    title: fillSeo(saved?.title || page.title, tokens),
+    description: fillSeo(saved?.description || page.description, tokens),
+    image: extra.image,
+  });
+}
+
+export function travelAgencySchema(contact: Contact, org: SeoSettings["organization"], rating?: { value: number; count: number } | null) {
   return {
     "@context": "https://schema.org",
     "@type": "TravelAgency",
     "@id": `${site.url}/#agency`,
     name: site.name,
+    ...(org.legalName ? { legalName: org.legalName } : {}),
     url: site.url,
     logo: abs("/images/logo-og.jpg"),
     image: abs("/images/office.jpg"),
@@ -84,6 +114,7 @@ export function travelAgencySchema(contact: Contact, rating?: { value: number; c
       addressRegion: contact.address.region,
       addressCountry: contact.address.country,
     },
+    ...(org.latitude && org.longitude ? { geo: { "@type": "GeoCoordinates", latitude: Number(org.latitude), longitude: Number(org.longitude) } } : {}),
     ...(contact.hours.days.length && contact.hours.opens && contact.hours.closes
       ? { openingHoursSpecification: [{ "@type": "OpeningHoursSpecification", dayOfWeek: contact.hours.days, opens: contact.hours.opens, closes: contact.hours.closes }] }
       : {}),

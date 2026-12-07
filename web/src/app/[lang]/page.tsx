@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
-import { pageMeta } from "@/lib/seo";
+import { seoMeta } from "@/lib/seo";
 import { searchOptions } from "@/lib/search-props";
 import { homeFaqs } from "@/data/faqs";
 import { getContact } from "@/lib/contact";
@@ -12,15 +12,7 @@ import { Faq } from "@/components/ui";
 import { HowToBook, PopularRoutes, ToursGrid, TrustStrip, UmrahTiers } from "@/components/sections";
 
 export async function generateMetadata() {
-  const locale = await getLocale();
-  const { phoneDisplay } = await getContact();
-  return pageMeta({
-    locale,
-    path: "/",
-    absolute: true,
-    title: "Umrah Packages, Air Tickets & Visas | Infinite Journey",
-    description: `Infinite Journey, DHA Lahore: Umrah packages, domestic and international air tickets, visit visas, hotels and tours. Get a quote on WhatsApp or call ${phoneDisplay}.`,
-  });
+  return seoMeta("home");
 }
 
 // Order (brief): hero + tabbed search → trust strip → Umrah tiers → tours → popular routes

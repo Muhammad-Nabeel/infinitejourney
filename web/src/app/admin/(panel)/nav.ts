@@ -58,7 +58,7 @@ export const adminNav: { group: string; items: NavItem[] }[] = [
   {
     group: "Configuration",
     items: [
-      { href: "/admin/seo", label: "SEO", icon: Search, built: false, description: "Titles, descriptions and indexing per page." },
+      { href: "/admin/seo", label: "SEO", icon: Search, built: true },
       { href: "/admin/settings", label: "Settings", icon: Settings, built: true },
     ],
   },

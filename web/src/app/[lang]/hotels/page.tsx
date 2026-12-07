@@ -1,6 +1,6 @@
 import { CircleCheck } from "lucide-react";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
-import { pageMeta } from "@/lib/seo";
+import { seoMeta } from "@/lib/seo";
 import { searchOptions } from "@/lib/search-props";
 import { hotelCities } from "@/data/hotels";
 import { SearchBox } from "@/components/client/SearchBox";
@@ -8,13 +8,7 @@ import { Breadcrumbs, PageHero, Photo } from "@/components/ui";
 import { getBanner } from "@/lib/page-banners";
 
 export async function generateMetadata() {
-  return pageMeta({
-    locale: await getLocale(),
-    path: "/hotels",
-    title: "Hotels in Makkah, Madinah, Dubai & Istanbul",
-    description: "Hotel bookings in Makkah, Madinah, Dubai and Istanbul from Pakistan. Tell us your dates and budget and get rates on WhatsApp.",
-    image: "/images/dubai.jpg",
-  });
+  return seoMeta("hotels", { image: "/images/dubai.jpg" });
 }
 
 export default async function HotelsPage() {

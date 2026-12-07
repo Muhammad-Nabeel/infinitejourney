@@ -4,7 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-seo.mts",
     "build": "next build",
+    "check:seo": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-seo.mts",
     "start": "next start",
     "lint": "eslint"
   },

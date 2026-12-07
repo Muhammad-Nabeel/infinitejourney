@@ -1,18 +1,12 @@
 import { getDictionary, getLocale } from "@/lib/dictionaries";
-import { pageMeta } from "@/lib/seo";
+import { seoMeta } from "@/lib/seo";
 import { domesticTours, internationalTours } from "@/lib/packages";
 import { Breadcrumbs, PageHero } from "@/components/ui";
 import { PackageCard } from "@/components/PackageCard";
 import { getBanner } from "@/lib/page-banners";
 
 export async function generateMetadata() {
-  return pageMeta({
-    locale: await getLocale(),
-    path: "/tours",
-    title: "Tour Packages from Pakistan: Turkey, Dubai & Hunza",
-    description: "Tour packages from Pakistan with day-by-day plans: Turkey, Uzbekistan, Dubai, Thailand, Malaysia, Singapore, UK, Canada, Australia and northern Pakistan.",
-    image: "/images/turkey.jpg",
-  });
+  return seoMeta("tours", { image: "/images/turkey.jpg" });
 }
 
 export default async function ToursPage() {

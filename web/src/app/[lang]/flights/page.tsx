@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { href } from "@/lib/i18n";
-import { pageMeta } from "@/lib/seo";
+import { seoMeta } from "@/lib/seo";
 import { searchOptions } from "@/lib/search-props";
 import { waLink } from "@/lib/whatsapp";
 import { routes } from "@/data/routes";
@@ -16,12 +16,7 @@ import { getContact } from "@/lib/contact";
 import { getBanner } from "@/lib/page-banners";
 
 export async function generateMetadata() {
-  return pageMeta({
-    locale: await getLocale(),
-    path: "/flights",
-    title: "Cheap Flights & Air Tickets from Pakistan",
-    description: "Air tickets from Lahore, Karachi, Islamabad and Multan to Dubai, Jeddah, London and more, plus domestic flights. Compare airlines and get fares on WhatsApp.",
-  });
+  return seoMeta("flights");
 }
 
 const groups = [
