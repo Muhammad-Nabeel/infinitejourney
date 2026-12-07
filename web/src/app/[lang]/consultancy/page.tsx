@@ -1,4 +1,3 @@
-import { CircleCheck } from "lucide-react";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { href } from "@/lib/i18n";
 import { seoMeta } from "@/lib/seo";
@@ -8,6 +7,8 @@ import { Breadcrumbs, CardLink, PageHero, Faq } from "@/components/ui";
 import { getBanner } from "@/lib/page-banners";
 import { getFaqs } from "@/lib/service-faqs";
 import { getReplyPromise } from "@/lib/site-pages";
+import { getPageGuide } from "@/lib/page-guides";
+import { GuideHeading, GuideText, PageGuideBlocks } from "@/components/PageGuide";
 
 export async function generateMetadata() {
   return seoMeta("consultancy", { image: "/images/europe.jpg" });
@@ -22,43 +23,44 @@ export default async function ConsultancyPage() {
     <>
       <Breadcrumbs locale={locale} items={[{ name: t.common.home, path: "/" }, { name: t.nav.consultancy, path: "/consultancy" }]} />
       <PageHero {...await getBanner("consultancy")} />
-      <section className="container-page grid gap-10 py-12 lg:grid-cols-5">
-        <div className="lg:col-span-3">
-          <h2 className="h2 mb-4">What we do</h2>
-          <ul className="space-y-2">
-            {[
-              "A first review of your case on WhatsApp or at our office",
-              "A personal document checklist for your situation",
-              "Cover letter, travel plan, and flight and hotel reservations that match",
-              "Online form filling and appointment booking",
-              "A final check of the whole file before you submit",
-            ].map((x) => <li key={x} className="flex gap-2"><CircleCheck className="mt-1 size-5 shrink-0 text-wa-dark" aria-hidden /> {x}</li>)}
-          </ul>
-          <p className="mt-6 text-slate-700">No one can guarantee a visa: the embassy decides. What we can do is make sure your application is complete, honest and well presented.</p>
-        </div>
-        <div className="lg:col-span-2">
-          <QuoteForm
-            kind="consultancy"
-            title="Book a consultation"
-            intro="Assalam o Alaikum, I would like visa consultancy."
-            submitLabel={t.common.askWhatsapp}
-            note={await getReplyPromise()}
-            fields={[
-              { name: "country", label: t.search.country, type: "select", options: ["UK", "Canada", "Schengen (Europe)", "Australia", "Japan", "Turkey", "Other"] },
-              { name: "month", label: "Planned travel month", type: "month" },
-              { name: "name", label: t.common.name, full: true },
-            ]}
-          />
-        </div>
-      </section>
-      <section className="container-page pb-16">
-        <h2 className="h2 mb-6">Countries</h2>
-        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {visas.filter((v) => focus.includes(v.slug)).map((v) => (
-            <li key={v.slug}><CardLink href={href(locale, `/visa/${v.slug}`)} image={v.image} title={v.label} alt={v.country} /></li>
-          ))}
-        </ul>
-      </section>
+      <PageGuideBlocks
+        guide={await getPageGuide("consultancy")}
+        locale={locale}
+        auto={{
+          "consultancy-form": async (b) => (
+            <section className="container-page grid gap-10 py-12 lg:grid-cols-5">
+              <div className="lg:col-span-3">
+                {b.title ? <h2 className="h2 mb-4">{b.title}</h2> : null}
+                <GuideText text={b.text} fill={(x) => x} checks />
+              </div>
+              <div className="lg:col-span-2">
+                <QuoteForm
+                  kind="consultancy"
+                  title="Book a consultation"
+                  intro="Assalam o Alaikum, I would like visa consultancy."
+                  submitLabel={t.common.askWhatsapp}
+                  note={await getReplyPromise()}
+                  fields={[
+                    { name: "country", label: t.search.country, type: "select", options: ["UK", "Canada", "Schengen (Europe)", "Australia", "Japan", "Turkey", "Other"] },
+                    { name: "month", label: "Planned travel month", type: "month" },
+                    { name: "name", label: t.common.name, full: true },
+                  ]}
+                />
+              </div>
+            </section>
+          ),
+          "consultancy-countries": (b) => (
+            <>
+              <GuideHeading block={b} />
+              <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {visas.filter((v) => focus.includes(v.slug)).map((v) => (
+                  <li key={v.slug}><CardLink href={href(locale, `/visa/${v.slug}`)} image={v.image} title={v.label} alt={v.country} /></li>
+                ))}
+              </ul>
+            </>
+          ),
+        }}
+      />
       <Faq title={t.common.faq} faqs={await getFaqs("consultancy")} />
     </>
   );

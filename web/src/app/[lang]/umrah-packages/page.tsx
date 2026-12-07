@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Bus, TrainFront } from "lucide-react";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { href } from "@/lib/i18n";
 import { seoMeta, productSchema } from "@/lib/seo";
@@ -11,6 +10,8 @@ import { PackageCard } from "@/components/PackageCard";
 import { hajjView, internationalTours } from "@/lib/packages";
 import { getBanner } from "@/lib/page-banners";
 import { getFaqs } from "@/lib/service-faqs";
+import { getPageGuide } from "@/lib/page-guides";
+import { GuideHeading, PageGuideBlocks } from "@/components/PageGuide";
 
 export async function generateMetadata() {
   return seoMeta("umrah", { image: "/images/umrah.jpg" });
@@ -33,54 +34,47 @@ export default async function UmrahPage() {
         <a href="#quote" className="btn-primary">{t.common.getQuote}</a>
       </PageHero>
 
-      <UmrahTiers t={t} locale={locale} />
-
-      <section className="section container-page">
-        <h2 className="h2 mb-6">Hajj and Islamic heritage tours</h2>
-        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {[hajjView(), ...internationalTours().filter((p) => p.badge === "Islamic heritage")].map((p) => (
-            <li key={p.key} data-reveal><PackageCard p={p} locale={locale} /></li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="section container-page pt-0">
-        <h2 className="h2 mb-6">Find your Umrah package</h2>
-        <div className="grid gap-8 md:grid-cols-3">
-          {groups.map((g) => (
-            <div key={g.title}>
-              <h3 className="mb-3 font-semibold text-slate-600">{g.title}</h3>
-              <ul className="space-y-2">
-                {g.items.map((p) => (
-                  <li key={p.slug}><Link href={href(locale, `/umrah-packages/${p.slug}`)} className="card block p-4 font-medium hover:border-brand hover:text-brand-dark">{p.title}</Link></li>
+      <PageGuideBlocks
+        guide={await getPageGuide("umrah")}
+        locale={locale}
+        auto={{
+          "umrah-tiers": (b) => <UmrahTiers t={t} locale={locale} title={b.title} sub={b.text} viewAll={false} />,
+          "umrah-hajj-heritage": (b) => (
+            <>
+              <GuideHeading block={b} />
+              <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {[hajjView(), ...internationalTours().filter((p) => p.badge === "Islamic heritage")].map((p) => (
+                  <li key={p.key} data-reveal><PackageCard p={p} locale={locale} /></li>
                 ))}
               </ul>
-            </div>
-          ))}
-        </div>
-      </section>
+            </>
+          ),
+          "umrah-finder": (b) => (
+            <>
+              <GuideHeading block={b} />
+              <div className="grid gap-8 md:grid-cols-3">
+                {groups.map((g) => (
+                  <div key={g.title}>
+                    <h3 className="mb-3 font-semibold text-slate-600">{g.title}</h3>
+                    <ul className="space-y-2">
+                      {g.items.map((p) => (
+                        <li key={p.slug}><Link href={href(locale, `/umrah-packages/${p.slug}`)} className="card block p-4 font-medium hover:border-brand hover:text-brand-dark">{p.title}</Link></li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </>
+          ),
+          "umrah-quote": () => (
+            <section className="bg-sand py-14">
+              <div className="container-page max-w-3xl"><UmrahQuote t={t} /></div>
+            </section>
+          ),
+          "how-to-book": (b) => <HowToBook t={t} title={b.title} />,
+        }}
+      />
 
-      <section id="quote" className="scroll-mt-28 bg-sand py-14">
-        <div className="container-page max-w-3xl"><UmrahQuote t={t} /></div>
-      </section>
-
-      <section id="transport" className="section scroll-mt-28 container-page">
-        <h2 className="h2 mb-6">Transport in Saudi Arabia</h2>
-        <div className="grid gap-6 md:grid-cols-2">
-          <div className="card p-6">
-            <Bus className="size-8 text-brand" aria-hidden />
-            <h3 className="mt-3 text-lg font-semibold">Road transport (included)</h3>
-            <p className="mt-1 text-slate-700">Our packages include airport transfers and the Makkah–Madinah journey by road. Private car or family van upgrades are available.</p>
-          </div>
-          <div className="card p-6">
-            <TrainFront className="size-8 text-brand" aria-hidden />
-            <h3 className="mt-3 text-lg font-semibold">Haramain high-speed train (optional)</h3>
-            <p className="mt-1 text-slate-700">The train links Makkah, Jeddah airport and Madinah. We can book seats for your group at extra cost.</p>
-          </div>
-        </div>
-      </section>
-
-      <HowToBook t={t} />
       <Faq title={t.common.faq} faqs={await getFaqs("umrah")} />
     </>
   );

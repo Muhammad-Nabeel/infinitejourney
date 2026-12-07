@@ -9,11 +9,28 @@ import { getSitePages, saveSitePages, sitePagesTag, type SitePages } from "@/lib
 import { policyBySlug } from "@/data/policies";
 import { seoLimits } from "@/lib/seo-copy";
 import { bannerPages, bannersTag, getBanners, saveBanners, type Banner, type BannerKey } from "@/lib/page-banners";
+import { defaultGuides, pageGuidesTag } from "@/lib/page-guides";
+import { guideLimits, guidePages, isAllowedHref, normalizeGuide, slugId, type AutoSource, type GuideBlock } from "@/lib/page-guide-blocks";
+import { bannerLimits, contentPage, faqLimits, guideKeyOf, isContentKey, type PageContent } from "@/lib/page-content";
+import { getPageContents } from "@/lib/page-content-store";
+import { readSetting, writeSetting } from "@/lib/site-settings";
 
 const str = (fd: FormData, k: string) => `${fd.get(k) ?? ""}`.trim();
 
-function back(key: string, msg: { ok?: string; error?: string }, tab = "banners", anchor = `banner-${key}`): never {
-  redirect(`/admin/page-content?${new URLSearchParams({ tab, ...msg })}#${anchor}`);
+/** Site Pages forms redirect back to their card with a message. */
+function back(anchor: string, msg: { ok?: string; error?: string }): never {
+  redirect(`/admin/site-pages?${new URLSearchParams(msg)}#${anchor}`);
+}
+
+function bannerProblem(b: Banner) {
+  return (
+    (!b.title && "Enter the main heading (H1).") ||
+    (b.title.length > bannerLimits.title && `The main heading is ${b.title.length} characters; keep it under ${bannerLimits.title} so it fits on two lines.`) ||
+    (b.sub.length > bannerLimits.sub && `The intro under the heading is ${b.sub.length} characters; keep it under ${bannerLimits.sub}.`) ||
+    (b.image && !isImageRef(b.image) && "The background photo must be a path like /images/visa.jpg or a full https:// link to an image.") ||
+    (b.alt.length > bannerLimits.alt && `The photo description should be short, under ${bannerLimits.alt} characters.`) ||
+    null
+  );
 }
 
 export async function saveBanner(fd: FormData) {
@@ -22,23 +39,17 @@ export async function saveBanner(fd: FormData) {
   const page = bannerPages.find((p) => p.key === key);
   if (!page) back("", { error: "Unknown page." });
   const b: Banner = { title: str(fd, "title"), sub: str(fd, "sub"), image: str(fd, "image"), alt: str(fd, "alt") };
-
-  const problem =
-    (!b.title && "Enter a title. It is the page's main heading (H1).") ||
-    (b.title.length > 90 && `Title is ${b.title.length} characters; keep it under 90 so it fits on two lines.`) ||
-    (b.sub.length > 300 && `Subtitle is ${b.sub.length} characters; keep it under 300.`) ||
-    (b.image && !isImageRef(b.image) && "Image must be a path like /images/visa.jpg or a full https:// link to an image.") ||
-    (b.alt.length > 150 && "Alt text should be a short description, under 150 characters.");
-  if (problem) back(key, { error: `${page.label}: ${problem}` });
+  const problem = bannerProblem(b);
+  if (problem) back(`banner-${key}`, { error: `${page!.label}: ${problem}` });
 
   try {
     await saveBanners({ ...(await getBanners({ fresh: true })), [key]: b });
   } catch (e) {
-    back(key, { error: (e as Error).message });
+    back(`banner-${key}`, { error: (e as Error).message });
   }
   updateTag(bannersTag);
   revalidatePath("/", "layout");
-  back(key, { ok: `${page.label} banner saved. The website shows it now.` });
+  back(`banner-${key}`, { ok: `${page!.label} banner saved. The website shows it now.` });
 }
 
 /** One service's FAQ list. Rows with both boxes empty are dropped. */
@@ -46,7 +57,7 @@ export async function saveFaqs(fd: FormData) {
   await requireAdmin();
   const key = str(fd, "key") as FaqKey;
   const group = faqGroups.find((g) => g.key === key);
-  const fail = (error: string): never => back(key, { error }, "faqs", `faq-${key}`);
+  const fail = (error: string): never => back(`faq-${key}`, { error });
   if (!group) fail("Unknown FAQ list.");
   const items: FaqItem[] = [];
   const rows = Math.min(Number(str(fd, "rows")) || 0, 100);
@@ -65,13 +76,13 @@ export async function saveFaqs(fd: FormData) {
   }
   updateTag(faqsTag);
   revalidatePath("/", "layout");
-  back(key, { ok: `${group!.label} FAQs saved (${items.length}). The website shows them now.` }, "faqs", `faq-${key}`);
+  back(`faq-${key}`, { ok: `${group!.label} FAQs saved (${items.length}). The website shows them now.` });
 }
 
 /* ---------- Site pages ---------- */
 
 async function storePages(next: SitePages, anchor: string, ok: string) {
-  const fail = (error: string): never => back("", { error }, "pages", anchor);
+  const fail = (error: string): never => back(anchor, { error });
   try {
     await saveSitePages(next);
   } catch (e) {
@@ -79,12 +90,12 @@ async function storePages(next: SitePages, anchor: string, ok: string) {
   }
   updateTag(sitePagesTag);
   revalidatePath("/", "layout");
-  back("", { ok }, "pages", anchor);
+  back(anchor, { ok });
 }
 
 export async function saveAboutPage(fd: FormData) {
   await requireAdmin();
-  const fail = (error: string): never => back("", { error }, "pages", "page-about");
+  const fail = (error: string): never => back("page-about", { error });
   const story = str(fd, "story");
   if (!story) fail("About us: enter the Who we are text.");
   const directors = str(fd, "directors").split("\n").map((x) => x.trim()).filter(Boolean);
@@ -105,7 +116,7 @@ export async function saveContactPage(fd: FormData) {
   await requireAdmin();
   const heading = str(fd, "heading");
   const replyPromise = str(fd, "replyPromise");
-  if (!heading || !replyPromise) back("", { error: "Contact: enter the heading and the reply promise." }, "pages", "page-contact");
+  if (!heading || !replyPromise) back("page-contact", { error: "Contact: enter the heading and the reply promise." });
   const pages = await getSitePages({ fresh: true });
   await storePages({ ...pages, contact: { heading, replyPromise } }, "page-contact", "Contact page saved. The website shows it now.");
 }
@@ -114,7 +125,7 @@ export async function savePolicy(fd: FormData) {
   await requireAdmin();
   const slug = str(fd, "slug");
   const anchor = `page-${slug}`;
-  const fail = (error: string): never => back("", { error }, "pages", anchor);
+  const fail = (error: string): never => back(anchor, { error });
   if (!policyBySlug(slug)) fail("Unknown policy.");
   const title = str(fd, "title");
   const description = str(fd, "description");
@@ -135,4 +146,130 @@ export async function savePolicy(fd: FormData) {
     anchor,
     `${title} saved${changed ? `; Last updated is now ${today}` : ""}. The website shows it now.`,
   );
+}
+
+/* ---------- Page Content (one page at a time, as on EasyTrip) ---------- */
+
+type SaveResult = { ok: true; content: PageContent; message: string } | { ok: false; error: string };
+
+const obj = (v: unknown): Record<string, unknown> => (v && typeof v === "object" ? (v as Record<string, unknown>) : {});
+const txt = (v: unknown) => (typeof v === "string" ? v.replace(/\r\n/g, "\n").trim() : "");
+
+/** Checks the sections as sent by the editor; returns the first problem in words, or null. */
+function sectionsProblem(raw: unknown[], sources: readonly AutoSource[]): string | null {
+  if (raw.length > guideLimits.blocks) return `A page can have up to ${guideLimits.blocks} sections.`;
+  for (const [i, value] of raw.entries()) {
+    const b = obj(value);
+    const label = `Section ${i + 1}${txt(b.title) ? ` (${txt(b.title)})` : ""}`;
+    if (txt(b.title).length > guideLimits.title) return `${label}: keep the heading under ${guideLimits.title} characters.`;
+    if (txt(b.text).length > guideLimits.text) return `${label}: the text is ${txt(b.text).length} characters; keep it under ${guideLimits.text}.`;
+    if (b.type === "auto" && !sources.includes(b.source as AutoSource)) return `${label}: unknown automatic list.`;
+    const items = Array.isArray(b.items) ? b.items : [];
+    if (items.length > guideLimits.items) return `${label}: up to ${guideLimits.items} items.`;
+    for (const [j, it] of items.entries()) {
+      if (b.type === "cards") {
+        const c = obj(it);
+        const [title, text, image, alt] = [txt(c.title), txt(c.text), txt(c.image), txt(c.alt)];
+        if (!title && !text && !image) continue;
+        if (!title && !text) return `${label}: card ${j + 1} has a photo but no title or text.`;
+        if (image && !isImageRef(image)) return `${label}: card ${j + 1}'s photo must be a path like /images/dubai.jpg or a full https:// link.`;
+        if (image && !alt) return `${label}: describe the photo of card ${j + 1}.`;
+        if (text.length > guideLimits.itemText) return `${label}: card ${j + 1}'s text is ${text.length} characters; keep it under ${guideLimits.itemText}.`;
+      } else if (b.type === "links") {
+        const l = obj(it);
+        const [title, href, text] = [txt(l.title), txt(l.href), txt(l.text)];
+        if (!title && !href && !text) continue;
+        if (!title || !href) return `${label}: link ${j + 1} needs both a link text and an address.`;
+        if (!isAllowedHref(href)) return `${label}: link ${j + 1}'s address must start with / (a page on this site), # (a section) or https://.`;
+      } else if (b.type === "checklist" && txt(it).length > guideLimits.itemText) {
+        return `${label}: item ${j + 1} is too long; keep it under ${guideLimits.itemText} characters.`;
+      }
+    }
+  }
+  return null;
+}
+
+/** Removes one page from a stored settings row, so the page falls back to its defaults. */
+async function forget(row: string, key: string) {
+  const saved = { ...((await readSetting<Record<string, unknown>>(row, { fresh: true })) ?? {}) };
+  if (!(key in saved)) return;
+  delete saved[key];
+  await writeSetting(row, saved);
+}
+
+/**
+ * Saves one page of Admin → Page Content: the top of the page (banner), its sections and its FAQs.
+ * input null = reset the page to the default content.
+ */
+export async function savePageContent(key: string, input: unknown): Promise<SaveResult> {
+  await requireAdmin();
+  if (!isContentKey(key)) return { ok: false, error: "Unknown page." };
+  const page = contentPage(key);
+  const guideKey = guideKeyOf(key);
+
+  try {
+    if (input === null) {
+      await forget("page_banners", key);
+      if (guideKey) await forget("page_guides", guideKey);
+      if (page.faqs) await forget("service_faqs", page.faqs);
+    } else {
+      const v = obj(input);
+      const bv = obj(v.banner);
+      const banner: Banner = { title: txt(bv.title), sub: txt(bv.sub), image: txt(bv.image), alt: txt(bv.alt) };
+      const bp = bannerProblem(banner);
+      if (bp) return { ok: false, error: `Top of the page: ${bp}` };
+
+      let guide = null;
+      if (guideKey) {
+        const raw = Array.isArray(obj(v.guide).blocks) ? (obj(v.guide).blocks as unknown[]) : [];
+        const sources = guidePages.find((p) => p.key === guideKey)!.auto as readonly AutoSource[];
+        const sp = sectionsProblem(raw, sources);
+        if (sp) return { ok: false, error: sp };
+        guide = normalizeGuide(guideKey, { blocks: raw }, defaultGuides[guideKey]);
+        // A new section's id (its anchor, /page#id) comes from its first heading; after that the id stays.
+        const ids = new Set(guide.blocks.map((b) => b.id));
+        guide.blocks = guide.blocks.map((b: GuideBlock) => {
+          if (!/^(text|cards|checklist|links)(-\d+)?$/.test(b.id) || !b.title) return b;
+          const want = slugId(b.title);
+          if (!want || ids.has(want)) return b;
+          ids.delete(b.id);
+          ids.add(want);
+          return { ...b, id: want };
+        });
+      }
+
+      const faqs: FaqItem[] = [];
+      if (page.faqs) {
+        const raw = Array.isArray(v.faqs) ? v.faqs.slice(0, faqLimits.items) : [];
+        for (const f of raw) {
+          const q = txt(obj(f).q);
+          const a = txt(obj(f).a);
+          if (!q && !a) continue;
+          if (!q || !a) return { ok: false, error: `FAQs: question ${faqs.length + 1} needs both a question and an answer.` };
+          if (q.length > faqLimits.q || a.length > faqLimits.a) return { ok: false, error: `FAQs: keep questions under ${faqLimits.q} and answers under ${faqLimits.a} characters.` };
+          faqs.push({ q, a });
+        }
+      }
+
+      await saveBanners({ ...(await getBanners({ fresh: true })), [key]: banner });
+      if (guideKey && guide) {
+        const saved = (await readSetting<Record<string, unknown>>("page_guides", { fresh: true })) ?? {};
+        await writeSetting("page_guides", { ...saved, [guideKey]: guide });
+      }
+      if (page.faqs) await saveFaqLists({ ...(await getFaqLists({ fresh: true })), [page.faqs]: faqs });
+    }
+  } catch (e) {
+    return { ok: false, error: (e as Error).message };
+  }
+
+  updateTag(bannersTag);
+  updateTag(pageGuidesTag);
+  updateTag(faqsTag);
+  revalidatePath("/", "layout");
+  const content = (await getPageContents({ fresh: true }))[key];
+  return {
+    ok: true,
+    content,
+    message: input === null ? `${page.label} is back to the default content.` : `${page.label} saved. The website shows it now.`,
+  };
 }

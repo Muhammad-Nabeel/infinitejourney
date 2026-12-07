@@ -43,14 +43,14 @@ export async function TrustStrip({ t }: { t: Dictionary }) {
 }
 
 /* ---------------- Live deals (hidden-by-default rows from data/deals.ts) ---------------- */
-export async function DealsStrip({ t, locale, showEmpty = false }: { t: Dictionary; locale: Locale; showEmpty?: boolean }) {
+export async function DealsStrip({ t, locale, showEmpty = false, title, sub }: { t: Dictionary; locale: Locale; showEmpty?: boolean; title?: string; sub?: string }) {
   const deals = activeDeals();
   if (!deals.length && !showEmpty) return null;
   const { whatsapp } = await getContact();
   return (
     <section className="section">
       <div className="container-page">
-        <SectionTitle title={t.home.dealsTitle} action={deals.length ? <Link href={href(locale, "/deals")} className="font-semibold text-brand-dark hover:underline">{t.common.viewAll} →</Link> : undefined} />
+        <SectionTitle title={title || t.home.dealsTitle} sub={sub || undefined} action={deals.length ? <Link href={href(locale, "/deals")} className="font-semibold text-brand-dark hover:underline">{t.common.viewAll} →</Link> : undefined} />
         {deals.length ? (
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {deals.slice(0, 8).map((d) => (
@@ -78,11 +78,12 @@ export async function DealsStrip({ t, locale, showEmpty = false }: { t: Dictiona
 }
 
 /* ---------------- Umrah tiers: cards link to each tier's package page ---------------- */
-export function UmrahTiers({ t, locale }: { t: Dictionary; locale: Locale }) {
+/** title and sub replace the translated defaults; viewAll = false on the Umrah page itself. */
+export function UmrahTiers({ t, locale, title, sub, viewAll = true }: { t: Dictionary; locale: Locale; title?: string; sub?: string; viewAll?: boolean }) {
   return (
     <section className="section bg-sand">
       <div className="container-page">
-        <SectionTitle title={t.home.umrahTitle} sub={t.home.umrahSub} action={<ViewAll href={href(locale, "/umrah-packages")} label={t.common.viewAll} />} />
+        <SectionTitle title={title || t.home.umrahTitle} sub={sub || t.home.umrahSub} action={viewAll ? <ViewAll href={href(locale, "/umrah-packages")} label={t.common.viewAll} /> : undefined} />
         <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {umrahPackages().map((p) => (
             <li key={p.key} data-reveal><PackageCard p={p} locale={locale} cta="View package" /></li>
@@ -170,12 +171,12 @@ export async function WhyUs({ t }: { t: Dictionary }) {
   );
 }
 
-export async function HowToBook({ t }: { t: Dictionary }) {
+export async function HowToBook({ t, title }: { t: Dictionary; title?: string }) {
   const [{ hours }, replyPromise] = await Promise.all([getContact(), getReplyPromise()]);
   return (
     <section className="section">
       <div className="container-page">
-        <h2 className="h2 mb-8">{t.home.howTitle}</h2>
+        <h2 className="h2 mb-8">{title || t.home.howTitle}</h2>
         <ol className="grid gap-6 md:grid-cols-4">
           {t.how.map((s, i) => (
             <li key={s.title} className="card p-6" data-reveal>
@@ -222,12 +223,12 @@ export function ToolsGrid({ t, locale }: { t: Dictionary; locale: Locale }) {
 }
 
 /* ---------------- Airline logos ---------------- */
-export function AirlineLogos({ t, locale }: { t: Dictionary; locale: Locale }) {
+export function AirlineLogos({ t, locale, title }: { t: Dictionary; locale: Locale; title?: string }) {
   const withLogos = airlines.filter((a) => a.logo);
   return (
     <section className="section">
       <div className="container-page">
-        <h2 className="h2 mb-8 text-center">{t.home.airlinesTitle}</h2>
+        <h2 className="h2 mb-8 text-center">{title || t.home.airlinesTitle}</h2>
         <ul className="grid grid-cols-3 items-center gap-6 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-7">
           {withLogos.map((a) => (
             <li key={a.slug} className="flex justify-center">

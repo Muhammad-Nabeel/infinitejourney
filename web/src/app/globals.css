@@ -116,6 +116,9 @@ html[lang="ur"] :where(h1, h2, h3) {
   .prose-ij h2 {
     @apply mt-10 mb-3 text-xl font-bold sm:text-2xl;
   }
+  .prose-ij h3 {
+    @apply mt-6 mb-2 text-lg font-semibold;
+  }
   .prose-ij ul {
     @apply mb-4 list-disc space-y-1 ps-6 text-slate-700;
   }

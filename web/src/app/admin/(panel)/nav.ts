@@ -49,7 +49,7 @@ export const adminNav: { group: string; items: NavItem[] }[] = [
       { href: "/admin/reviews", label: "Reviews", icon: Star, built: false, description: "Customer reviews and testimonials." },
       { href: "/admin/flight-routes", label: "Flight Routes", icon: Plane, built: false, description: "Flight route pages under /flights." },
       { href: "/admin/airline-partners", label: "Airline Partners", icon: Handshake, built: false, description: "Airlines shown on /airlines." },
-      { href: "/admin/site-pages", label: "Site Pages", icon: Files, built: false, description: "The website's pages and their status." },
+      { href: "/admin/site-pages", label: "Site Pages", icon: Files, built: true },
       { href: "/admin/page-content", label: "Page Content", icon: FileText, built: true },
       { href: "/admin/careers", label: "Careers", icon: Briefcase, built: false, description: "Job openings." },
       { href: "/admin/media", label: "Media", icon: Images, built: true },
