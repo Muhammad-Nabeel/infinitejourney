@@ -2,6 +2,7 @@ import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { pageMeta } from "@/lib/seo";
 import { site, fullAddress } from "@/lib/site";
+import { getBusiness } from "@/lib/business";
 import { waLink } from "@/lib/whatsapp";
 import { QuoteForm } from "@/components/client/QuoteForm";
 import { Breadcrumbs } from "@/components/ui";
@@ -19,6 +20,7 @@ export async function generateMetadata() {
 export default async function ContactPage() {
   const t = await getDictionary();
   const locale = await getLocale();
+  const { bankAccount } = await getBusiness();
   const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(site.mapEmbedQuery)}&output=embed`;
   return (
     <>
@@ -37,12 +39,12 @@ export default async function ContactPage() {
           <div className="mt-8 rounded-[var(--radius-card)] bg-sand p-5 text-sm text-slate-700">
             <p className="font-semibold text-navy-900">Payment</p>
             <p className="mt-1">Pay at our DHA Lahore office or by bank transfer. Only pay into the company account below; we will never ask you to pay into a personal account.</p>
-            {site.bankAccount ? (
+            {bankAccount ? (
               <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1" dir="ltr">
-                <dt>Bank</dt><dd className="font-semibold">{site.bankAccount.bank}</dd>
-                <dt>Account title</dt><dd className="font-semibold">{site.bankAccount.title}</dd>
-                <dt>Account no.</dt><dd className="font-semibold">{site.bankAccount.account}</dd>
-                <dt>IBAN</dt><dd className="font-semibold">{site.bankAccount.iban}</dd>
+                <dt>Bank</dt><dd className="font-semibold">{bankAccount.bank}</dd>
+                <dt>Account title</dt><dd className="font-semibold">{bankAccount.title}</dd>
+                <dt>Account no.</dt><dd className="font-semibold">{bankAccount.account}</dd>
+                <dt>IBAN</dt><dd className="font-semibold">{bankAccount.iban}</dd>
               </dl>
             ) : (
               <p className="mt-2">Your adviser shares the company account details in writing with your quote.</p>

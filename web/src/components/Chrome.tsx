@@ -4,6 +4,7 @@ import { BedDouble, Bus, Clock, Landmark, LockKeyhole, Mail, Map, MapPin, Menu, 
 import type { Dictionary } from "@/lib/dictionaries/en";
 import { href, type Locale } from "@/lib/i18n";
 import { site, fullAddress } from "@/lib/site";
+import { getBusiness } from "@/lib/business";
 import { waLink } from "@/lib/whatsapp";
 import { FacebookIcon, InstagramIcon, LinkedinIcon, WhatsAppIcon } from "./brand-icons";
 import { CurrencySwitch, LangSwitch } from "./client/switchers";
@@ -123,8 +124,9 @@ export function Header({ t, locale }: { t: Dictionary; locale: Locale }) {
   );
 }
 
-export function Footer({ t, locale }: { t: Dictionary; locale: Locale }) {
+export async function Footer({ t, locale }: { t: Dictionary; locale: Locale }) {
   const L = (p: string) => href(locale, p);
+  const { licences } = await getBusiness();
   const cols = [
     { title: t.footer.services, links: [[t.nav.flights, "/flights"], [t.nav.umrah, "/umrah-packages"], [t.nav.hotels, "/hotels"], [t.nav.visa, "/visa"], [t.nav.tours, "/tours"], [t.nav.consultancy, "/consultancy"], [t.nav.deals, "/deals"]] },
     { title: t.footer.company, links: [[t.nav.about, "/about-us"], [t.nav.contact, "/contact"], [t.nav.reviews, "/about-us#reviews"], [t.nav.blog, "/blog"], [t.nav.tools, "/tools"]] },
@@ -151,9 +153,9 @@ export function Footer({ t, locale }: { t: Dictionary; locale: Locale }) {
             <li className="flex gap-2"><Mail className="mt-0.5 size-4 shrink-0" aria-hidden /> <a href={`mailto:${site.email}`} className="hover:text-white">{site.email}</a></li>
             <li className="flex gap-2"><Clock className="mt-0.5 size-4 shrink-0" aria-hidden /> {site.hours.display}</li>
           </ul>
-          {site.licences.length ? (
+          {licences.length ? (
             <ul className="mt-4 space-y-1 text-sm">
-              {site.licences.map((l) => <li key={l.name}>{l.name}: <strong>{l.number}</strong></li>)}
+              {licences.map((l) => <li key={l.name}>{l.name}: <strong>{l.number}</strong></li>)}
             </ul>
           ) : null}
           <div className="mt-5 flex gap-3">

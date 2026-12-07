@@ -1,5 +1,6 @@
 import { listObjects, r2Configured } from "@/lib/r2";
 import { currencies, paymentMethods, sabreBaseUrls, tracingRates, type Branch, type PublicSettings } from "@/lib/settings";
+import { businessStoreConfigured, getBusiness } from "@/lib/business";
 import { site } from "@/lib/site";
 import { CopyButton } from "../media/CopyButton";
 import * as act from "./actions";
@@ -356,6 +357,73 @@ function Contact({ s }: { s: S }) {
   );
 }
 
+/* 9b. Business Details: stored in Supabase and shown on the public site */
+async function Business() {
+  const b = await getBusiness({ fresh: true });
+  const num = (v: number | null) => (v == null ? "" : String(v));
+  return (
+    <Card
+      title="Business Details"
+      description="Trust numbers, licences, the company bank account and exchange rates. These are live: saving updates the homepage, footer, About and Contact pages straight away. Leave a field empty to hide it on the website."
+    >
+      {!businessStoreConfigured ? (
+        <div className="mb-5">
+          <Note tone="amber">Supabase is not connected (SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY), so changes cannot be saved. The website shows the defaults from its code.</Note>
+        </div>
+      ) : null}
+      <form action={act.saveBusinessDetails} className="space-y-8">
+        <fieldset>
+          <legend className="text-sm font-semibold text-navy-900">Trust numbers</legend>
+          <p className="mt-1 text-xs text-slate-500">Only numbers you can prove. Shown in the trust strip on the homepage and About page.</p>
+          <div className="mt-3"><Grid>
+            <Field label="Years in business"><Input name="yearsInBusiness" inputMode="numeric" defaultValue={num(b.stats.yearsInBusiness)} /></Field>
+            <Field label="Travellers served"><Input name="travellersServed" inputMode="numeric" defaultValue={num(b.stats.travellersServed)} /></Field>
+            <Field label="Tours planned"><Input name="toursPlanned" inputMode="numeric" defaultValue={num(b.stats.toursPlanned)} /></Field>
+            <Field label="Visa success rate (%)"><Input name="visaSuccessPercent" inputMode="numeric" defaultValue={num(b.stats.visaSuccessPercent)} /></Field>
+          </Grid></div>
+        </fieldset>
+
+        <fieldset>
+          <legend className="text-sm font-semibold text-navy-900">Licences and registrations</legend>
+          <div className="mt-3">
+            <Field label="One per line: Name | Number" hint="Example: DTS Licence | 1234. Shown in the footer, trust strip and About page.">
+              <textarea name="licences" rows={3} defaultValue={b.licences.map((l) => `${l.name} | ${l.number}`).join("\n")} className={inputCls} />
+            </Field>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend className="text-sm font-semibold text-navy-900">Company bank account</legend>
+          <p className="mt-1 text-xs text-slate-500">Shown on the Contact page only. Fill in all four, or leave all empty.</p>
+          <div className="mt-3"><Grid>
+            <Field label="Bank"><Input name="bank" defaultValue={b.bankAccount?.bank ?? ""} /></Field>
+            <Field label="Account title"><Input name="bankTitle" defaultValue={b.bankAccount?.title ?? ""} /></Field>
+            <Field label="Account number"><Input name="bankAccount" defaultValue={b.bankAccount?.account ?? ""} /></Field>
+            <Field label="IBAN"><Input name="iban" defaultValue={b.bankAccount?.iban ?? ""} /></Field>
+          </Grid></div>
+        </fieldset>
+
+        <fieldset>
+          <legend className="text-sm font-semibold text-navy-900">Exchange rates</legend>
+          <p className="mt-1 text-xs text-slate-500">
+            PKR per 1 unit, for the currency switch in the top bar. The switch is hidden while all are empty.
+            {b.currency.updated ? ` Last changed ${b.currency.updated}.` : ""}
+          </p>
+          <div className="mt-3"><Grid>
+            {(["GBP", "AED", "SAR"] as const).map((c) => (
+              <Field key={c} label={`${c} rate`}><Input name={`rate_${c}`} inputMode="decimal" defaultValue={num(b.currency.rates[c])} /></Field>
+            ))}
+          </Grid></div>
+        </fieldset>
+
+        <Actions>
+          <Primary disabled={!businessStoreConfigured}>Save Business Details</Primary>
+        </Actions>
+      </form>
+    </Card>
+  );
+}
+
 /* 10. Currency */
 function Currency({ s }: { s: S }) {
   return (
@@ -471,6 +539,7 @@ export const sections: Record<AreaId, (p: { s: S }) => React.ReactNode | Promise
   payments: Payments,
   branches: Branches,
   contact: Contact,
+  business: Business,
   currency: Currency,
   sabre: Sabre,
   email: Email,

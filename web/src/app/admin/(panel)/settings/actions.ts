@@ -1,10 +1,11 @@
 "use server";
 
 import { randomBytes, randomUUID } from "node:crypto";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import nodemailer from "nodemailer";
 import { requireAdmin } from "@/lib/admin-session";
+import { businessTag, getBusiness, saveBusiness, type Business } from "@/lib/business";
 import { putObject, r2Configured } from "@/lib/r2";
 import { currencies, getSettings, paymentMethods, saveSettings, sabreBaseUrls, tracingRates, type Branch, type Currency, type Settings } from "@/lib/settings";
 import type { AreaId } from "./areas";
@@ -263,6 +264,68 @@ export async function saveContact(fd: FormData) {
   if (v.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) back("contact", { error: "Support email is not a valid address." });
   await saveSettings("contact", v);
   back("contact", { ok: "Contact details saved." });
+}
+
+/* ---------- 9b. Business Details (Supabase, read by the public site) ---------- */
+
+/** Blank = null (hidden on the site). Otherwise a whole number from min to max, or an error message. */
+function wholeNumber(fd: FormData, k: string, label: string, max = Number.MAX_SAFE_INTEGER): number | null | string {
+  const v = str(fd, k).replace(/,/g, "");
+  if (!v) return null;
+  const n = Number(v);
+  return Number.isInteger(n) && n >= 0 && n <= max ? n : `${label} must be a whole number from 0 to ${max.toLocaleString("en-GB")}.`;
+}
+
+export async function saveBusinessDetails(fd: FormData) {
+  await requireAdmin();
+  const saved = await getBusiness({ fresh: true });
+
+  const stats = {
+    yearsInBusiness: wholeNumber(fd, "yearsInBusiness", "Years in business", 200),
+    travellersServed: wholeNumber(fd, "travellersServed", "Travellers served"),
+    toursPlanned: wholeNumber(fd, "toursPlanned", "Tours planned"),
+    visaSuccessPercent: wholeNumber(fd, "visaSuccessPercent", "Visa success rate", 100),
+  };
+  const statError = Object.values(stats).find((v) => typeof v === "string");
+  if (statError) back("business", { error: statError });
+
+  // One licence per line: "Name | Number"
+  const licences: Business["licences"] = [];
+  for (const line of str(fd, "licences").split("\n").map((l) => l.trim()).filter(Boolean)) {
+    const [name, number] = line.split("|").map((x) => x.trim());
+    if (!name || !number) back("business", { error: `Licence line "${line}" needs a name and a number, separated by |.` });
+    licences.push({ name, number });
+  }
+
+  const bank = { bank: str(fd, "bank"), title: str(fd, "bankTitle"), account: str(fd, "bankAccount"), iban: str(fd, "iban").replace(/\s+/g, "").toUpperCase() };
+  const bankFilled = Object.values(bank).filter(Boolean).length;
+  if (bankFilled && bankFilled < 4) back("business", { error: "Fill in all four bank fields, or leave all of them empty." });
+  if (bank.iban && !/^PK\d{2}[A-Z]{4}\d{16}$/.test(bank.iban)) back("business", { error: "IBAN should look like PK36SCBL0000001123456702 (24 characters)." });
+
+  const rates = {} as Business["currency"]["rates"];
+  for (const c of ["GBP", "AED", "SAR"] as const) {
+    const v = str(fd, `rate_${c}`);
+    const n = Number(v);
+    if (v && !(n > 0)) back("business", { error: `${c} rate must be a number above 0 (PKR per 1 ${c}).` });
+    rates[c] = v ? n : null;
+  }
+  const ratesChanged = JSON.stringify(rates) !== JSON.stringify(saved.currency.rates);
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Karachi" }); // YYYY-MM-DD
+
+  try {
+    await saveBusiness({
+      stats: stats as Business["stats"],
+      licences,
+      bankAccount: bankFilled ? bank : null,
+      currency: { rates, updated: ratesChanged ? today : saved.currency.updated },
+    });
+  } catch (e) {
+    back("business", { error: (e as Error).message });
+  }
+  // Clear the cached details, then rebuild every public page that shows them.
+  updateTag(businessTag);
+  revalidatePath("/", "layout");
+  back("business", { ok: "Business details saved. The website shows them now." });
 }
 
 /* ---------- 10. Currency ---------- */

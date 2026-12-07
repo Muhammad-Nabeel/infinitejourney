@@ -47,14 +47,14 @@ export default async function SettingsPage({ searchParams }: PageProps<"/admin/s
         <div className="min-w-0">
           <div className="mb-4">
             <Note>
-              Settings are saved here, but the public website does not read them yet: it still uses the values in its code and environment
+              Settings are saved here, but the public website does not read them yet (except Business Details): it still uses the values in its code and environment
               variables. Each area is connected as its feature is built. Test Connection and Send test error work now.
             </Note>
           </div>
           {ok ? <p role="status" className="mb-4 rounded-lg bg-green-50 p-3 text-sm text-green-800 ring-1 ring-green-200">{ok}</p> : null}
           {error ? <p role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-800 ring-1 ring-red-200">{error}</p> : null}
           <Section s={settings} />
-          {settings.updatedAt ? (
+          {settings.updatedAt && area !== "business" ? (
             <p className="mt-4 text-xs text-slate-500">
               Last saved {new Date(settings.updatedAt).toLocaleString("en-GB", { timeZone: "Asia/Karachi", dateStyle: "medium", timeStyle: "short" })}
             </p>

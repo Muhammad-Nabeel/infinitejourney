@@ -1,4 +1,4 @@
-import { Bug, ChartLine, CircleDollarSign, Coins, CreditCard, Mail, Palette, Phone, Plane, ShieldCheck, Store, UserRound, type LucideIcon } from "lucide-react";
+import { Briefcase, Bug, ChartLine, CircleDollarSign, Coins, CreditCard, Mail, Palette, Phone, Plane, ShieldCheck, Store, UserRound, type LucideIcon } from "lucide-react";
 
 export const areas = [
   { id: "brand", label: "Brand", icon: Palette },
@@ -10,6 +10,7 @@ export const areas = [
   { id: "payments", label: "Payments", icon: CreditCard },
   { id: "branches", label: "Branches", icon: Store },
   { id: "contact", label: "Contact Details", icon: Phone },
+  { id: "business", label: "Business Details", icon: Briefcase },
   { id: "currency", label: "Currency", icon: Coins },
   { id: "sabre", label: "Flight Provider (Sabre)", icon: Plane },
   { id: "email", label: "Email (SMTP)", icon: Mail },

@@ -19,3 +19,13 @@ create index if not exists leads_page_idx on public.leads (page);
 -- The website uses the service-role key on the server only. Lock the table
 -- for everyone else.
 alter table public.leads enable row level security;
+
+-- Site settings edited in /admin/settings, one row per group (e.g. key 'business').
+-- The website falls back to the defaults in src/lib/site.ts while a row is missing.
+create table if not exists public.site_settings (
+  key text primary key,
+  value jsonb not null,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.site_settings enable row level security;

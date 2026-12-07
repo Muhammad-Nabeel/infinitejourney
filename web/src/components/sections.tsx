@@ -4,6 +4,7 @@ import { ArrowRight, BadgeCheck, Calculator, Luggage, Plane, Stamp, Ticket } fro
 import type { Dictionary } from "@/lib/dictionaries/en";
 import { href, type Locale } from "@/lib/i18n";
 import { site } from "@/lib/site";
+import { getBusiness } from "@/lib/business";
 import { waLink } from "@/lib/whatsapp";
 import { activeDeals } from "@/data/deals";
 import { airlines } from "@/data/airlines";
@@ -19,12 +20,12 @@ import { getGoogleReviews, Stars } from "./Reviews";
 
 /* ---------------- Trust strip: proof, not claims ---------------- */
 export async function TrustStrip({ t }: { t: Dictionary }) {
-  const g = await getGoogleReviews();
+  const [g, { stats, licences }] = await Promise.all([getGoogleReviews(), getBusiness()]);
   const items: { value: React.ReactNode; label: string }[] = [];
-  if (site.stats.yearsInBusiness) items.push({ value: `${site.stats.yearsInBusiness}+`, label: t.trust.years });
-  if (site.stats.travellersServed) items.push({ value: `${site.stats.travellersServed.toLocaleString("en-PK")}+`, label: t.trust.travellers });
+  if (stats.yearsInBusiness) items.push({ value: `${stats.yearsInBusiness}+`, label: t.trust.years });
+  if (stats.travellersServed) items.push({ value: `${stats.travellersServed.toLocaleString("en-PK")}+`, label: t.trust.travellers });
   if (g) items.push({ value: <span className="inline-flex items-center gap-2">{g.rating.toFixed(1)} <Stars value={g.rating} /></span>, label: `${t.trust.rating} · ${g.count}` });
-  for (const l of site.licences) items.push({ value: l.number, label: `${l.name}` });
+  for (const l of licences) items.push({ value: l.number, label: `${l.name}` });
   if (!items.length) return null;
   return (
     <section aria-label="Why travellers trust us" className="border-b border-slate-200 bg-white">

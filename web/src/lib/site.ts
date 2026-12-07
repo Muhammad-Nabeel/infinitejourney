@@ -34,6 +34,12 @@ export const site = {
     linkedin: "https://www.linkedin.com/company/infinite-journey/",
   },
 
+  /*
+   * licences, stats, bankAccount and currency below are DEFAULTS only. The live values are edited in
+   * Admin → Settings → Business Details (Supabase table site_settings, see src/lib/business.ts);
+   * these are used until that is saved once, or when Supabase is not connected.
+   */
+
   /**
    * Licences and registrations. Add ONLY ones you hold, with the real number.
    * Example: { name: "DTS Licence", number: "1234" }

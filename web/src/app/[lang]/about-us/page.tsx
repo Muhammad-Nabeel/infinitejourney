@@ -1,6 +1,7 @@
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { pageMeta } from "@/lib/seo";
 import { site, fullAddress } from "@/lib/site";
+import { getBusiness } from "@/lib/business";
 import { Breadcrumbs, PageHero, Photo } from "@/components/ui";
 import { Reviews } from "@/components/Reviews";
 import { TrustStrip, WhyUs } from "@/components/sections";
@@ -18,6 +19,7 @@ export async function generateMetadata() {
 export default async function AboutPage() {
   const t = await getDictionary();
   const locale = await getLocale();
+  const { licences } = await getBusiness();
   const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(site.mapEmbedQuery)}&output=embed`;
   return (
     <>
@@ -32,10 +34,10 @@ export default async function AboutPage() {
           <p>We keep things simple: a written quote with the price per person and what is included, payment at our office or by bank transfer, and documents shared on WhatsApp rather than uploaded to a website.</p>
           <h2>Our directors</h2>
           <ul>{site.directors.map((d) => <li key={d}>{d}</li>)}</ul>
-          {site.licences.length ? (
+          {licences.length ? (
             <>
               <h2>Licences and registrations</h2>
-              <ul>{site.licences.map((l) => <li key={l.name}>{l.name}: {l.number}</li>)}</ul>
+              <ul>{licences.map((l) => <li key={l.name}>{l.name}: {l.number}</li>)}</ul>
             </>
           ) : null}
         </div>
