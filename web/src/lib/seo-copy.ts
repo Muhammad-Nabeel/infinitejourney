@@ -20,7 +20,7 @@ export const seoPages = [
     /** Used exactly as written (no " | Infinite Journey" added). */
     absolute: true,
     title: "Umrah Packages, Air Tickets & Visas | Infinite Journey",
-    description: "Infinite Journey, DHA Lahore: Umrah packages, domestic and international air tickets, visit visas, hotels and tours. Get a quote on WhatsApp or call {phone}.",
+    description: "Infinite Journey, DHA Lahore: Umrah packages, air tickets, visit visas, hotels and tours from Pakistan. Get a quote on WhatsApp or call {phone}.",
   },
   {
     key: "umrah",
@@ -48,7 +48,7 @@ export const seoPages = [
     label: "Visa",
     path: "/visa",
     title: "Visit Visas from Pakistan: Dubai, Saudi, UK & More",
-    description: "Visit visa help for Pakistani passport holders: Dubai, Saudi Arabia, UK, Schengen, Turkey, Malaysia, Thailand and more. Documents, steps and fees from Infinite Journey, Lahore.",
+    description: "Visit visa help for Pakistani passport holders: Dubai, Saudi Arabia, UK, Schengen, Turkey, Malaysia and more. Documents, steps and fees explained.",
   },
   {
     key: "tours",
@@ -69,14 +69,14 @@ export const seoPages = [
     label: "Deals",
     path: "/deals",
     title: "Travel Deals & Group Departures from Pakistan",
-    description: "Group Umrah departures, seats left per date and seasonal flight offers from Lahore, Karachi and Islamabad.",
+    description: "Group Umrah departures with seats left per date, plus seasonal flight offers from Lahore, Karachi and Islamabad. Prices per person; book on WhatsApp.",
   },
   {
     key: "about",
     label: "About us",
     path: "/about-us",
     title: "About Us: Travel Agency in DHA Lahore",
-    description: "Infinite Journey is a travel agency at {address}: Umrah packages, air tickets, visit visas, hotels and tours, with a named adviser for every booking.",
+    description: "Infinite Journey, {address}: Umrah, air tickets, visit visas, hotels and tours, with a named adviser for every booking.",
   },
   {
     key: "contact",
@@ -97,7 +97,7 @@ export const seoPages = [
     label: "Tools",
     path: "/tools",
     title: "Free Travel Tools: PNR Converter & Umrah Calculator",
-    description: "Free tools for travellers from Pakistan: PNR converter, Umrah cost calculator, visa checker and airline baggage rules.",
+    description: "Free tools for travellers from Pakistan: PNR converter, Umrah cost calculator, visa checker and airline baggage allowance rules.",
   },
 ] as const satisfies readonly { key: string; label: string; path: string; title: string; description: string; absolute?: boolean }[];
 
