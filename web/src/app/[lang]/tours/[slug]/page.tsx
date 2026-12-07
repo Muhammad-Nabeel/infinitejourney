@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
-import { pageMeta } from "@/lib/seo";
+import { fitDescription, pageMeta } from "@/lib/seo";
 import { tourBySlug, tours } from "@/data/tours";
 import { internationalTours, tourPackage, umrahPackages } from "@/lib/packages";
 import { PackageDetail } from "@/components/PackageDetail";
@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/tours/[slu
   const tour = tourBySlug((await params).slug, false);
   if (!tour) return {};
   const p = tourPackage(tour);
-  return pageMeta({ locale: await getLocale(), path: p.path, title: p.h1, description: `${tour.summary} Day-by-day plan, hotels and what's included. Ask for the price on WhatsApp.`, image: p.images[0] });
+  return pageMeta({ locale: await getLocale(), path: p.path, title: p.h1, description: fitDescription(tour.summary, ["Day-by-day plan, hotels and what's included.", "Day-by-day plan and hotels."], "Ask for the price on WhatsApp."), image: p.images[0] });
 }
 
 export default async function TourPage({ params }: PageProps<"/[lang]/tours/[slug]">) {

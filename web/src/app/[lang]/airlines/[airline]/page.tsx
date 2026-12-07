@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/airlines/[
     locale: await getLocale(),
     path: `/airlines/${a.slug}`,
     title: `${a.name} Tickets from Pakistan`,
-    description: `Book ${a.name} tickets from Pakistan with Infinite Journey: routes, baggage tips and fares on WhatsApp.`,
+    description: `Book ${a.name} tickets from Pakistan with Infinite Journey: ${count} ${count === 1 ? "route" : "routes"}, flight times, baggage tips and today's fares on WhatsApp.`,
     noindex: count === 0,
   });
 }

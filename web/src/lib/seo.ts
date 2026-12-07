@@ -23,6 +23,28 @@ export function seasonYear(now = new Date()) {
   return now.getFullYear() + (now.getMonth() >= 9 ? 1 : 0);
 }
 
+/** Google shows about 160 characters of a description; under 120 wastes the space. Same limits as Admin → SEO. */
+export const descriptionRange = { min: 120, max: 160 } as const;
+
+/**
+ * A meta description for a template page: the lead (usually admin or data text), then each tail
+ * that still fits within 160 characters. A tail given as an array is a list of alternatives, longest
+ * first: the first that fits is used. A lead over 160 is cut at its last sentence, or else at a word.
+ */
+export function fitDescription(lead: string, ...tails: (string | string[])[]) {
+  const { max } = descriptionRange;
+  let out = lead.trim();
+  if (out.length > max) {
+    const sentence = out.slice(0, max).match(/^.*[.!?](?=\s|$)/)?.[0];
+    out = sentence && sentence.length >= descriptionRange.min ? sentence : `${out.slice(0, max - 1).replace(/\s+\S*$/, "").replace(/[,;:]$/, "")}…`;
+  }
+  for (const tail of tails) {
+    const pick = (Array.isArray(tail) ? tail : [tail]).find((t) => out.length + 1 + t.length <= max);
+    if (pick) out = `${out} ${pick}`;
+  }
+  return out;
+}
+
 type MetaInput = {
   title: string;
   description: string;

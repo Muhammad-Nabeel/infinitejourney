@@ -44,13 +44,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...policies.map((p) => ({ path: `/${p.slug}`, priority: 0.2, lastModified: new Date(`${pages.policies[p.slug].updated}T00:00:00Z`) })),
   ];
 
-  const now = new Date();
   return paths.flatMap(({ path, priority, lastModified }) => {
     // Urdu URLs only for pages that are really translated (see translatedToUrdu in i18n.ts).
     const live = locales.filter((l) => isTranslated(l, path));
     return live.map((l) => ({
       url: abs(href(l, path)),
-      lastModified: lastModified ?? now,
+      // Only real dates: Google ignores lastmod on sites where it always says "today". Phase 3 tables add updated_at.
+      ...(lastModified ? { lastModified } : {}),
       priority: l === "en" ? priority : Math.max(0.1, priority - 0.2),
       ...(live.length > 1 ? { alternates: { languages: Object.fromEntries(live.map((x) => [x, abs(href(x, path))])) } } : {}),
     }));

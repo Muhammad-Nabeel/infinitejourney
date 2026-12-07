@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { CalendarClock, Plane } from "lucide-react";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { href } from "@/lib/i18n";
-import { pageMeta } from "@/lib/seo";
+import { fitDescription, pageMeta } from "@/lib/seo";
 import { searchOptions } from "@/lib/search-props";
 import { waLink } from "@/lib/whatsapp";
 import { routes, routeBySlug, routeSlug, routesFrom, routesTo } from "@/data/routes";
@@ -46,14 +46,17 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/flights/[s
       locale,
       path: `/flights/${slug}`,
       title: `${v.from.name} to ${v.to.name} Flights: Fares & Airlines`,
-      description: `Cheap ${v.from.name} to ${v.to.name} flights${v.airlineRows.length ? ` on ${v.airlineRows.slice(0, 3).map((a) => a.name.split(" (")[0]).join(", ")}` : ""}. Compare airlines, flight time and baggage, and get today's fare on WhatsApp.`,
+      description: fitDescription(
+        `Cheap ${v.from.name} to ${v.to.name} flights${v.airlineRows.length ? ` on ${v.airlineRows.slice(0, 3).map((a) => a.name.split(" (")[0]).join(", ")}` : ""}.`,
+        ["Compare airlines, flight time and baggage, and get today's fare on WhatsApp from Infinite Journey.", "Compare airlines, flight time and baggage, and get today's fare on WhatsApp.", "Get today's fare on WhatsApp."],
+      ),
       image: v.to.image,
       // Plan: no thin pages in Google. Indexed only once a hand-written intro is added.
       noindex: !r.route.intro?.length,
     });
   }
   const label = r.type === "from" ? `Flights from ${r.city.name}` : `Flights to ${r.city.name}`;
-  return pageMeta({ locale, path: `/flights/${slug}`, title: `${label}: Routes & Airlines`, description: `${label}: compare routes, airlines and flight times, and get fares on WhatsApp from Infinite Journey.` });
+  return pageMeta({ locale, path: `/flights/${slug}`, title: `${label}: Routes & Airlines`, description: `${label}: ${r.list.length === 1 ? "1 route and the airlines that fly it" : `${r.list.length} routes and the airlines that fly them`}. Compare flight times and baggage, and get today's fare on WhatsApp from Infinite Journey.` });
 }
 
 export default async function FlightPage({ params }: PageProps<"/[lang]/flights/[slug]">) {

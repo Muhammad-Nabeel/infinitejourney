@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { href } from "@/lib/i18n";
-import { pageMeta } from "@/lib/seo";
+import { fitDescription, pageMeta } from "@/lib/seo";
 import { hajjPackage, umrahPageBySlug, umrahPages, umrahTierBySlug, umrahTiers } from "@/data/umrah";
 import { hajjView, internationalTours, umrahPackage, umrahPackages } from "@/lib/packages";
 import { PackageDetail } from "@/components/PackageDetail";
@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/umrah-pack
   const locale = await getLocale();
   if (!r) return {};
   if (r.kind === "package") {
-    return pageMeta({ locale, path: r.p.path, title: r.p.h1, description: `${r.p.summary} ${r.p.durationLabel}. Hotels, day-by-day plan and what's included. Ask for the price on WhatsApp.`, image: r.p.images[0] });
+    return pageMeta({ locale, path: r.p.path, title: r.p.h1, description: fitDescription(r.p.summary, `${r.p.durationLabel}.`, ["Hotels, day-by-day plan and what's included.", "Hotels and day-by-day plan."], "Ask for the price on WhatsApp."), image: r.p.images[0] });
   }
   return pageMeta({ locale, path: `/umrah-packages/${r.page.slug}`, title: r.page.metaTitle, description: r.page.description, image: "/images/umrah.jpg" });
 }
