@@ -20,7 +20,7 @@ create index if not exists leads_page_idx on public.leads (page);
 -- for everyone else.
 alter table public.leads enable row level security;
 
--- Site settings edited in /admin/settings, one row per group (e.g. key 'business').
+-- Site settings edited in /admin/settings, one row per group: keys 'business', 'contact', 'brand'.
 -- The website falls back to the defaults in src/lib/site.ts while a row is missing.
 create table if not exists public.site_settings (
   key text primary key,

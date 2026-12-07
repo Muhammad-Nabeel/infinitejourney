@@ -3,12 +3,21 @@
  * Timelines marked "your adviser confirms" are deliberately not fixed numbers
  * until the business decides them.
  */
-import { site, fullAddress } from "@/lib/site";
+import { site } from "@/lib/site";
+import { fullAddress, type Contact } from "@/lib/contact-info";
 import type { Block } from "./blog";
 
 export type Policy = { slug: string; title: string; description: string; body: Block[] };
 
-const contact: Block = { p: `Questions: call ${site.phoneDisplay}, email ${site.email}, or visit us at ${fullAddress}.` };
+/*
+ * {phone}, {email} and {address} are filled in from admin Contact Details when the page is built (fillContact below),
+ * so a new number or address shows in every policy without editing this file.
+ */
+const contact: Block = { p: "Questions: call {phone}, email {email}, or visit us at {address}." };
+
+export function fillContact(text: string, c: Contact) {
+  return text.replaceAll("{phone}", c.phoneDisplay).replaceAll("{email}", c.email).replaceAll("{address}", fullAddress(c));
+}
 
 export const policies: Policy[] = [
   {
@@ -45,7 +54,7 @@ export const policies: Policy[] = [
     title: "Terms & Conditions",
     description: "Booking terms for flights, visas, hotels, Umrah packages and tours arranged by Infinite Journey: quotes, payment, documents, changes and refunds.",
     body: [
-      { p: `These terms apply to flights, visas, hotels, Umrah packages, tours and consultancy arranged by ${site.name}, ${fullAddress}. By confirming a booking with us, you agree to them.` },
+      { p: `These terms apply to flights, visas, hotels, Umrah packages, tours and consultancy arranged by ${site.name}, {address}. By confirming a booking with us, you agree to them.` },
       { h2: "1. Our role" },
       { p: "We act as a travel agent. Flights, hotels, transport and visas are provided by airlines, hotels, transport companies and government authorities, and their own rules also apply to your booking." },
       { h2: "2. Quotes and prices" },

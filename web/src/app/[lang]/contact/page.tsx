@@ -1,7 +1,9 @@
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { pageMeta } from "@/lib/seo";
-import { site, fullAddress } from "@/lib/site";
+import { site } from "@/lib/site";
+import { getContact } from "@/lib/contact";
+import { fullAddress, mapEmbedSrc, whatsappDisplay } from "@/lib/contact-info";
 import { getBusiness } from "@/lib/business";
 import { waLink } from "@/lib/whatsapp";
 import { QuoteForm } from "@/components/client/QuoteForm";
@@ -9,19 +11,20 @@ import { Breadcrumbs } from "@/components/ui";
 import { WhatsAppIcon } from "@/components/brand-icons";
 
 export async function generateMetadata() {
+  const contact = await getContact();
   return pageMeta({
     locale: await getLocale(),
     path: "/contact",
     title: "Contact Us: DHA Lahore Travel Agency",
-    description: `Call ${site.phoneDisplay}, WhatsApp us or visit ${fullAddress} for Umrah, flights, visas and tours.`,
+    description: `Call ${contact.phoneDisplay}, WhatsApp us or visit ${fullAddress(contact)} for Umrah, flights, visas and tours.`,
   });
 }
 
 export default async function ContactPage() {
   const t = await getDictionary();
   const locale = await getLocale();
-  const { bankAccount } = await getBusiness();
-  const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(site.mapEmbedQuery)}&output=embed`;
+  const [{ bankAccount }, contact] = await Promise.all([getBusiness(), getContact()]);
+  const mapSrc = mapEmbedSrc(contact);
   return (
     <>
       <Breadcrumbs locale={locale} items={[{ name: t.common.home, path: "/" }, { name: t.nav.contact, path: "/contact" }]} />
@@ -30,11 +33,11 @@ export default async function ContactPage() {
           <h1 className="text-3xl font-bold sm:text-4xl">Contact Infinite Journey</h1>
           <p className="mt-3 text-lg text-slate-700">{site.replyPromise}</p>
           <ul className="mt-8 space-y-5">
-            <li className="flex gap-3"><Phone className="mt-1 size-5 text-brand" aria-hidden /><div><p className="font-semibold">Phone (UAN)</p><a href={`tel:${site.phoneE164}`} dir="ltr" className="text-lg hover:underline">{site.phoneDisplay}</a></div></li>
-            <li className="flex gap-3"><WhatsAppIcon className="mt-1 size-5 text-wa-dark" /><div><p className="font-semibold">WhatsApp</p><a href={waLink("Assalam o Alaikum, I have a travel enquiry.")} target="_blank" rel="noopener" className="text-lg hover:underline" dir="ltr">{site.phoneDisplay}</a></div></li>
-            <li className="flex gap-3"><Mail className="mt-1 size-5 text-brand" aria-hidden /><div><p className="font-semibold">Email</p><a href={`mailto:${site.email}`} className="hover:underline">{site.email}</a></div></li>
-            <li className="flex gap-3"><MapPin className="mt-1 size-5 text-brand" aria-hidden /><div><p className="font-semibold">Office</p><p>{fullAddress}</p></div></li>
-            <li className="flex gap-3"><Clock className="mt-1 size-5 text-brand" aria-hidden /><div><p className="font-semibold">Office hours</p><p>{site.hours.display}</p></div></li>
+            <li className="flex gap-3"><Phone className="mt-1 size-5 text-brand" aria-hidden /><div><p className="font-semibold">Phone (UAN)</p><a href={`tel:${contact.phoneE164}`} dir="ltr" className="text-lg hover:underline">{contact.phoneDisplay}</a></div></li>
+            <li className="flex gap-3"><WhatsAppIcon className="mt-1 size-5 text-wa-dark" /><div><p className="font-semibold">WhatsApp</p><a href={waLink(contact.whatsapp, "Assalam o Alaikum, I have a travel enquiry.")} target="_blank" rel="noopener" className="text-lg hover:underline" dir="ltr">{whatsappDisplay(contact)}</a></div></li>
+            <li className="flex gap-3"><Mail className="mt-1 size-5 text-brand" aria-hidden /><div><p className="font-semibold">Email</p><a href={`mailto:${contact.email}`} className="hover:underline">{contact.email}</a></div></li>
+            <li className="flex gap-3"><MapPin className="mt-1 size-5 text-brand" aria-hidden /><div><p className="font-semibold">Office</p><p>{fullAddress(contact)}</p></div></li>
+            <li className="flex gap-3"><Clock className="mt-1 size-5 text-brand" aria-hidden /><div><p className="font-semibold">Office hours</p><p>{contact.hours.display}</p></div></li>
           </ul>
           <div className="mt-8 rounded-[var(--radius-card)] bg-sand p-5 text-sm text-slate-700">
             <p className="font-semibold text-navy-900">Payment</p>

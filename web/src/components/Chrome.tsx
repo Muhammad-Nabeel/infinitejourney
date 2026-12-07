@@ -3,7 +3,9 @@ import Link from "next/link";
 import { BedDouble, Bus, Clock, Landmark, LockKeyhole, Mail, Map, MapPin, Menu, Phone, Plane, ShieldCheck, Stamp } from "lucide-react";
 import type { Dictionary } from "@/lib/dictionaries/en";
 import { href, type Locale } from "@/lib/i18n";
-import { site, fullAddress } from "@/lib/site";
+import { site } from "@/lib/site";
+import { fullAddress, type Contact } from "@/lib/contact-info";
+import type { Brand } from "@/lib/brand";
 import { getBusiness } from "@/lib/business";
 import { waLink } from "@/lib/whatsapp";
 import { FacebookIcon, InstagramIcon, LinkedinIcon, WhatsAppIcon } from "./brand-icons";
@@ -12,15 +14,18 @@ import { ScrollHeader } from "./client/ScrollHeader";
 import { Newsletter } from "./client/Newsletter";
 import { HeaderMenu } from "./client/HeaderMenu";
 
-export function TopBar({ t, locale }: { t: Dictionary; locale: Locale }) {
+/** Logos saved as full URLs (later: Supabase Storage) are shown as-is; /public paths go through image optimisation. */
+const isRemote = (src: string) => /^https?:\/\//.test(src);
+
+export function TopBar({ t, locale, contact }: { t: Dictionary; locale: Locale; contact: Contact }) {
   return (
     <div className="bg-navy-950 text-sm text-white" style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}>
       <div className="container-page flex h-10 items-center justify-between gap-3">
         <div className="flex items-center gap-4">
-          <a href={`tel:${site.phoneE164}`} className="flex items-center gap-1.5 hover:text-white/80" dir="ltr">
-            <Phone className="size-4" aria-hidden /> <span>{site.phoneDisplay}</span>
+          <a href={`tel:${contact.phoneE164}`} className="flex items-center gap-1.5 hover:text-white/80" dir="ltr">
+            <Phone className="size-4" aria-hidden /> <span>{contact.phoneDisplay}</span>
           </a>
-          <a href={waLink(locale === "ur" ? "السلام علیکم، مجھے معلومات چاہییں۔" : "Assalam o Alaikum, I have a travel enquiry.")} target="_blank" rel="noopener" className="hidden items-center gap-1.5 hover:text-white/80 sm:flex">
+          <a href={waLink(contact.whatsapp, locale === "ur" ? "السلام علیکم، مجھے معلومات چاہییں۔" : "Assalam o Alaikum, I have a travel enquiry.")} target="_blank" rel="noopener" className="hidden items-center gap-1.5 hover:text-white/80 sm:flex">
             <WhatsAppIcon className="size-4" /> {t.top.whatsapp}
           </a>
         </div>
@@ -33,7 +38,7 @@ export function TopBar({ t, locale }: { t: Dictionary; locale: Locale }) {
   );
 }
 
-export function Header({ t, locale }: { t: Dictionary; locale: Locale }) {
+export function Header({ t, locale, brand }: { t: Dictionary; locale: Locale; brand: Brand }) {
   const L = (p: string) => href(locale, p);
   const tabs = [
     { label: t.nav.flights, path: "/flights", Icon: Plane },
@@ -57,7 +62,7 @@ export function Header({ t, locale }: { t: Dictionary; locale: Locale }) {
     <ScrollHeader>
       <div className="container-page flex items-center gap-4 py-2.5 transition-[padding] duration-300 group-data-[scrolled=true]/header:py-1">
         <Link href={L("/")} className="shrink-0" aria-label={`${site.name} home`}>
-          <Image src="/images/logo.png" alt={`${site.name} logo`} width={266} height={158} className="h-12 w-auto transition-[height] duration-300 sm:h-14 group-data-[scrolled=true]/header:h-10 sm:group-data-[scrolled=true]/header:h-11" priority />
+          <Image src={brand.logo} unoptimized={isRemote(brand.logo)} alt={`${site.name} logo`} width={266} height={158} className="h-12 w-auto transition-[height] duration-300 sm:h-14 group-data-[scrolled=true]/header:h-10 sm:group-data-[scrolled=true]/header:h-11" priority />
         </Link>
 
         <nav aria-label="Services" className="-mx-1 hidden flex-1 lg:block">
@@ -124,9 +129,14 @@ export function Header({ t, locale }: { t: Dictionary; locale: Locale }) {
   );
 }
 
-export async function Footer({ t, locale }: { t: Dictionary; locale: Locale }) {
+export async function Footer({ t, locale, contact, brand }: { t: Dictionary; locale: Locale; contact: Contact; brand: Brand }) {
   const L = (p: string) => href(locale, p);
   const { licences } = await getBusiness();
+  const socials = [
+    { url: contact.social.facebook, label: "Facebook", Icon: FacebookIcon },
+    { url: contact.social.instagram, label: "Instagram", Icon: InstagramIcon },
+    { url: contact.social.linkedin, label: "LinkedIn", Icon: LinkedinIcon },
+  ].filter((x) => x.url);
   const cols = [
     { title: t.footer.services, links: [[t.nav.flights, "/flights"], [t.nav.umrah, "/umrah-packages"], [t.nav.hotels, "/hotels"], [t.nav.visa, "/visa"], [t.nav.tours, "/tours"], [t.nav.consultancy, "/consultancy"], [t.nav.deals, "/deals"]] },
     { title: t.footer.company, links: [[t.nav.about, "/about-us"], [t.nav.contact, "/contact"], [t.nav.reviews, "/about-us#reviews"], [t.nav.blog, "/blog"], [t.nav.tools, "/tools"]] },
@@ -145,24 +155,26 @@ export async function Footer({ t, locale }: { t: Dictionary; locale: Locale }) {
       </div>
       <div className="container-page grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-5">
         <div className="lg:col-span-2">
-          <Image src="/images/logo-white.png" alt={`${site.name} logo`} width={532} height={318} className="h-20 w-auto" />
+          <Image src={brand.logoWhite} unoptimized={isRemote(brand.logoWhite)} alt={`${site.name} logo`} width={532} height={318} className="h-20 w-auto" />
           <p className="mt-4 max-w-sm text-sm leading-relaxed">{t.footer.about}</p>
           <ul className="mt-5 space-y-2 text-sm">
-            <li className="flex gap-2"><MapPin className="mt-0.5 size-4 shrink-0" aria-hidden /> {fullAddress}</li>
-            <li className="flex gap-2"><Phone className="mt-0.5 size-4 shrink-0" aria-hidden /> <a href={`tel:${site.phoneE164}`} dir="ltr" className="hover:text-white">{site.phoneDisplay}</a></li>
-            <li className="flex gap-2"><Mail className="mt-0.5 size-4 shrink-0" aria-hidden /> <a href={`mailto:${site.email}`} className="hover:text-white">{site.email}</a></li>
-            <li className="flex gap-2"><Clock className="mt-0.5 size-4 shrink-0" aria-hidden /> {site.hours.display}</li>
+            <li className="flex gap-2"><MapPin className="mt-0.5 size-4 shrink-0" aria-hidden /> {fullAddress(contact)}</li>
+            <li className="flex gap-2"><Phone className="mt-0.5 size-4 shrink-0" aria-hidden /> <a href={`tel:${contact.phoneE164}`} dir="ltr" className="hover:text-white">{contact.phoneDisplay}</a></li>
+            <li className="flex gap-2"><Mail className="mt-0.5 size-4 shrink-0" aria-hidden /> <a href={`mailto:${contact.email}`} className="hover:text-white">{contact.email}</a></li>
+            <li className="flex gap-2"><Clock className="mt-0.5 size-4 shrink-0" aria-hidden /> {contact.hours.display}</li>
           </ul>
           {licences.length ? (
             <ul className="mt-4 space-y-1 text-sm">
               {licences.map((l) => <li key={l.name}>{l.name}: <strong>{l.number}</strong></li>)}
             </ul>
           ) : null}
-          <div className="mt-5 flex gap-3">
-            <a href={site.social.facebook} aria-label="Facebook" className="rounded-full bg-white/10 p-2 hover:bg-white/20"><FacebookIcon /></a>
-            <a href={site.social.instagram} aria-label="Instagram" className="rounded-full bg-white/10 p-2 hover:bg-white/20"><InstagramIcon /></a>
-            <a href={site.social.linkedin} aria-label="LinkedIn" className="rounded-full bg-white/10 p-2 hover:bg-white/20"><LinkedinIcon /></a>
-          </div>
+          {socials.length ? (
+            <div className="mt-5 flex gap-3">
+              {socials.map(({ url, label, Icon }) => (
+                <a key={label} href={url} aria-label={label} className="rounded-full bg-white/10 p-2 hover:bg-white/20"><Icon /></a>
+              ))}
+            </div>
+          ) : null}
         </div>
         {cols.map((c) => (
           <div key={c.title}>

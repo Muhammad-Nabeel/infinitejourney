@@ -3,13 +3,15 @@
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { enquireOnWhatsApp } from "@/lib/client";
-import { waLink, waMessage } from "@/lib/whatsapp";
+import { waMessage } from "@/lib/whatsapp";
+import { useWaLink } from "@/components/client/ContactProvider";
 import { WhatsAppIcon } from "../brand-icons";
 
 const fmt = (d: string) => new Date(d).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "long", year: "numeric" });
 
 /** WhatsApp button that pre-fills the package name, travel date and number of travellers. */
 export function PackageEnquiry({ packageName, departures, priceBasis }: { packageName: string; departures: string[]; priceBasis: string }) {
+  const waLink = useWaLink();
   const upcoming = departures.filter((d) => new Date(d) >= new Date(new Date().toDateString()));
   const [date, setDate] = useState(upcoming[0] ?? "");
   const [own, setOwn] = useState(upcoming.length === 0);

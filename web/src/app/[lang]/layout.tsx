@@ -15,6 +15,9 @@ import { JsonLd } from "@/components/ui";
 import { getGoogleReviews } from "@/components/Reviews";
 import { RatesProvider } from "@/components/client/switchers";
 import { getBusiness } from "@/lib/business";
+import { getContact } from "@/lib/contact";
+import { getBrand } from "@/lib/brand";
+import { ContactProvider } from "@/components/client/ContactProvider";
 
 const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-poppins", display: "swap" });
 const nastaliq = Noto_Nastaliq_Urdu({ subsets: ["arabic"], weight: ["400", "700"], variable: "--font-nastaliq", display: "swap" });
@@ -43,22 +46,24 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const t = await getDictionary();
-  const [g, business] = await Promise.all([getGoogleReviews(), getBusiness()]);
+  const [g, business, contact, brand] = await Promise.all([getGoogleReviews(), getBusiness(), getContact(), getBrand()]);
 
   return (
     <html lang={lang} dir={dir(lang)} className={`${poppins.variable} ${lang === "ur" ? nastaliq.variable : ""}`}>
       <body className="flex min-h-dvh flex-col">
         <RatesProvider rates={business.currency.rates}>
-        <JsonLd data={travelAgencySchema(g ? { value: g.rating, count: g.count } : null)} />
+        <ContactProvider whatsapp={contact.whatsapp}>
+        <JsonLd data={travelAgencySchema(contact, g ? { value: g.rating, count: g.count } : null)} />
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3">Skip to content</a>
-        <TopBar t={t} locale={lang} />
-        <Header t={t} locale={lang} />
+        <TopBar t={t} locale={lang} contact={contact} />
+        <Header t={t} locale={lang} brand={brand} />
         <main id="main" className="flex-1">{children}</main>
-        <Footer t={t} locale={lang} />
+        <Footer t={t} locale={lang} contact={contact} brand={brand} />
         <WhatsAppFloat label={t.top.whatsapp} />
-        <MobileActionBar phone={site.phoneE164} phoneLabel={site.phoneDisplay} callLabel={t.top.call} waLabel={t.top.whatsapp} />
+        <MobileActionBar phone={contact.phoneE164} phoneLabel={contact.phoneDisplay} callLabel={t.top.call} waLabel={t.top.whatsapp} />
         <RevealObserver />
         <Analytics />
+        </ContactProvider>
         </RatesProvider>
       </body>
     </html>

@@ -8,6 +8,12 @@
 export const site = {
   name: "Infinite Journey",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://infinitejourney.com.pk",
+
+  /*
+   * phone, whatsapp, email, address, mapEmbedQuery, hours and social below are DEFAULTS only. The live values are
+   * edited in Admin → Settings → Contact Details (Supabase site_settings row 'contact'); read them with getContact()
+   * from src/lib/contact.ts, never from here. These are used until that is saved once, or when Supabase is not connected.
+   */
   phoneDisplay: "03 111 147 247",
   phoneE164: "+923111147247",
   whatsapp: "923111147247", // digits only, for wa.me links
@@ -73,5 +79,3 @@ export const site = {
     rates: { GBP: null, AED: null, SAR: null } as Record<"GBP" | "AED" | "SAR", number | null>,
   },
 } as const;
-
-export const fullAddress = `${site.address.street}, ${site.address.city}`;

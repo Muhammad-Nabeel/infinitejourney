@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { site, fullAddress } from "./site";
+import { site } from "./site";
+import { fullAddress, type Contact } from "./contact-info";
 import { href, isTranslated, type Locale } from "./i18n";
 
 export const abs = (path: string) => `${site.url}${path === "/" ? "" : path}`;
@@ -65,7 +66,7 @@ export function pageMeta({ title: short, description, path, locale, image = "/im
   };
 }
 
-export function travelAgencySchema(rating?: { value: number; count: number } | null) {
+export function travelAgencySchema(contact: Contact, rating?: { value: number; count: number } | null) {
   return {
     "@context": "https://schema.org",
     "@type": "TravelAgency",
@@ -74,21 +75,21 @@ export function travelAgencySchema(rating?: { value: number; count: number } | n
     url: site.url,
     logo: abs("/images/logo-og.jpg"),
     image: abs("/images/office.jpg"),
-    telephone: site.phoneE164,
-    email: site.email,
+    telephone: contact.phoneE164,
+    email: contact.email,
     address: {
       "@type": "PostalAddress",
-      streetAddress: site.address.street,
-      addressLocality: site.address.city,
-      addressRegion: site.address.region,
-      addressCountry: site.address.country,
+      streetAddress: contact.address.street,
+      addressLocality: contact.address.city,
+      addressRegion: contact.address.region,
+      addressCountry: contact.address.country,
     },
-    openingHoursSpecification: [
-      { "@type": "OpeningHoursSpecification", dayOfWeek: site.hours.days, opens: site.hours.opens, closes: site.hours.closes },
-    ],
-    sameAs: Object.values(site.social),
+    ...(contact.hours.days.length && contact.hours.opens && contact.hours.closes
+      ? { openingHoursSpecification: [{ "@type": "OpeningHoursSpecification", dayOfWeek: contact.hours.days, opens: contact.hours.opens, closes: contact.hours.closes }] }
+      : {}),
+    sameAs: Object.values(contact.social).filter(Boolean),
     ...(rating ? { aggregateRating: { "@type": "AggregateRating", ratingValue: rating.value, reviewCount: rating.count } } : {}),
-    description: `Travel agency in ${fullAddress}: Umrah packages, air tickets, visit visas, hotels and tours.`,
+    description: `Travel agency in ${fullAddress(contact)}: Umrah packages, air tickets, visit visas, hotels and tours.`,
   };
 }
 

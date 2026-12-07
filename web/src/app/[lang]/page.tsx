@@ -3,6 +3,7 @@ import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { pageMeta } from "@/lib/seo";
 import { searchOptions } from "@/lib/search-props";
 import { homeFaqs } from "@/data/faqs";
+import { getContact } from "@/lib/contact";
 import { SearchBox } from "@/components/client/SearchBox";
 import { Reviews } from "@/components/Reviews";
 import { Faq } from "@/components/ui";
@@ -10,12 +11,13 @@ import { HowToBook, PopularRoutes, ToursGrid, TrustStrip, UmrahTiers } from "@/c
 
 export async function generateMetadata() {
   const locale = await getLocale();
+  const { phoneDisplay } = await getContact();
   return pageMeta({
     locale,
     path: "/",
     absolute: true,
     title: "Umrah Packages, Air Tickets & Visas | Infinite Journey",
-    description: "Infinite Journey, DHA Lahore: Umrah packages, domestic and international air tickets, visit visas, hotels and tours. Get a quote on WhatsApp or call 03 111 147 247.",
+    description: `Infinite Journey, DHA Lahore: Umrah packages, domestic and international air tickets, visit visas, hotels and tours. Get a quote on WhatsApp or call ${phoneDisplay}.`,
   });
 }
 
@@ -46,7 +48,7 @@ export default async function Home() {
       <PopularRoutes t={t} locale={locale} />
       <Reviews title={t.home.reviewsTitle} />
       <HowToBook t={t} />
-      <Faq title={t.common.faq} faqs={homeFaqs} />
+      <Faq title={t.common.faq} faqs={homeFaqs(await getContact())} />
     </>
   );
 }

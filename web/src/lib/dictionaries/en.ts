@@ -115,7 +115,7 @@ const en = {
     { title: "Clear prices", text: "Every quote says per person, room sharing and what is included." },
     { title: "Pay at the office or by bank transfer", text: "No card details on the website. Pay in DHA Lahore or by bank transfer." },
     { title: "Umrah, visas and flights together", text: "One team arranges the visa, flights, hotels and transport." },
-    { title: "A real office in DHA Lahore", text: "Visit us at Plaza 8N, Sector N, DHA Phase 1 Commercial." },
+    { title: "A real office in DHA Lahore", text: "Visit us at {street}." } // {street}: from admin Contact Details,
   ],
   how: [
     { title: "Search or enquire", text: "Use the search box or a quote form on any page." },

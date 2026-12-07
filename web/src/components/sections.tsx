@@ -6,6 +6,7 @@ import { href, type Locale } from "@/lib/i18n";
 import { site } from "@/lib/site";
 import { getBusiness } from "@/lib/business";
 import { waLink } from "@/lib/whatsapp";
+import { getContact } from "@/lib/contact";
 import { activeDeals } from "@/data/deals";
 import { airlines } from "@/data/airlines";
 import { posts } from "@/data/blog";
@@ -42,9 +43,10 @@ export async function TrustStrip({ t }: { t: Dictionary }) {
 }
 
 /* ---------------- Live deals (hidden-by-default rows from data/deals.ts) ---------------- */
-export function DealsStrip({ t, locale, showEmpty = false }: { t: Dictionary; locale: Locale; showEmpty?: boolean }) {
+export async function DealsStrip({ t, locale, showEmpty = false }: { t: Dictionary; locale: Locale; showEmpty?: boolean }) {
   const deals = activeDeals();
   if (!deals.length && !showEmpty) return null;
+  const { whatsapp } = await getContact();
   return (
     <section className="section">
       <div className="container-page">
@@ -60,14 +62,14 @@ export function DealsStrip({ t, locale, showEmpty = false }: { t: Dictionary; lo
                 <p className="mt-3 text-lg font-bold">{t.common.from} <Price pkr={d.priceFromPKR} /></p>
                 <p className="text-xs text-slate-500">{t.common.perPerson}{d.sharing ? `, ${d.sharing} sharing` : ""}</p>
                 <p className={`mt-2 text-sm font-semibold ${d.seatsLeft <= 5 ? "text-red-600" : "text-wa-dark"}`}>{d.seatsLeft} seats left</p>
-                <a href={waLink(`Assalam o Alaikum, I want to book: ${d.title}, ${d.route}, ${d.date}.`)} target="_blank" rel="noopener" className="btn-wa mt-4 text-sm"><WhatsAppIcon className="size-4" /> {t.common.getQuote}</a>
+                <a href={waLink(whatsapp, `Assalam o Alaikum, I want to book: ${d.title}, ${d.route}, ${d.date}.`)} target="_blank" rel="noopener" className="btn-wa mt-4 text-sm"><WhatsAppIcon className="size-4" /> {t.common.getQuote}</a>
               </li>
             ))}
           </ul>
         ) : (
           <div className="card flex flex-wrap items-center justify-between gap-4 p-6">
             <p className="text-slate-700">{t.home.dealsEmpty}</p>
-            <a href={waLink("Assalam o Alaikum, please send this week's group seats and deals.")} target="_blank" rel="noopener" className="btn-wa"><WhatsAppIcon /> {t.common.askWhatsapp}</a>
+            <a href={waLink(whatsapp, "Assalam o Alaikum, please send this week's group seats and deals.")} target="_blank" rel="noopener" className="btn-wa"><WhatsAppIcon /> {t.common.askWhatsapp}</a>
           </div>
         )}
       </div>
@@ -148,7 +150,8 @@ function ViewAll({ href: to, label }: { href: string; label: string }) {
   );
 }
 /* ---------------- Why us / How to book ---------------- */
-export function WhyUs({ t }: { t: Dictionary }) {
+export async function WhyUs({ t }: { t: Dictionary }) {
+  const { address } = await getContact();
   return (
     <section className="section bg-navy-900 text-white">
       <div className="container-page">
@@ -158,7 +161,7 @@ export function WhyUs({ t }: { t: Dictionary }) {
             <li key={w.title} className="rounded-[var(--radius-card)] bg-white/5 p-6 ring-1 ring-white/10">
               <BadgeCheck className="size-7 text-brand" aria-hidden />
               <h3 className="mt-3 text-lg font-semibold">{w.title}</h3>
-              <p className="mt-1 text-white/75">{w.text}</p>
+              <p className="mt-1 text-white/75">{w.text.replaceAll("{street}", address.street)}</p>
             </li>
           ))}
         </ul>
@@ -167,7 +170,8 @@ export function WhyUs({ t }: { t: Dictionary }) {
   );
 }
 
-export function HowToBook({ t }: { t: Dictionary }) {
+export async function HowToBook({ t }: { t: Dictionary }) {
+  const { hours } = await getContact();
   return (
     <section className="section">
       <div className="container-page">
@@ -181,7 +185,7 @@ export function HowToBook({ t }: { t: Dictionary }) {
             </li>
           ))}
         </ol>
-        <p className="mt-6 text-sm text-slate-600">{site.replyPromise} {site.hours.display}</p>
+        <p className="mt-6 text-sm text-slate-600">{site.replyPromise} {hours.display}</p>
       </div>
     </section>
   );

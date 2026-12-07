@@ -12,6 +12,7 @@ import { RouteList } from "@/components/RouteList";
 import { Breadcrumbs, PageHero } from "@/components/ui";
 import { AirlineLogos } from "@/components/sections";
 import { WhatsAppIcon } from "@/components/brand-icons";
+import { getContact } from "@/lib/contact";
 
 export async function generateMetadata() {
   return pageMeta({
@@ -30,6 +31,7 @@ const groups = [
 ] as const;
 
 export default async function FlightsPage() {
+  const contact = await getContact();
   const t = await getDictionary();
   const locale = await getLocale();
   return (
@@ -66,7 +68,7 @@ export default async function FlightsPage() {
           <div className="card p-6">
             <p className="font-semibold">Ask for a travel insurance quote</p>
             <p className="mt-1 text-sm text-slate-600">Tell us your destination, dates and ages of travellers.</p>
-            <a href={waLink("Assalam o Alaikum, I need travel insurance.\nDestination: \nDates: \nTravellers and ages: ")} target="_blank" rel="noopener" className="btn-wa mt-4"><WhatsAppIcon /> {t.common.askWhatsapp}</a>
+            <a href={waLink(contact.whatsapp, "Assalam o Alaikum, I need travel insurance.\nDestination: \nDates: \nTravellers and ages: ")} target="_blank" rel="noopener" className="btn-wa mt-4"><WhatsAppIcon /> {t.common.askWhatsapp}</a>
           </div>
         </div>
       </section>

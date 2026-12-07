@@ -4,7 +4,8 @@ import { useId, useState } from "react";
 import { BedDouble, MapPin } from "lucide-react";
 import type { Dictionary } from "@/lib/dictionaries/en";
 import { enquireOnWhatsApp, track } from "@/lib/client";
-import { waLink, waMessage } from "@/lib/whatsapp";
+import { waMessage } from "@/lib/whatsapp";
+import { useWaLink } from "@/components/client/ContactProvider";
 import { WhatsAppIcon } from "../brand-icons";
 import { DateField, formatDate, startOfToday } from "./DateField";
 import { boxBorder, boxClass, boxInput, boxLabel, FieldError } from "./styles";
@@ -24,6 +25,7 @@ type Props = { t: Dictionary["search"]; locale: "en" | "ur" };
 
 /** Hotel search: city, check-in / check-out on the same calendar as flights, rooms and guests. */
 export function HotelSearchForm({ t, locale }: Props) {
+  const waLink = useWaLink();
   const uid = useId();
   const [city, setCity] = useState("");
   const [checkIn, setCheckIn] = useState<Date>();

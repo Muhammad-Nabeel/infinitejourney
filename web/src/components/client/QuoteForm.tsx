@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { enquireOnWhatsApp, track } from "@/lib/client";
-import { waLink, waMessage } from "@/lib/whatsapp";
+import { waMessage } from "@/lib/whatsapp";
+import { useWaLink } from "@/components/client/ContactProvider";
 import { WhatsAppIcon } from "../brand-icons";
 
 export type QField = {
@@ -37,6 +38,7 @@ function pretty(type: QField["type"], v: string) {
 
 /** "Get a quote" form used on Umrah, tour, hotel, visa and contact pages. */
 export function QuoteForm({ kind, title, intro, fields, submitLabel, note, mode = "whatsapp", labels }: Props) {
+  const waLink = useWaLink();
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {

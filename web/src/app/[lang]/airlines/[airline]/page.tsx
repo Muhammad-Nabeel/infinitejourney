@@ -3,12 +3,12 @@ import { notFound } from "next/navigation";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { pageMeta } from "@/lib/seo";
 import { waLink } from "@/lib/whatsapp";
-import { site } from "@/lib/site";
 import { airlines, airlineBySlug } from "@/data/airlines";
 import { routes } from "@/data/routes";
 import { RouteList } from "@/components/RouteList";
 import { Breadcrumbs } from "@/components/ui";
 import { WhatsAppIcon } from "@/components/brand-icons";
+import { getContact } from "@/lib/contact";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => airlines.map((a) => ({ airline: a.slug }));
@@ -27,6 +27,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/airlines/[
 }
 
 export default async function AirlinePage({ params }: PageProps<"/[lang]/airlines/[airline]">) {
+  const contact = await getContact();
   const a = airlineBySlug((await params).airline);
   if (!a) notFound();
   const t = await getDictionary();
@@ -48,8 +49,8 @@ export default async function AirlinePage({ params }: PageProps<"/[lang]/airline
           We book {a.name} on the routes below and on many more. Send us your route and date: we compare {a.name} with other airlines on price, timing and baggage, and reply on WhatsApp.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <a href={waLink(`Assalam o Alaikum, I want a ${a.name} fare.\nFrom: \nTo: \nDate: `)} target="_blank" rel="noopener" className="btn-wa"><WhatsAppIcon /> {t.common.askWhatsapp}</a>
-          <a href={`tel:${site.phoneE164}`} className="btn-outline">Confirm baggage on call: {site.phoneDisplay}</a>
+          <a href={waLink(contact.whatsapp, `Assalam o Alaikum, I want a ${a.name} fare.\nFrom: \nTo: \nDate: `)} target="_blank" rel="noopener" className="btn-wa"><WhatsAppIcon /> {t.common.askWhatsapp}</a>
+          <a href={`tel:${contact.phoneE164}`} className="btn-outline">Confirm baggage on call: {contact.phoneDisplay}</a>
         </div>
       </section>
       {served.length ? (

@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { href } from "@/lib/i18n";
 import { pageMeta } from "@/lib/seo";
-import { site } from "@/lib/site";
 import { waLink } from "@/lib/whatsapp";
 import { airlines } from "@/data/airlines";
 import { cities } from "@/data/places";
@@ -13,6 +12,7 @@ import { toolList } from "@/components/sections";
 import { PnrConverter } from "@/components/client/PnrConverter";
 import { UmrahCalculator } from "@/components/client/UmrahCalculator";
 import { Breadcrumbs, CardLink, PageHero } from "@/components/ui";
+import { getContact } from "@/lib/contact";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => toolList.map((t) => ({ tool: t.slug }));
@@ -32,6 +32,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/tools/[too
 }
 
 export default async function ToolPage({ params }: PageProps<"/[lang]/tools/[tool]">) {
+  const contact = await getContact();
   const { tool } = await params;
   const m = meta[tool];
   if (!m) notFound();
@@ -76,12 +77,12 @@ export default async function ToolPage({ params }: PageProps<"/[lang]/tools/[too
             </div>
             <div className="lg:col-span-2">
               <h2 className="h2 mb-4">Baggage by airline</h2>
-              <p className="mb-4 text-slate-700">Allowances change by route and fare. Confirm yours on call ({site.phoneDisplay}) or WhatsApp before you book.</p>
+              <p className="mb-4 text-slate-700">Allowances change by route and fare. Confirm yours on call ({contact.phoneDisplay}) or WhatsApp before you book.</p>
               <ul className="grid gap-3 sm:grid-cols-2">
                 {airlines.map((a) => (
                   <li key={a.slug} className="card flex items-center justify-between gap-3 p-4">
                     <Link href={href(locale, `/airlines/${a.slug}`)} className="font-medium hover:text-brand-dark hover:underline">{a.name}</Link>
-                    <a href={waLink(`Assalam o Alaikum, what is the ${a.name.split(" (")[0]} baggage allowance on my route?\nFrom: \nTo: \nDate: `)} target="_blank" rel="noopener" className="shrink-0 text-sm text-brand-dark underline">Confirm on WhatsApp</a>
+                    <a href={waLink(contact.whatsapp, `Assalam o Alaikum, what is the ${a.name.split(" (")[0]} baggage allowance on my route?\nFrom: \nTo: \nDate: `)} target="_blank" rel="noopener" className="shrink-0 text-sm text-brand-dark underline">Confirm on WhatsApp</a>
                   </li>
                 ))}
               </ul>

@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { waLink } from "@/lib/whatsapp";
+import { getContact } from "@/lib/contact";
 import { WhatsAppIcon } from "@/components/brand-icons";
 
-export default function NotFound() {
+export default async function NotFound() {
+  const { whatsapp } = await getContact();
   return (
     <section className="container-page py-24 text-center">
       <p className="text-sm font-semibold text-brand-dark">404</p>
@@ -12,7 +14,7 @@ export default function NotFound() {
         <Link href="/" className="btn-primary">Home</Link>
         <Link href="/umrah-packages" className="btn-outline">Umrah packages</Link>
         <Link href="/flights" className="btn-outline">Flights</Link>
-        <a href={waLink("Assalam o Alaikum, I couldn't find a page on your website.")} target="_blank" rel="noopener" className="btn-wa"><WhatsAppIcon /> WhatsApp</a>
+        <a href={waLink(whatsapp, "Assalam o Alaikum, I couldn't find a page on your website.")} target="_blank" rel="noopener" className="btn-wa"><WhatsAppIcon /> WhatsApp</a>
       </div>
     </section>
   );
