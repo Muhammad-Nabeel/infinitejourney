@@ -75,15 +75,15 @@ export const seoPages = [
     key: "about",
     label: "About us",
     path: "/about-us",
-    title: "About Us: Travel Agency in DHA Lahore",
-    description: "Infinite Journey, {address}: Umrah, air tickets, visit visas, hotels and tours, with a named adviser for every booking.",
+    title: "About Infinite Journey: Travel Agency in DHA Lahore",
+    description: "Infinite Journey is a travel agency in DHA Lahore for Umrah packages, air tickets, visit visas, hotels and tours, with one named adviser for every booking.",
   },
   {
     key: "contact",
     label: "Contact",
     path: "/contact",
-    title: "Contact Us: DHA Lahore Travel Agency",
-    description: "Call {phone}, WhatsApp us or visit {address} for Umrah, flights, visas and tours.",
+    title: "Contact Infinite Journey: Travel Agency, DHA Lahore",
+    description: "Call {phone}, WhatsApp us or visit our DHA Lahore office for Umrah packages, air tickets, visit visas, hotels and tours. Written quotes per person.",
   },
   {
     key: "blog",
@@ -117,4 +117,21 @@ export function seoIssue(title: string, description: string): string | null {
   if (description.length < seoLimits.descriptionMin || description.length > seoLimits.descriptionMax)
     return `Description is ${description.length} characters; keep it between ${seoLimits.descriptionMin} and ${seoLimits.descriptionMax}.`;
   return null;
+}
+
+/** Opening-hours rule in schema.org shorthand, e.g. "Mo-Sa 10:00-19:00" or "Su 12:00-16:00". */
+export const openingHoursPattern = /^(Mo|Tu|We|Th|Fr|Sa|Su)(-(Mo|Tu|We|Th|Fr|Sa|Su))? ([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-4]):[0-5]\d$/;
+
+const dayCodes = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"] as const;
+const dayNames = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
+
+/** "Mo-Sa 10:00-19:00" → the days, opens and closes of one OpeningHoursSpecification. Wraps past Sunday (e.g. "Sa-Mo"). */
+export function parseOpeningHours(rule: string) {
+  const [days, hours] = rule.split(" ");
+  const [from, to = from] = days.split("-") as (typeof dayCodes)[number][];
+  const [opens, closes] = hours.split("-");
+  const start = dayCodes.indexOf(from);
+  const end = dayCodes.indexOf(to);
+  const idx = start <= end ? dayCodes.slice(start, end + 1) : [...dayCodes.slice(start), ...dayCodes.slice(0, end + 1)];
+  return { days: idx.map((d) => dayNames[dayCodes.indexOf(d)]), opens, closes };
 }

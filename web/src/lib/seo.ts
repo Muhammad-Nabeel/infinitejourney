@@ -3,7 +3,7 @@ import { site } from "./site";
 import { fullAddress, type Contact } from "./contact-info";
 import { href, isTranslated, type Locale } from "./i18n";
 import { getSeo, type SeoSettings } from "./seo-settings";
-import { fillSeo, seoPages, type SeoKey } from "./seo-copy";
+import { fillSeo, parseOpeningHours, seoPages, type SeoKey } from "./seo-copy";
 import { getContact } from "./contact";
 import { getLocale } from "./dictionaries";
 
@@ -117,7 +117,24 @@ export async function seoMeta(key: SeoKey, extra: { image?: string } = {}): Prom
   });
 }
 
+/**
+ * TravelAgency JSON-LD from Admin → SEO → Business profile. Each empty profile field falls back to
+ * Contact Details; fields with neither (postal code, map link, price range) are left out.
+ */
 export function travelAgencySchema(contact: Contact, org: SeoSettings["organization"], rating?: { value: number; count: number } | null) {
+  const telephone = org.telephone || contact.phoneE164;
+  const hours = org.openingHours.length
+    ? org.openingHours.map(parseOpeningHours)
+    : contact.hours.days.length && contact.hours.opens && contact.hours.closes
+      ? [contact.hours]
+      : [];
+  const address = {
+    streetAddress: org.streetAddress || contact.address.street,
+    addressLocality: org.addressLocality || contact.address.city,
+    addressRegion: org.addressRegion || contact.address.region,
+    postalCode: org.postalCode,
+    addressCountry: org.addressCountry || contact.address.country,
+  };
   return {
     "@context": "https://schema.org",
     "@type": "TravelAgency",
@@ -125,24 +142,21 @@ export function travelAgencySchema(contact: Contact, org: SeoSettings["organizat
     name: site.name,
     ...(org.legalName ? { legalName: org.legalName } : {}),
     url: site.url,
-    logo: abs("/images/logo-og.jpg"),
+    logo: absImage(org.logoUrl || "/images/logo-og.jpg"),
     image: abs("/images/office.jpg"),
-    telephone: contact.phoneE164,
-    email: contact.email,
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: contact.address.street,
-      addressLocality: contact.address.city,
-      addressRegion: contact.address.region,
-      addressCountry: contact.address.country,
-    },
+    telephone,
+    email: org.email || contact.email,
+    address: { "@type": "PostalAddress", ...Object.fromEntries(Object.entries(address).filter(([, v]) => v)) },
     ...(org.latitude && org.longitude ? { geo: { "@type": "GeoCoordinates", latitude: Number(org.latitude), longitude: Number(org.longitude) } } : {}),
-    ...(contact.hours.days.length && contact.hours.opens && contact.hours.closes
-      ? { openingHoursSpecification: [{ "@type": "OpeningHoursSpecification", dayOfWeek: contact.hours.days, opens: contact.hours.opens, closes: contact.hours.closes }] }
+    ...(org.mapUrl ? { hasMap: org.mapUrl } : {}),
+    ...(hours.length
+      ? { openingHoursSpecification: hours.map((h) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: h.days, opens: h.opens, closes: h.closes })) }
       : {}),
-    sameAs: Object.values(contact.social).filter(Boolean),
+    ...(org.priceRange ? { priceRange: org.priceRange } : {}),
+    sameAs: [...new Set([...Object.values(contact.social), ...org.sameAs].filter(Boolean))],
+    contactPoint: { "@type": "ContactPoint", telephone, contactType: "customer service", availableLanguage: ["English", "Urdu"] },
     ...(rating ? { aggregateRating: { "@type": "AggregateRating", ratingValue: rating.value, reviewCount: rating.count } } : {}),
-    description: `Travel agency in ${fullAddress(contact)}: Umrah packages, air tickets, visit visas, hotels and tours.`,
+    description: `Travel agency in ${[address.streetAddress, address.addressLocality].filter(Boolean).join(", ")}: Umrah packages, air tickets, visit visas, hotels and tours.`,
   };
 }
 
@@ -177,14 +191,14 @@ export function productSchema(p: { name: string; description: string; image?: st
   };
 }
 
-export function articleSchema(a: { title: string; description: string; date: string; author: string; image: string; path: string }) {
+export function articleSchema(a: { title: string; description: string; date: string; updated?: string; author: string; image: string; path: string }) {
   return {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: a.title,
     description: a.description,
     datePublished: a.date,
-    dateModified: a.date,
+    dateModified: a.updated ?? a.date,
     author: { "@type": "Organization", name: a.author },
     publisher: { "@type": "Organization", name: site.name, logo: { "@type": "ImageObject", url: abs("/images/logo-og.jpg") } },
     image: abs(a.image),
