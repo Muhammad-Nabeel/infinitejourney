@@ -6,6 +6,7 @@ import { addableTypes, autoSources, blockTypes, guideLimits, isAllowedHref, type
 import { bannerLimits, contentPages, type ContentKey, type PageContent } from "@/lib/page-content";
 import type { FaqItem } from "@/lib/service-faqs";
 import { savePageContent } from "./actions";
+import { MediaUrlInput } from "../media/MediaPicker";
 
 /*
  * Admin → Page Content, as on EasyTrip (travel-app/src/app/admin/page-content/page.tsx): pick a page on
@@ -95,7 +96,7 @@ function CardListEditor({ items, onChange }: { items: GuideCard[]; onChange: (it
           <div className="grid flex-1 gap-2 sm:grid-cols-2">
             <input value={c.title} placeholder="Card title" maxLength={guideLimits.title} onChange={(e) => update(i, { title: e.target.value })} className={`${inputCls} font-semibold sm:col-span-2`} />
             <textarea value={c.text} rows={3} placeholder="Card text. A paragraph, then - lines for ticked tips." maxLength={guideLimits.itemText} onChange={(e) => update(i, { text: e.target.value })} className={`${inputCls} sm:col-span-2`} />
-            <input value={c.image} placeholder="Photo: /images/… or https:// (optional)" onChange={(e) => update(i, { image: e.target.value })} className={inputCls} />
+            <MediaUrlInput value={c.image} placeholder="Photo (optional)" ariaLabel={`Card ${i + 1} photo`} onChange={(image) => update(i, { image })} folder="general" />
             <input value={c.alt} placeholder="What the photo shows" maxLength={150} onChange={(e) => update(i, { alt: e.target.value })} className={`${inputCls} ${c.image.trim() && !c.alt.trim() ? "border-red-400" : ""}`} />
           </div>
           <RowControls index={i} count={items.length} onMove={(by) => onChange(move(items, i, by))} onRemove={() => onChange(items.filter((_, j) => j !== i))} />
@@ -407,8 +408,8 @@ export function PageContentEditor({
           <div className="grid gap-4 sm:grid-cols-[1fr_1fr_10rem]">
             <label className="flex flex-col gap-1.5">
               <span className={labelCls}>Background photo</span>
-              <input value={banner.image} placeholder="/images/…" onChange={(e) => setBanner({ image: e.target.value })} className={inputCls} />
-              <Hint>A /images/… path or https:// link. Empty = plain navy background.</Hint>
+              <MediaUrlInput value={banner.image} placeholder="/images/…" onChange={(image) => setBanner({ image })} folder="page-banners" preview={false} />
+              <Hint>Choose from the media library, or a /images/… path. Empty = plain navy background.</Hint>
             </label>
             <label className="flex flex-col gap-1.5">
               <span className={labelCls}>What the photo shows (alt text)</span>

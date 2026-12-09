@@ -7,6 +7,7 @@ import { getSitePages } from "@/lib/site-pages";
 import { policies } from "@/data/policies";
 import { seoLimits } from "@/lib/seo-copy";
 import { CountedField } from "../seo/CountedField";
+import { MediaField } from "../media/MediaPicker";
 import { getFaqLists } from "@/lib/service-faqs";
 import { tokenHelp } from "@/lib/tokens";
 
@@ -63,7 +64,7 @@ async function SitePages() {
               <Field label="Intro under the heading" wide hint="Empty = no intro.">
                 <textarea name="sub" rows={2} defaultValue={banner.sub} maxLength={300} className={inputCls} />
               </Field>
-              <Field label="Background photo" hint="A /images/… path or https:// link. Empty = plain navy background."><Input name="image" defaultValue={banner.image} placeholder="/images/…" /></Field>
+              <Field label="Background photo" hint="Choose from the media library, or a /images/… path. Empty = plain navy background."><MediaField name="image" defaultValue={banner.image} folder="page-banners" /></Field>
               <Field label="What the photo shows (alt text)" hint="Empty = decorative."><Input name="alt" defaultValue={banner.alt} maxLength={150} /></Field>
             </Grid>
             <Actions>
@@ -84,11 +85,11 @@ async function SitePages() {
             </Field>
             <fieldset>
               <legend className="text-sm font-medium text-navy-900">Office photos</legend>
-              <p className="mt-1 text-xs text-slate-500">A /images/… path or https:// link, with a short description. Clear the path to remove a photo.</p>
+              <p className="mt-1 text-xs text-slate-500">Choose from the media library (or a /images/… path), with a short description. Clear the path to remove a photo.</p>
               <div className="mt-2 space-y-2">
                 {photoRows.map((ph, i) => (
-                  <div key={i} className="grid gap-2 sm:grid-cols-2">
-                    <Input name={`photo_${i}`} defaultValue={ph.src} placeholder="/images/office.jpg" aria-label={`Photo ${i + 1}`} />
+                  <div key={i} className="grid items-start gap-2 sm:grid-cols-2">
+                    <MediaField name={`photo_${i}`} defaultValue={ph.src} placeholder="/images/office.jpg" ariaLabel={`Photo ${i + 1}`} folder="general" />
                     <Input name={`alt_${i}`} defaultValue={ph.alt} placeholder="What the photo shows" aria-label={`Photo ${i + 1} description`} />
                   </div>
                 ))}

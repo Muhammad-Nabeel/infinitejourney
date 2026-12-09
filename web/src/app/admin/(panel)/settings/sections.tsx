@@ -6,6 +6,7 @@ import { weekDays } from "@/lib/contact-info";
 import { siteSettingsConfigured } from "@/lib/site-settings";
 import { site } from "@/lib/site";
 import { CopyButton } from "../media/CopyButton";
+import { MediaField } from "../media/MediaPicker";
 import * as act from "./actions";
 import type { AreaId } from "./areas";
 import { AnalyticsGuide } from "./AnalyticsGuide";
@@ -29,8 +30,8 @@ async function Brand() {
       <StoreNote />
       <div className="mb-5">
         <Note>
-          Image upload comes with Supabase Storage. Until then, enter a path to a file the site already has (for example{" "}
-          <code>{defaultBrand.logo}</code>) or a full <code>https://</code> link to an image. Leave a field empty to use the built-in logo.
+          Choose a logo from the media library (or upload one there), or enter a path to a file the site already has (for example{" "}
+          <code>{defaultBrand.logo}</code>). Leave a field empty to use the built-in logo. Logos can also be chosen in Media → Logo.
         </Note>
       </div>
       <form action={act.saveBrandDetails}>
@@ -38,7 +39,7 @@ async function Brand() {
           {slots.map((x) => (
             <div key={x.name}>
               <Field label={x.label} hint={x.hint}>
-                <Input name={x.name} defaultValue={x.value} placeholder={defaultBrand[x.name]} />
+                <MediaField name={x.name} defaultValue={x.value} placeholder={defaultBrand[x.name]} folder="website-logo" preview={false} />
               </Field>
               <div className={`mt-3 flex h-24 items-center justify-center rounded-lg ring-1 ring-slate-200 ${x.bg}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}

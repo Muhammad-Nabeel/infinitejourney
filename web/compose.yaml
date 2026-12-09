@@ -15,8 +15,8 @@
 #   gateway  Serves PostgREST under /rest/v1, the path Supabase uses.
 #
 # The key and secret below are for this local database only. They are not the live Supabase keys.
-# To use the live database later, set SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY in .env.local and
-# remove the two SUPABASE_ lines under web.environment.
+# To use the live Supabase project, set SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY in .env.local and
+# run docker compose up -d again: they replace the defaults in docker/local-supabase.env.
 
 name: infinitejourney
 
@@ -31,14 +31,14 @@ services:
     command: sh -c "cmp -s package-lock.json node_modules/.installed-lock || (npm ci && cp package-lock.json node_modules/.installed-lock); exec npm run dev -- -H 0.0.0.0 -p 3000"
     ports:
       - "${WEB_PORT:-3200}:3000"
+    # Later files win: live keys in .env.local replace the local database defaults.
     env_file:
+      - path: docker/local-supabase.env
       - path: .env.local
         required: false
     environment:
       NEXT_PUBLIC_SITE_URL: http://localhost:${WEB_PORT:-3200}
       NEXT_PUBLIC_NOINDEX: "1"
-      SUPABASE_URL: http://gateway:8000
-      SUPABASE_SERVICE_ROLE_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoic2VydmljZV9yb2xlIiwiaXNzIjoiaW5maW5pdGVqb3VybmV5LWxvY2FsIiwiaWF0IjoxNzY3MjI1NjAwLCJleHAiOjI1MjQ2MDgwMDB9.PbtGu2Xw13x9MF_as9QdWmYkixactYK34OLJ1ZhlwKQ
     volumes:
       - .:/app
       # Kept inside Docker so they never clash with node_modules/.next on your machine.

@@ -4,6 +4,7 @@ import { defaultSeo, getSeo } from "@/lib/seo-settings";
 import { siteSettingsConfigured } from "@/lib/site-settings";
 import { Actions, Card, Field, Grid, Input, Note, Primary } from "../settings/ui";
 import { CountedField } from "./CountedField";
+import { MediaField } from "../media/MediaPicker";
 import { savePageSeo, saveSiteSeo } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -40,8 +41,8 @@ export default async function SeoPage({ searchParams }: PageProps<"/admin/seo">)
           <Card title="Site-wide" description="Share image for pages without their own photo, and details added to the TravelAgency schema.">
             <form action={saveSiteSeo}>
               <Grid>
-                <Field label="Share image" hint="1200 × 630. A /images/… path or https:// link. Photo upload comes with Supabase Storage." wide>
-                  <Input name="shareImage" defaultValue={seo.shareImage === defaultSeo.shareImage ? "" : seo.shareImage} placeholder={defaultSeo.shareImage} />
+                <Field label="Share image" hint="1200 × 630. Choose from the media library, or a /images/… path. Empty = the default." wide>
+                  <MediaField name="shareImage" defaultValue={seo.shareImage === defaultSeo.shareImage ? "" : seo.shareImage} placeholder={defaultSeo.shareImage} folder="general" />
                 </Field>
                 <Field label="Legal company name" hint="As registered, if different from the brand name. Empty = left out." wide>
                   <Input name="legalName" defaultValue={seo.organization.legalName} />

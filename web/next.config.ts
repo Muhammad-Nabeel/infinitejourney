@@ -21,6 +21,18 @@ const old: [string, string][] = [
   ["/tour-packages", "/tours"],
 ];
 
+/** Public base URL of uploaded images in Supabase Storage (see src/lib/storage/supabase.ts). */
+function uploadHosts(): string[] {
+  const e = process.env;
+  const sb = (e.SUPABASE_STORAGE_URL || e.SUPABASE_URL)?.replace(/\/+$/, "");
+  return [
+    e.SUPABASE_STORAGE_PUBLIC_URL,
+    sb && e.SUPABASE_STORAGE_BUCKET ? `${sb}/storage/v1/object/public/${e.SUPABASE_STORAGE_BUCKET}` : "",
+  ]
+    .filter((u): u is string => Boolean(u))
+    .map((u) => u.replace(/\/+$/, ""));
+}
+
 const nextConfig: NextConfig = {
   // Tailwind CSS v4 through its Turbopack loader (set up by create-next-app).
   turbopack: {
@@ -37,12 +49,12 @@ const nextConfig: NextConfig = {
   },
   // NEXT_PUBLIC_CF_IMAGES=1 (production behind Cloudflare only): Cloudflare resizes images at the edge.
   // Otherwise Next.js's built-in optimizer is used (local dev, Netlify previews).
-  // R2_PUBLIC_URL: images uploaded in /admin/media can be used in next/image by their full URL.
+  // Images uploaded in Admin -> Media (Supabase Storage) can be used in next/image by their full URL.
   images: {
     ...(process.env.NEXT_PUBLIC_CF_IMAGES === "1"
       ? { loader: "custom" as const, loaderFile: "./src/lib/cloudflare-image-loader.ts" }
       : { formats: ["image/avif" as const, "image/webp" as const] }),
-    remotePatterns: process.env.R2_PUBLIC_URL ? [new URL(`${process.env.R2_PUBLIC_URL.replace(/\/+$/, "")}/**`)] : [],
+    remotePatterns: uploadHosts().map((base) => new URL(`${base}/**`)),
   },
   // /admin/media uploads go through a server action. Netlify functions take about 6 MB per request.
   experimental: {
