@@ -46,7 +46,7 @@ export function GuideHeading({ block, fill = (x) => x, fallback }: { block: Guid
   const title = block.title || fallback;
   return (
     <>
-      {title ? <h2 className="h2 mb-5">{title}</h2> : null}
+      {title ? <h2 className="h2 mb-5">{fill(title)}</h2> : null}
       {block.text ? <div className="mb-6 max-w-3xl"><GuideText text={block.text} fill={fill} /></div> : null}
     </>
   );
