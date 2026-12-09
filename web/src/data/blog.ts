@@ -8,7 +8,9 @@ export type Post = {
   slug: string;
   title: string;
   description: string;
-  date: string; // YYYY-MM-DD
+  date: string; // YYYY-MM-DD, first published
+  /** YYYY-MM-DD, only after a real change to the body (not a typo or the meta description). Shown as "Updated". */
+  updated?: string;
   author: string;
   image: string;
   body: Block[];

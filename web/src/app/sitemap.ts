@@ -36,10 +36,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...fromHubs().map((c) => ({ path: `/flights/from-${c.slug}`, priority: 0.6 })),
     ...toHubs().map((c) => ({ path: `/flights/to-${c.slug}`, priority: 0.6 })),
     ...airlines.filter((a) => routes.some((r) => r.airlines.includes(a.iata))).map((a) => ({ path: `/airlines/${a.slug}`, priority: 0.5 })),
-    ...visas.map((v) => ({ path: `/visa/${v.slug}`, priority: 0.8 })),
+    // Visa pages and blog posts: the date shown on the page.
+    ...visas.map((v) => ({ path: `/visa/${v.slug}`, priority: 0.8, lastModified: new Date(`${v.updated}T00:00:00Z`) })),
     ...tours.map((t) => ({ path: tourHref(t), priority: 0.7 })),
     ...toolList.map((t) => ({ path: `/tools/${t.slug}`, priority: 0.6 })),
-    ...posts.map((p) => ({ path: `/blog/${p.slug}`, priority: 0.6 })),
+    ...posts.map((p) => ({ path: `/blog/${p.slug}`, priority: 0.6, lastModified: new Date(`${p.updated ?? p.date}T00:00:00Z`) })),
     // Policies: the "Last updated" date shown on the page (changes when admin edits the text).
     ...policies.map((p) => ({ path: `/${p.slug}`, priority: 0.2, lastModified: new Date(`${pages.policies[p.slug].updated}T00:00:00Z`) })),
   ];

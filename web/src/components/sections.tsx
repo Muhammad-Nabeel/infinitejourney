@@ -17,6 +17,7 @@ import { Price } from "./client/switchers";
 import { WhatsAppIcon } from "./brand-icons";
 import { PackageCard } from "./PackageCard";
 import { getGoogleReviews, Stars } from "./Reviews";
+import { formatDay } from "@/lib/dates";
 import { getReplyPromise } from "@/lib/site-pages";
 
 /* ---------------- Trust strip: proof, not claims ---------------- */
@@ -254,7 +255,7 @@ export function LatestPosts({ t, locale, limit = 4 }: { t: Dictionary; locale: L
         <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {list.map((p) => (
             <li key={p.slug}>
-              <CardLink href={href(locale, `/blog/${p.slug}`)} image={p.image} title={p.title} text={p.description} meta={<span className="text-xs text-slate-500">{new Date(p.date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</span>} />
+              <CardLink href={href(locale, `/blog/${p.slug}`)} image={p.image} title={p.title} text={p.description} meta={<time dateTime={p.date} className="text-xs text-slate-500">{formatDay(p.date)}</time>} />
             </li>
           ))}
         </ul>

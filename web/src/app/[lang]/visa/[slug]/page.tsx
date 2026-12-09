@@ -8,6 +8,7 @@ import { tours } from "@/data/tours";
 import { QuoteForm } from "@/components/client/QuoteForm";
 import { Breadcrumbs, Faq, PageHero, RelatedLinks } from "@/components/ui";
 import { getReplyPromise } from "@/lib/site-pages";
+import { formatDay } from "@/lib/dates";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => visas.map((v) => ({ slug: v.slug }));
@@ -38,11 +39,12 @@ export default async function VisaPage({ params }: PageProps<"/[lang]/visa/[slug
 
       <section className="container-page grid gap-10 py-12 lg:grid-cols-5">
         <div className="lg:col-span-3">
+          <p className="mb-4 text-sm text-slate-500">Last updated: <time dateTime={v.updated}>{formatDay(v.updated)}</time></p>
           <dl className="grid gap-4 sm:grid-cols-2">
             <div className="card p-5"><dt className="text-sm text-slate-600">Visa fee</dt><dd className="mt-1 text-lg font-semibold">{v.fee ?? "We confirm the current fee on WhatsApp"}</dd></div>
             <div className="card p-5"><dt className="text-sm text-slate-600">Processing time</dt><dd className="mt-1 text-lg font-semibold">{v.processing ?? "We confirm the current time when you apply"}</dd></div>
           </dl>
-          {v.checked ? <p className="mt-2 text-xs text-slate-500">Checked {v.checked}</p> : null}
+          {v.checked ? <p className="mt-2 text-xs text-slate-500">Fee and processing time checked <time dateTime={v.checked}>{formatDay(v.checked)}</time></p> : null}
 
           <h2 className="h2 mt-10 mb-4">Documents checklist</h2>
           <ul className="space-y-2">
