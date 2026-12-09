@@ -10,6 +10,18 @@ import { getBanner } from "@/lib/page-banners";
 import { getSitePages } from "@/lib/site-pages";
 import { textToBlocks } from "@/lib/plain-text";
 import { fillTokens } from "@/lib/tokens";
+import { href } from "@/lib/i18n";
+import Link from "next/link";
+
+/** Links from About to each service hub, with descriptive anchor text (internal linking for the main keywords). */
+const services = [
+  { path: "/umrah-packages", title: "Umrah packages", text: "Umrah visa, flights, hotels near the Haram in Makkah and Madinah, and transport." },
+  { path: "/flights", title: "Air tickets", text: "Domestic and international flights from Lahore, Karachi, Islamabad and Multan." },
+  { path: "/visa", title: "Visit visas", text: "Dubai, Saudi Arabia, UK, Schengen, Turkey, Malaysia and more for Pakistani passports." },
+  { path: "/consultancy", title: "Visa consultancy", text: "File review and document checklists for UK, Canada, Schengen, Australia and Japan." },
+  { path: "/hotels", title: "Hotel bookings", text: "Hotels in Makkah, Madinah, Dubai and Istanbul for your dates and budget." },
+  { path: "/tours", title: "Tour packages", text: "Day-by-day tours to Turkey, Uzbekistan, Dubai, Thailand and northern Pakistan." },
+];
 
 export async function generateMetadata() {
   return seoMeta("about", { image: "/images/office.jpg" });
@@ -51,11 +63,25 @@ export default async function AboutPage() {
         </div>
       </section>
 
+      <section className="section container-page">
+        <h2 className="h2 mb-6">What we arrange</h2>
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {services.map((s) => (
+            <li key={s.path}>
+              <Link href={href(locale, s.path)} className="card block h-full p-5 transition hover:ring-brand">
+                <h3 className="font-semibold text-navy-900">{s.title}</h3>
+                <p className="mt-1 text-sm text-slate-600">{s.text}</p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <WhyUs t={t} />
       <Reviews title={t.home.reviewsTitle} />
 
       <section className="section container-page">
-        <h2 className="h2 mb-4">Visit our office</h2>
+        <h2 className="h2 mb-4">Visit our office in {contact.address.city}</h2>
         <p className="mb-4 text-slate-700">{fullAddress(contact)} · {contact.hours.display}</p>
         <iframe src={mapSrc} title="Map of the Infinite Journey office" loading="lazy" className="h-96 w-full rounded-[var(--radius-card)] border-0" referrerPolicy="no-referrer-when-downgrade" />
       </section>

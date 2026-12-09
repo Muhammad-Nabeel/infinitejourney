@@ -23,7 +23,20 @@ export type SitePages = {
     /** Shown on the Contact page and next to every enquiry form. Keep to it. */
     replyPromise: string;
   };
-  policies: Record<string, { title: string; description: string; body: string; /** YYYY-MM-DD */ updated: string }>;
+  policies: Record<
+    string,
+    {
+      /** The H1 and breadcrumb visitors see. */
+      title: string;
+      /** The <title> Google shows. Empty or missing (saved before it existed) = the heading. */
+      seoTitle?: string;
+      /** Meta description, for Google only. */
+      description: string;
+      body: string;
+      /** YYYY-MM-DD */
+      updated: string;
+    }
+  >;
 };
 
 /** Date the policy drafts were written; changes by itself when admin edits a policy's text. */
@@ -32,16 +45,25 @@ const POLICIES_UPDATED = "2026-11-29";
 export const defaultSitePages: SitePages = {
   about: {
     story: [
-      "{brand} arranges domestic and international air tickets, visit visas, hotel bookings, Umrah packages and tailor-made tours. Our team works from our office at {address}, and stays with you on WhatsApp from your first question until you are home.",
-      "We keep things simple: a written quote with the price per person and what is included, payment at our office or by bank transfer, and documents shared on WhatsApp rather than uploaded to a website.",
+      "{brand} is a travel agency in {city} that arranges Umrah packages, domestic and international air tickets, visit visas, hotel bookings and tour packages for travellers from Pakistan. Our team works from our office at {address}.",
+      "Every booking has one named adviser. The same person answers your first question, sends your quote, books your trip and stays with you on WhatsApp until you are home, so you never have to explain your plans twice.",
+      "## How we work",
+      [
+        "- A written quote before you pay, with the price per person, the room sharing and everything that is included.",
+        "- Payment at our office or by bank transfer to the company account. We never take card details on the website or ask you to pay into a personal account.",
+        "- Passport and CNIC copies shared with your adviser on WhatsApp or at the office, never uploaded to a website form.",
+        "- Tickets, hotel vouchers and visas sent to you on WhatsApp and email.",
+      ].join("\n"),
+      "## Straight answers on visas",
+      "Visa decisions are made by embassies and the Saudi authorities, not by travel agents. We tell you the documents and requirements up front and prepare a complete, consistent application, but we never promise an approval.",
     ].join("\n\n"),
     directors: [...site.directors],
     photos: [
-      { src: "/images/office.jpg", alt: "Infinite Journey office in DHA Lahore" },
-      { src: "/images/office-day.jpg", alt: "Infinite Journey team at the office" },
+      { src: "/images/office.jpg", alt: "Infinite Journey travel agency office in DHA Phase 1, Lahore" },
+      { src: "/images/office-day.jpg", alt: "Infinite Journey travel advisers at the DHA Lahore office" },
     ],
   },
-  contact: { heading: "Contact Infinite Journey", replyPromise: site.replyPromise },
+  contact: { heading: "Contact Infinite Journey in DHA Lahore", replyPromise: site.replyPromise },
   policies: Object.fromEntries(
     policies.map((p: Policy) => [p.slug, { title: p.title, description: p.description, body: blocksToText(p.body), updated: POLICIES_UPDATED }]),
   ),

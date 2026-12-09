@@ -36,14 +36,14 @@ export type Banner = {
 
 export const defaultBanners: Record<BannerKey, Banner> = {
   home: { title: en.hero.h1, sub: en.hero.sub, image: "/images/umrah.jpg", alt: "" },
-  umrah: { title: "Umrah Packages from Pakistan", sub: "Visa, flights, hotels near the Haram and transport, planned by a named adviser in DHA Lahore. Every price is per person and states the room sharing.", image: "/images/umrah.jpg", alt: "" },
-  flights: { title: "Cheap Flights from Pakistan", sub: "Domestic and international air tickets. Search once and we compare airlines for you, then send options on WhatsApp.", image: "/images/london-tower.jpg", alt: "" },
-  hotels: { title: "Hotels in Makkah, Madinah, Dubai & Istanbul", sub: `Tell us your city, dates and budget. We compare hotels and reply on WhatsApp. ${site.replyPromise}`, image: "/images/dubai.jpg", alt: "" },
-  visa: { title: "Visit Visa Services from Pakistan", sub: "Pick a country to see the documents, the steps and how we help. We confirm the current fee and processing time on WhatsApp.", image: "/images/visa.jpg", alt: "" },
-  tours: { title: "Tour Packages from Pakistan", sub: "Every tour has a day-by-day plan, hotels and a clear list of what's included. Open a trip to see the details and ask on WhatsApp.", image: "/images/turkey.jpg", alt: "" },
-  consultancy: { title: "Visa Consultancy in Lahore", sub: "For visas where the file decides the outcome. We review your situation, build your checklist and prepare a complete, consistent application.", image: "/images/europe.jpg", alt: "" },
-  deals: { title: "Deals & Group Departures", sub: "Real group seats with dates, prices per person and seats left. Updated by our team as seats sell.", image: "", alt: "" },
-  about: { title: "About Infinite Journey", sub: "A travel agency in DHA Lahore arranging Umrah, flights, visas, hotels and tours, with a named adviser for every booking.", image: "/images/office.jpg", alt: "" },
+  umrah: { title: "Umrah Packages from Pakistan", sub: "Umrah visa, return flights, hotels near the Haram in Makkah and Madinah, and transport, planned by one named adviser in DHA Lahore. Every price is per person and states the room sharing.", image: "/images/umrah.jpg", alt: "" },
+  flights: { title: "Cheap Flights & Air Tickets from Pakistan", sub: "Domestic and international air tickets from Lahore, Karachi, Islamabad and Multan. Search once, we compare airlines for you and send fares per person on WhatsApp.", image: "/images/london-tower.jpg", alt: "" },
+  hotels: { title: "Hotel Bookings in Makkah, Madinah, Dubai & Istanbul", sub: `Tell us your city, dates and budget. We compare hotels and send you rates on WhatsApp. ${site.replyPromise}`, image: "/images/dubai.jpg", alt: "" },
+  visa: { title: "Visit Visa Services from Pakistan", sub: "Dubai, Saudi Arabia, UK, Schengen, Turkey, Malaysia and more for Pakistani passport holders. Pick a country to see the documents and steps; we confirm the current fee and processing time on WhatsApp.", image: "/images/visa.jpg", alt: "" },
+  tours: { title: "Tour Packages from Pakistan", sub: "Day-by-day tours to Turkey, Uzbekistan, Dubai, Thailand, Malaysia and northern Pakistan, with hotels and a clear list of what's included. Open a trip for the details and ask on WhatsApp.", image: "/images/turkey.jpg", alt: "" },
+  consultancy: { title: "Visa Consultancy in DHA Lahore", sub: "For UK, Canada, Schengen, Australia and Japan visas, where the file decides the outcome. We review your situation, build your checklist and prepare a complete, consistent application.", image: "/images/europe.jpg", alt: "" },
+  deals: { title: "Travel Deals & Group Departures from Pakistan", sub: "Group Umrah departures and seasonal flight offers from Lahore, Karachi and Islamabad, with dates, prices per person and seats left. Updated by our team as seats sell.", image: "", alt: "" },
+  about: { title: "About Infinite Journey, Travel Agency in Lahore", sub: "A travel agency in DHA Lahore arranging Umrah packages, air tickets, visit visas, hotels and tours, with one named adviser from quote to return.", image: "/images/office.jpg", alt: "" },
 };
 
 export const bannersTag = settingTag("page_banners");

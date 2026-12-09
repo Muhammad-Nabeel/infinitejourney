@@ -10,6 +10,9 @@ import { readSetting, settingTag, writeSetting } from "./site-settings";
 
 const auto = (id: string, source: AutoSource, title = "", text = ""): GuideBlock => ({ id, type: "auto", source, title, text, hidden: false });
 
+/** A short untitled paragraph under the banner: what the page offers, in the words people search with. */
+const intro = (...paragraphs: string[]): GuideBlock => ({ id: "intro", type: "text", title: "", text: paragraphs.join("\n\n"), hidden: false });
+
 const hotel = (name: string, image: string, summary: string, tips: string[]) => ({
   title: `Hotels in ${name}`,
   text: [summary, tips.map((x) => `- ${x}`).join("\n")].join("\n\n"),
@@ -20,6 +23,10 @@ const hotel = (name: string, image: string, summary: string, tips: string[]) => 
 export const defaultGuides: Record<GuideKey, PageGuide> = {
   umrah: {
     blocks: [
+      intro(
+        "{brand} arranges Umrah packages from Pakistan for families, couples and groups, with departures from Lahore, Karachi and Islamabad. Our standard packages include the Umrah visa, return flights, hotels in Makkah and Madinah, and airport and intercity transport, and your written quote lists exactly what is included.",
+        "Choose a hotel level below, or tell us your dates, number of nights and room sharing, and your adviser in {city} builds the package for you. Every price is per person.",
+      ),
       auto("packages", "umrah-tiers"),
       auto("hajj", "umrah-hajj-heritage", "Hajj and Islamic heritage tours"),
       auto("find", "umrah-finder", "Find your Umrah package"),
@@ -41,6 +48,9 @@ export const defaultGuides: Record<GuideKey, PageGuide> = {
   },
   flights: {
     blocks: [
+      intro(
+        "{brand} books domestic and international air tickets from Lahore, Karachi, Islamabad and Multan to Dubai, Jeddah, London and more. Tell us your route, dates and number of travellers: we compare airlines and send you fares per person on WhatsApp, with the baggage allowance and the change and cancellation rules in writing before you pay.",
+      ),
       auto("routes", "flight-routes"),
       auto("from-city", "flight-hubs", "Flights by departure city"),
       auto(
@@ -54,6 +64,9 @@ export const defaultGuides: Record<GuideKey, PageGuide> = {
   },
   hotels: {
     blocks: [
+      intro(
+        "{brand} books hotels in Makkah, Madinah, Dubai and Istanbul for travellers from Pakistan, on their own or with your flights, visa and transport. Tell us your city, dates, number of rooms and budget, and we compare hotels and send you the rates on WhatsApp. Your quote states each hotel's location, room type and whether breakfast is included.",
+      ),
       {
         id: "cities",
         type: "cards",
@@ -86,12 +99,29 @@ export const defaultGuides: Record<GuideKey, PageGuide> = {
       },
     ],
   },
-  visa: { blocks: [auto("countries", "visa-countries")] },
+  visa: {
+    blocks: [
+      intro(
+        "{brand} helps Pakistani passport holders apply for visit visas to Dubai, Saudi Arabia, the UK, the Schengen area, Turkey, Malaysia, Thailand, Canada, Australia, Japan and more. Each country page lists the documents and the steps.",
+        "Visa decisions are made by the embassy or immigration authority, not by travel agents. We prepare a complete, consistent application and confirm the current fee and processing time before you apply, but we never promise an approval.",
+      ),
+      auto("countries", "visa-countries"),
+    ],
+  },
   tours: {
-    blocks: [auto("international", "tours-international", "International tours"), auto("pakistan", "tours-pakistan", "Northern Pakistan")],
+    blocks: [
+      intro(
+        "{brand} arranges tour packages from Pakistan, each with a day-by-day plan, hotels and a clear list of what is included. Choose an international tour to Turkey, Uzbekistan, Dubai, Thailand, Malaysia, Singapore, the UK, Canada, Australia or Baku, or a trip to Hunza, Skardu, Swat and the rest of northern Pakistan. For international tours we can arrange the visit visa with your booking.",
+      ),
+      auto("international", "tours-international", "International tours"),
+      auto("pakistan", "tours-pakistan", "Northern Pakistan"),
+    ],
   },
   consultancy: {
     blocks: [
+      intro(
+        "Visa consultancy from our office in DHA Lahore for UK, Canada, Schengen, Australia, Japan and Turkey visit visas. For these visas the documents, your finances and your travel plan decide the outcome, so we review your situation first and tell you honestly where your application is strong and where it needs work.",
+      ),
       auto(
         "book",
         "consultancy-form",

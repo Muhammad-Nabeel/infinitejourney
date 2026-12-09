@@ -17,9 +17,13 @@ import { readSetting, writeSetting } from "@/lib/site-settings";
 
 const str = (fd: FormData, k: string) => `${fd.get(k) ?? ""}`.trim();
 
-/** Site Pages forms redirect back to their card with a message. */
+/** The Site Pages section a card belongs to: banner-about → about, faq-general → faq, page-<slug> → <slug>. */
+const sectionOf = (anchor: string) => (anchor.startsWith("faq-") ? "faq" : anchor.replace(/^(banner|page)-/, ""));
+
+/** Site Pages forms redirect back to their section and card with a message. */
 function back(anchor: string, msg: { ok?: string; error?: string }): never {
-  redirect(`/admin/site-pages?${new URLSearchParams(msg)}#${anchor}`);
+  const page = sectionOf(anchor);
+  redirect(`/admin/site-pages?${new URLSearchParams({ ...(page ? { page } : {}), ...msg })}${anchor ? `#${anchor}` : ""}`);
 }
 
 function bannerProblem(b: Banner) {
@@ -128,12 +132,21 @@ export async function savePolicy(fd: FormData) {
   const fail = (error: string): never => back(anchor, { error });
   if (!policyBySlug(slug)) fail("Unknown policy.");
   const title = str(fd, "title");
+  const seoTitle = str(fd, "seoTitle");
   const description = str(fd, "description");
   const body = str(fd, "body").replace(/\r\n/g, "\n");
-  if (!title || !body) fail("Enter the title and the text.");
-  if (title.length > seoLimits.title) fail(`${title}: title is ${title.length} characters; keep it to ${seoLimits.title} or fewer.`);
+  if (!title || !body) fail("Enter the page heading and the text.");
+  if (title.length > bannerLimits.title) fail(`${title}: the page heading is ${title.length} characters; keep it under ${bannerLimits.title}.`);
+  // With no SEO title, Google gets the heading, so the heading then has to fit as a title too.
+  const googleTitle = seoTitle || title;
+  if (googleTitle.length > seoLimits.title)
+    fail(
+      seoTitle
+        ? `${title}: SEO title is ${seoTitle.length} characters; keep it to ${seoLimits.title} or fewer.`
+        : `${title}: the heading is also the SEO title and is ${title.length} characters; keep it to ${seoLimits.title} or fewer, or enter a shorter SEO title.`,
+    );
   if (description.length < seoLimits.descriptionMin || description.length > seoLimits.descriptionMax)
-    fail(`${title}: description is ${description.length} characters; keep it between ${seoLimits.descriptionMin} and ${seoLimits.descriptionMax}.`);
+    fail(`${title}: SEO description is ${description.length} characters; keep it between ${seoLimits.descriptionMin} and ${seoLimits.descriptionMax}.`);
 
   const pages = await getSitePages({ fresh: true });
   const old = pages.policies[slug];
@@ -142,7 +155,7 @@ export async function savePolicy(fd: FormData) {
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Karachi" });
   const updated = changed ? today : old.updated;
   await storePages(
-    { ...pages, policies: { ...pages.policies, [slug]: { title, description, body, updated } } },
+    { ...pages, policies: { ...pages.policies, [slug]: { title, seoTitle, description, body, updated } } },
     anchor,
     `${title} saved${changed ? `; Last updated is now ${today}` : ""}. The website shows it now.`,
   );
