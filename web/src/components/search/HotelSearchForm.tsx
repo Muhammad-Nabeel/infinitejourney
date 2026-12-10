@@ -1,14 +1,12 @@
 "use client";
 
 import { useId, useState } from "react";
-import { BedDouble, MapPin } from "lucide-react";
+import { ArrowRight, BedDouble, MapPin } from "lucide-react";
 import type { Dictionary } from "@/lib/dictionaries/en";
-import { enquireOnWhatsApp, track } from "@/lib/client";
-import { waMessage } from "@/lib/whatsapp";
-import { useWaLink } from "@/components/client/ContactProvider";
-import { WhatsAppIcon } from "../brand-icons";
+import { CountPopover } from "./CountPopover";
 import { DateField, formatDate, startOfToday } from "./DateField";
-import { boxBorder, boxClass, boxInput, boxLabel, FieldError } from "./styles";
+import { useGoToEnquiry } from "./enquiry";
+import { boxBorder, boxClass, boxInput, boxLabel, FieldError, searchButton } from "./styles";
 
 type Errors = Record<string, string>;
 
@@ -25,9 +23,11 @@ type Props = { t: Dictionary["search"]; locale: "en" | "ur" };
 
 /** Hotel search: city, check-in / check-out on the same calendar as flights, rooms and guests. */
 export function HotelSearchForm({ t, locale }: Props) {
-  const waLink = useWaLink();
+  const goToEnquiry = useGoToEnquiry(locale);
   const uid = useId();
   const [city, setCity] = useState("");
+  const [rooms, setRooms] = useState(1);
+  const [guests, setGuests] = useState(2);
   const [checkIn, setCheckIn] = useState<Date>();
   const [checkOut, setCheckOut] = useState<Date>();
   const [errors, setErrors] = useState<Errors>({});
@@ -67,23 +67,21 @@ export function HotelSearchForm({ t, locale }: Props) {
       return;
     }
 
-    const f = new FormData(ev.currentTarget);
-    const g = (k: string) => `${f.get(k) ?? ""}`.trim();
     const details = {
       City: city.trim(),
       "Check-in": formatDate(checkIn!),
       "Check-out": formatDate(checkOut!),
       Nights: String(nights),
-      Rooms: g("rooms") || "1",
-      Guests: g("travellers") || "2",
+      Rooms: String(rooms),
+      Guests: String(guests),
     };
-    track("search_hotels", { city: details.City });
-    enquireOnWhatsApp({ kind: "hotels", details }, waLink(waMessage("Assalam o Alaikum, I would like hotel rates.", details, location.pathname)));
+    goToEnquiry("hotels", details, { city: details.City });
   }
 
   return (
     <form onSubmit={submit} noValidate className="grid gap-4 p-4 sm:p-6">
-      <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1.6fr)_minmax(0,1fr)]">
+      {/* One row from 1024px: City | Check-in | Check-out | Rooms & guests | button */}
+      <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_minmax(0,1.15fr)_auto]">
         <div className="min-w-0">
           <div className={`${boxClass} ${boxBorder(Boolean(errors.city))}`}>
             <label htmlFor={fid("city")} className={boxLabel}>{t.city}</label>
@@ -127,30 +125,22 @@ export function HotelSearchForm({ t, locale }: Props) {
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
-          <NumberBox name="rooms" label={t.rooms} defaultValue={1} />
-          <NumberBox name="travellers" label={t.travellers} defaultValue={2} />
-        </div>
-      </div>
+        <CountPopover
+          id={fid("guests")}
+          label={`${t.rooms} & ${t.travellers}`}
+          summary={`${guests} ${guests === 1 ? t.traveller : t.travellers} · ${rooms} ${rooms === 1 ? t.room : t.rooms}`}
+          icon={<BedDouble className="size-4" />}
+          labels={{ increase: t.increase, decrease: t.decrease, done: t.done }}
+          rows={[
+            { key: "rooms", label: t.rooms, value: rooms, min: 1, max: 9, onChange: (n) => { setRooms(n); setGuests((g) => Math.max(g, n)); } },
+            { key: "guests", label: t.travellers, hint: t.guestsHint, value: guests, min: rooms, max: 30, onChange: setGuests },
+          ]}
+        />
 
-      <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" className="btn-wa">
-          <WhatsAppIcon /> {t.submitHotels}
+        <button type="submit" className={searchButton}>
+          {t.submitHotels} <ArrowRight className="btn-arrow size-5" aria-hidden />
         </button>
-        <span className="text-xs text-slate-500">{t.opensWhatsapp}</span>
       </div>
     </form>
-  );
-}
-
-function NumberBox({ name, label, defaultValue }: { name: string; label: string; defaultValue: number }) {
-  return (
-    <label className={`${boxClass} ${boxBorder()}`}>
-      <span className={boxLabel}>{label}</span>
-      <span className="flex items-center gap-2">
-        {name === "rooms" ? <BedDouble className="size-4 shrink-0 text-slate-500" aria-hidden /> : null}
-        <input name={name} type="number" inputMode="numeric" min={1} max={20} defaultValue={defaultValue} className={boxInput} />
-      </span>
-    </label>
   );
 }

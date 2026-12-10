@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { leadStatuses, listLeads, type Lead } from "@/lib/leads";
+import { leadRef, leadStatuses, listLeads, type Lead } from "@/lib/leads";
 import { updateStatus } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -56,7 +56,7 @@ function Row({ lead: l }: { lead: Lead }) {
   return (
     <tr className="border-t border-slate-200 align-top">
       <td className="p-3 whitespace-nowrap">{new Date(l.created_at).toLocaleString("en-GB", { timeZone: "Asia/Karachi", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}</td>
-      <td className="p-3 capitalize">{l.kind}<span className="block text-xs text-slate-500 uppercase">{l.locale}</span></td>
+      <td className="p-3"><span className="capitalize">{l.kind}</span><span className="block text-xs text-slate-500 uppercase">{l.locale}</span><span className="block font-mono text-xs text-slate-500">{leadRef(l.id)}</span></td>
       <td className="p-3">
         {l.name ? <div className="font-medium">{l.name}</div> : null}
         {l.phone ? <div>{wa ? <a href={wa} target="_blank" rel="noopener" className="text-green-700 underline">{l.phone}</a> : l.phone}</div> : null}

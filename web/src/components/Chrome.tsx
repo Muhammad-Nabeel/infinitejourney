@@ -110,19 +110,7 @@ export function Header({ t, locale, brand }: { t: Dictionary; locale: Locale; br
           </HeaderMenu>
         </div>
       </div>
-
-      {/* Mobile: scrollable icon tabs, easy to scan with a thumb */}
-      <nav aria-label="Services" className="border-t border-slate-100 lg:hidden">
-        <ul className="flex gap-1 overflow-x-auto px-3 py-1.5">
-          {tabs.slice(0, 5).map(({ label, path, Icon }) => (
-            <li key={path} className="shrink-0">
-              <Link href={L(path)} className="flex flex-col items-center gap-0.5 rounded-xl px-3 py-1 text-xs font-semibold text-slate-700">
-                <Icon className="size-5" aria-hidden /> {label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      {/* Phones: the services are in the Menu dropdown only; a second row of icons here repeated them above the search box */}
     </ScrollHeader>
   );
 }
