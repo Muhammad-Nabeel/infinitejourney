@@ -1,18 +1,26 @@
 /**
- * Admin sign-in: one account from env (ADMIN_USER / ADMIN_PASSWORD).
+ * Admin sessions. Accounts live in the Supabase users table (src/lib/admin-users.ts), with
+ * ADMIN_USER / ADMIN_PASSWORD from env as a fallback account.
  * The session is an httpOnly cookie "<expiry>.<HMAC-SHA256(expiry)>", signed with
- * ADMIN_SESSION_SECRET (or, if unset, a key derived from the admin credentials, so
- * changing the password signs everyone out). Web Crypto only: runs in proxy.ts and server actions.
+ * ADMIN_SESSION_SECRET (or, if unset, a key derived from the env admin account or else the
+ * Supabase service key). Web Crypto only: runs in proxy.ts and server actions.
  */
 export const ADMIN_COOKIE = "ij_admin";
 export const SESSION_SECONDS = 60 * 60 * 12; // 12 hours
 
 const enc = new TextEncoder();
 
-export const adminConfigured = () => Boolean(process.env.ADMIN_USER && process.env.ADMIN_PASSWORD);
+const envAccount = () => Boolean(process.env.ADMIN_USER && process.env.ADMIN_PASSWORD);
+const usersTable = () => Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
+
+/** Admin sign-in is possible: the users table or the env account is set up. */
+export const adminConfigured = () => envAccount() || usersTable();
 
 function secret() {
-  return process.env.ADMIN_SESSION_SECRET || `${process.env.ADMIN_USER}:${process.env.ADMIN_PASSWORD}:ij-admin-session`;
+  const e = process.env;
+  if (e.ADMIN_SESSION_SECRET) return e.ADMIN_SESSION_SECRET;
+  if (envAccount()) return `${e.ADMIN_USER}:${e.ADMIN_PASSWORD}:ij-admin-session`;
+  return `${e.SUPABASE_SERVICE_ROLE_KEY}:ij-admin-session`;
 }
 
 async function hmac(value: string) {
@@ -30,8 +38,9 @@ function safeEqual(a: string, b: string) {
   return diff === 0;
 }
 
-export function checkCredentials(user: string, pass: string) {
-  if (!adminConfigured()) return false;
+/** The fallback account from env (ADMIN_USER / ADMIN_PASSWORD). */
+export function envAdminLogin(user: string, pass: string) {
+  if (!envAccount()) return false;
   // Evaluate both so a wrong username takes as long as a wrong password.
   const u = safeEqual(user, process.env.ADMIN_USER!);
   const p = safeEqual(pass, process.env.ADMIN_PASSWORD!);

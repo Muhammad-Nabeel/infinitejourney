@@ -30,6 +30,13 @@ export const seoPages = [
     description: "Umrah packages from Lahore, Karachi and Islamabad with 3, 4 and 5-star hotels near the Haram. Visa, flights, hotels and transport. Quote on WhatsApp.",
   },
   {
+    key: "hajj",
+    label: "Hajj packages",
+    path: "/hajj-packages",
+    title: "Hajj Packages {year} from Pakistan: Private Scheme",
+    description: "Private Hajj packages from Pakistan through Ministry-approved operators: Hajj training, Makkah and Madinah hotels, Mina and Arafat services. Ask on WhatsApp.",
+  },
+  {
     key: "flights",
     label: "Flights",
     path: "/flights",
@@ -56,6 +63,13 @@ export const seoPages = [
     path: "/tours",
     title: "Tour Packages from Pakistan: Turkey, Dubai & Hunza",
     description: "Tour packages from Pakistan with day-by-day plans: Turkey, Uzbekistan, Dubai, Thailand, Malaysia, Singapore, UK, Canada, Australia and northern Pakistan.",
+  },
+  {
+    key: "toursPakistan",
+    label: "Pakistan tours",
+    path: "/tours/pakistan",
+    title: "Pakistan Tour Packages: Hunza, Skardu & Swat",
+    description: "Northern Pakistan tour packages: Hunza, Skardu, Swat, Naran Kaghan, Neelum Valley and Fairy Meadows, with day-by-day plans, hotels and the best time to go.",
   },
   {
     key: "consultancy",

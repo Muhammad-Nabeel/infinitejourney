@@ -76,9 +76,8 @@ export const umrahTierFaqs = [
   { q: "Can I mix hotel levels?", a: "Yes. Many families choose a closer hotel in Makkah and a more economical one in Madinah. Tell us in the WhatsApp message." },
 ];
 
-/** Hajj: /umrah-packages/hajj-package */
+/** Hajj: /hajj-packages (until Dec 2026 /umrah-packages/hajj-package, now redirected in next.config.ts) */
 export const hajjPackage = {
-  slug: "hajj-package",
   name: "Hajj",
   images: ["/images/hajj.jpg", "/images/umrah.jpg"],
   summary: "Private Hajj packages arranged through operators approved by Pakistan's Ministry of Religious Affairs, with a named adviser from registration to your return.",

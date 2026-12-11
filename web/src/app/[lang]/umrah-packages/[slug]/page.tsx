@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { href } from "@/lib/i18n";
 import { fitDescription, pageMeta } from "@/lib/seo";
-import { hajjPackage, umrahPageBySlug, umrahPages, umrahTierBySlug, umrahTiers } from "@/data/umrah";
+import { umrahPageBySlug, umrahPages, umrahTierBySlug, umrahTiers } from "@/data/umrah";
 import { hajjView, internationalTours, umrahPackage, umrahPackages } from "@/lib/packages";
 import { PackageDetail } from "@/components/PackageDetail";
 import { UmrahQuote } from "@/components/UmrahQuote";
@@ -13,15 +13,13 @@ import { getFaqs } from "@/lib/service-faqs";
 export const dynamicParams = false;
 export const generateStaticParams = () => [
   ...umrahTiers.map((t) => ({ slug: t.slug })),
-  { slug: hajjPackage.slug },
   ...umrahPages.map((p) => ({ slug: p.slug })),
 ];
 
-/** Package pages (tiers, Hajj) or topic landing pages (nights, month, city). */
+/** Package pages (tiers) or topic landing pages (nights, month, city). Hajj has its own page at /hajj-packages. */
 function resolve(slug: string) {
   const tier = umrahTierBySlug(slug);
   if (tier) return { kind: "package" as const, p: umrahPackage(tier) };
-  if (slug === hajjPackage.slug) return { kind: "package" as const, p: hajjView() };
   const page = umrahPageBySlug(slug);
   return page ? { kind: "landing" as const, page } : null;
 }

@@ -36,7 +36,7 @@ export async function PackageDetail({ p, t, locale, related }: { p: PackageView;
   return (
     <>
       <JsonLd data={tripSchema({ name: `${p.name} package`, description: p.summary, image: p.images[0], path: p.path, pricePKR: p.fromPKR, itinerary: p.itinerary })} />
-      <Breadcrumbs locale={locale} items={[{ name: t.common.home, path: "/" }, p.section, { name: p.name, path: p.path }]} />
+      <Breadcrumbs locale={locale} items={[{ name: t.common.home, path: "/" }, ...p.parents, { name: p.name, path: p.path }]} />
 
       <header className="container-page pt-6 pb-6">
         {p.badge ? <p className="mb-2 inline-block rounded-full bg-sand px-3 py-1 text-sm font-semibold">{p.badge}</p> : null}

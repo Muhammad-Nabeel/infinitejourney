@@ -19,6 +19,9 @@ const old: [string, string][] = [
   ["/privacy-policy.html", "/privacy-policy"],
   ["/terms-and-conditions.html", "/terms-and-conditions"],
   ["/tour-packages", "/tours"],
+  // Hajj moved out from under Umrah (Dec 2026).
+  ["/umrah-packages/hajj-package", "/hajj-packages"],
+  ["/ur/umrah-packages/hajj-package", "/ur/hajj-packages"],
 ];
 
 /** Public base URL of uploaded images in Supabase Storage (see src/lib/storage/supabase.ts). */

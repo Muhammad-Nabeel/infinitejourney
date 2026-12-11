@@ -24,7 +24,8 @@ export type PackageView = {
   faqs: { q: string; a: string }[];
   bestTime?: string;
   visaSlug?: string;
-  section: { name: string; path: string };
+  /** Breadcrumb pages between Home and this package; they match the URL path. */
+  parents: { name: string; path: string }[];
 };
 
 const duration = (n: number) => `${n} nights / ${n + 1} days`;
@@ -52,7 +53,7 @@ export function tourPackage(t: Tour): PackageView {
     faqs: t.faqs ?? [],
     bestTime: t.bestTime,
     visaSlug: t.visaSlug,
-    section: { name: "Tours", path: "/tours" },
+    parents: [{ name: "Tours", path: "/tours" }, ...(t.domestic ? [{ name: "Pakistan tours", path: "/tours/pakistan" }] : [])],
   };
 }
 
@@ -78,7 +79,7 @@ export function umrahPackage(t: UmrahTier): PackageView {
     departures: t.departures,
     faqs: umrahTierFaqs, // + the Umrah FAQs from admin, added by the page
     visaSlug: "saudi-visit-visa",
-    section: { name: "Umrah", path: "/umrah-packages" },
+    parents: [{ name: "Umrah", path: "/umrah-packages" }],
   };
 }
 
@@ -86,7 +87,7 @@ export function hajjView(): PackageView {
   const h = hajjPackage;
   return {
     key: "hajj",
-    path: `/umrah-packages/${h.slug}`,
+    path: "/hajj-packages",
     name: "Hajj",
     h1: "Hajj Package from Pakistan",
     summary: h.summary,
@@ -105,7 +106,7 @@ export function hajjView(): PackageView {
     departures: h.departures,
     faqs: h.faqs,
     visaSlug: "saudi-visit-visa",
-    section: { name: "Umrah", path: "/umrah-packages" },
+    parents: [],
   };
 }
 

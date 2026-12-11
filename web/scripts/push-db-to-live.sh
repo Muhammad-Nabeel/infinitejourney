@@ -8,6 +8,7 @@
 #   - supabase/schema.sql and supabase/storage.sql only create what is missing.
 #   - site_settings: every local row replaces the live row with the same key (local wins).
 #   - leads: local leads are added; leads already on live are never changed or removed.
+#   - users: every local admin account replaces the live one with the same username (password hash and role).
 # All data goes in one transaction: if anything fails, live is left as it was.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -41,11 +42,17 @@ echo "2/3 Data: local → live"
       'insert into public.leads select * from json_populate_record(null::public.leads, %L) on conflict (id) do nothing;',
       row_to_json(l))
     from public.leads l order by created_at"
+  local_psql -At -c "
+    select format(
+      'insert into public.users (username, password_hash, role, created_at, updated_at) values (%L, %L, %L, %L, %L)
+       on conflict (username) do update set password_hash = excluded.password_hash, role = excluded.role, updated_at = excluded.updated_at;',
+      username, password_hash, role, created_at, updated_at)
+    from public.users order by username"
   echo "commit;"
 } | live_psql -q
 
 echo "3/3 Check"
-count_sql="select (select count(*) from public.site_settings) || ' site_settings, ' || (select count(*) from public.leads) || ' leads'"
+count_sql="select (select count(*) from public.site_settings) || ' site_settings, ' || (select count(*) from public.leads) || ' leads, ' || (select count(*) from public.users) || ' users'"
 echo "  local: $(local_psql -At -c "$count_sql")"
 echo "  live:  $(live_psql -At -c "$count_sql")"
 mismatch="$(local_psql -At -c "select key || '=' || md5(value::text) from public.site_settings order by key" \
