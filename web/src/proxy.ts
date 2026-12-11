@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { ADMIN_COOKIE, verifySession } from "@/lib/admin-auth";
 
 /**
+ * 0. Mixed-case paths redirect to lowercase (one URL per page).
  * 1. /admin: signed session cookie set by /admin/login (see lib/admin-auth.ts).
  *    Signed-out visitors are sent to /admin/login?next=<page>.
  * 2. Languages: English at the root (/visa), Urdu under /ur (/ur/visa).
@@ -10,6 +11,13 @@ import { ADMIN_COOKIE, verifySession } from "@/lib/admin-auth";
  */
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // Every public URL is lowercase: /Visa and /UMRAH-Packages redirect to /visa and /umrah-packages.
+  if (pathname !== pathname.toLowerCase()) {
+    const url = request.nextUrl.clone();
+    url.pathname = pathname.toLowerCase();
+    return NextResponse.redirect(url, 308);
+  }
 
   if (pathname === "/admin" || pathname.startsWith("/admin/")) {
     if (pathname === "/admin/login") {

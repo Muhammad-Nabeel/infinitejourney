@@ -3,7 +3,7 @@ import { abs } from "@/lib/seo";
 import { href, isTranslated, locales } from "@/lib/i18n";
 import { routes, routeSlug, routesFrom, routesTo } from "@/data/routes";
 import { airlines } from "@/data/airlines";
-import { hajjPackage, umrahPages, umrahTiers } from "@/data/umrah";
+import { umrahPages, umrahTiers } from "@/data/umrah";
 import { visas } from "@/data/visas";
 import { tours, tourHref } from "@/data/tours";
 import { posts } from "@/data/blog";
@@ -18,9 +18,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const paths: { path: string; priority: number; lastModified?: Date }[] = [
     { path: "/", priority: 1 },
     { path: "/umrah-packages", priority: 0.95 },
+    { path: "/hajj-packages", priority: 0.85 },
     { path: "/flights", priority: 0.9 },
     { path: "/visa", priority: 0.9 },
     { path: "/tours", priority: 0.8 },
+    { path: "/tours/pakistan", priority: 0.7 },
     { path: "/hotels", priority: 0.7 },
     { path: "/consultancy", priority: 0.7 },
     { path: "/deals", priority: 0.7 },
@@ -29,7 +31,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/about-us", priority: 0.5 },
     { path: "/contact", priority: 0.5 },
     ...umrahTiers.map((t) => ({ path: `/umrah-packages/${t.slug}`, priority: 0.9 })),
-    { path: `/umrah-packages/${hajjPackage.slug}`, priority: 0.85 },
     ...umrahPages.map((p) => ({ path: `/umrah-packages/${p.slug}`, priority: 0.85 })),
     // Route pages only once they have a hand-written intro (others are noindex)
     ...routes.filter((r) => r.intro?.length).map((r) => ({ path: `/flights/${routeSlug(r)}`, priority: 0.8 })),
