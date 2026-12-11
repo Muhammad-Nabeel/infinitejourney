@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { BedDouble, Landmark, Map, Plane, Stamp } from "lucide-react";
 import type { Dictionary } from "@/lib/dictionaries/en";
 import { enquireOnWhatsApp, track } from "@/lib/client";
-import { waLink, waMessage } from "@/lib/whatsapp";
+import { waMessage } from "@/lib/whatsapp";
+import { useWaLink } from "@/components/client/ContactProvider";
 import { WhatsAppIcon } from "../brand-icons";
 import { FlightSearchForm } from "../search/FlightSearchForm";
 import { HotelSearchForm } from "../search/HotelSearchForm";
@@ -34,6 +35,7 @@ function fmtMonth(v: string) {
 }
 
 export function SearchBox({ t, visaOptions, tourOptions, departureCities, initialTab = "flights", presetFrom = "", presetTo = "", tabs = ["flights", "umrah", "hotels", "visa", "tours"], locale }: Props) {
+  const waLink = useWaLink();
   const [tab, setTab] = useState<Tab>(initialTab);
   const router = useRouter();
 

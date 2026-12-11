@@ -8,7 +8,9 @@ export type Post = {
   slug: string;
   title: string;
   description: string;
-  date: string; // YYYY-MM-DD
+  date: string; // YYYY-MM-DD, first published
+  /** YYYY-MM-DD, only after a real change to the body (not a typo or the meta description). Shown as "Updated". */
+  updated?: string;
   author: string;
   image: string;
   body: Block[];
@@ -45,7 +47,7 @@ export const posts: Post[] = [
   {
     slug: "visit-visa-documents-checklist-pakistan",
     title: "Visit Visa Documents Checklist for Pakistani Travellers",
-    description: "The documents most embassies ask Pakistani visitors for, and how to make your file strong and consistent.",
+    description: "The documents most embassies ask Pakistani visitors for, from bank statements to sponsor letters, and how to make your visit visa file strong and consistent.",
     date: "2026-11-29",
     author: "Infinite Journey team",
     image: "/images/visa.jpg",

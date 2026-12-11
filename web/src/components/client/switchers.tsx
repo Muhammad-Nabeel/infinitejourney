@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useSyncExternalStore } from "react";
-import { site } from "@/lib/site";
+import { createContext, useContext, useSyncExternalStore } from "react";
 
 /* ---------- Language switch: same page in the other language ---------- */
 export function LangSwitch({ label }: { label: string }) {
@@ -39,11 +38,18 @@ function subscribe(cb: () => void) {
 }
 const useCurrency = () => useSyncExternalStore(subscribe, readCurrency, () => "PKR" as Cur);
 
-const available = (Object.entries(site.currency.rates) as [Exclude<Cur, "PKR">, number | null][]).filter(([, r]) => r);
+/** PKR per 1 unit, from Admin → Settings → Business Details (set once in the layout). */
+type Rates = Record<Exclude<Cur, "PKR">, number | null>;
+const RatesContext = createContext<Rates>({ GBP: null, AED: null, SAR: null });
+export function RatesProvider({ rates, children }: { rates: Rates; children: React.ReactNode }) {
+  return <RatesContext.Provider value={rates}>{children}</RatesContext.Provider>;
+}
 
 export function CurrencySwitch({ label }: { label: string }) {
   const cur = useCurrency();
-  if (!available.length) return null; // hidden until staff set exchange rates in site.ts
+  const rates = useContext(RatesContext);
+  const available = (Object.entries(rates) as [Exclude<Cur, "PKR">, number | null][]).filter(([, r]) => r);
+  if (!available.length) return null; // hidden until staff set exchange rates in admin
   return (
     <label className="flex items-center gap-1">
       <span className="sr-only">{label}</span>
@@ -69,7 +75,8 @@ export function CurrencySwitch({ label }: { label: string }) {
 /** Price in PKR, or approximately converted if the visitor picked another currency. */
 export function Price({ pkr, className = "" }: { pkr: number; className?: string }) {
   const cur = useCurrency();
-  const rate = cur === "PKR" ? null : site.currency.rates[cur];
+  const rates = useContext(RatesContext);
+  const rate = cur === "PKR" ? null : rates[cur];
   if (!rate) return <span className={className}>PKR {pkr.toLocaleString("en-PK")}</span>;
   return (
     <span className={className} title={`PKR ${pkr.toLocaleString("en-PK")}`}>

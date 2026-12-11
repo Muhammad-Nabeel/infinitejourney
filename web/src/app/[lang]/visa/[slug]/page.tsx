@@ -3,11 +3,12 @@ import { CircleCheck } from "lucide-react";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { href } from "@/lib/i18n";
 import { pageMeta } from "@/lib/seo";
-import { site } from "@/lib/site";
 import { visaBySlug, visas } from "@/data/visas";
 import { tours } from "@/data/tours";
 import { QuoteForm } from "@/components/client/QuoteForm";
 import { Breadcrumbs, Faq, PageHero, RelatedLinks } from "@/components/ui";
+import { getReplyPromise } from "@/lib/site-pages";
+import { formatDay } from "@/lib/dates";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => visas.map((v) => ({ slug: v.slug }));
@@ -18,7 +19,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/visa/[slug
   return pageMeta({
     locale: await getLocale(),
     path: `/visa/${v.slug}`,
-    title: `${v.label} for Pakistanis: Documents, Fee & Processing Time`,
+    title: `${v.titleName} Visa for Pakistanis: Fee & Documents`,
     description: `${v.label} from Pakistan: documents checklist, step-by-step process and how Infinite Journey helps. Ask for the current fee on WhatsApp.`,
     image: v.image || undefined,
   });
@@ -38,11 +39,12 @@ export default async function VisaPage({ params }: PageProps<"/[lang]/visa/[slug
 
       <section className="container-page grid gap-10 py-12 lg:grid-cols-5">
         <div className="lg:col-span-3">
+          <p className="mb-4 text-sm text-slate-500">Last updated: <time dateTime={v.updated}>{formatDay(v.updated)}</time></p>
           <dl className="grid gap-4 sm:grid-cols-2">
             <div className="card p-5"><dt className="text-sm text-slate-600">Visa fee</dt><dd className="mt-1 text-lg font-semibold">{v.fee ?? "We confirm the current fee on WhatsApp"}</dd></div>
             <div className="card p-5"><dt className="text-sm text-slate-600">Processing time</dt><dd className="mt-1 text-lg font-semibold">{v.processing ?? "We confirm the current time when you apply"}</dd></div>
           </dl>
-          {v.checked ? <p className="mt-2 text-xs text-slate-500">Checked {v.checked}</p> : null}
+          {v.checked ? <p className="mt-2 text-xs text-slate-500">Fee and processing time checked <time dateTime={v.checked}>{formatDay(v.checked)}</time></p> : null}
 
           <h2 className="h2 mt-10 mb-4">Documents checklist</h2>
           <ul className="space-y-2">
@@ -64,7 +66,7 @@ export default async function VisaPage({ params }: PageProps<"/[lang]/visa/[slug
             title={`Apply for a ${v.label}`}
             intro={`Assalam o Alaikum, I need help with a ${v.label}.`}
             submitLabel={t.common.askWhatsapp}
-            note={site.replyPromise}
+            note={await getReplyPromise()}
             fields={[
               { name: "travel", label: "Planned travel month", type: "month" },
               { name: "travellers", label: t.search.travellers, type: "number", defaultValue: "1" },

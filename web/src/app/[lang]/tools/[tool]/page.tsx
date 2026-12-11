@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { href } from "@/lib/i18n";
 import { pageMeta } from "@/lib/seo";
-import { site } from "@/lib/site";
 import { waLink } from "@/lib/whatsapp";
 import { airlines } from "@/data/airlines";
 import { cities } from "@/data/places";
@@ -13,15 +12,16 @@ import { toolList } from "@/components/sections";
 import { PnrConverter } from "@/components/client/PnrConverter";
 import { UmrahCalculator } from "@/components/client/UmrahCalculator";
 import { Breadcrumbs, CardLink, PageHero } from "@/components/ui";
+import { getContact } from "@/lib/contact";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => toolList.map((t) => ({ tool: t.slug }));
 
 const meta: Record<string, { title: string; h1: string; description: string }> = {
-  "pnr-converter": { title: "PNR Converter: Turn a Booking into a Clean Itinerary", h1: "PNR Converter", description: "Free PNR converter: paste Amadeus or Sabre flight segments and get a clean, readable itinerary to share on WhatsApp." },
-  "umrah-cost-calculator": { title: "Umrah Cost Calculator from Pakistan", h1: "Umrah Cost Calculator", description: "Estimate your Umrah cost from Pakistan by travellers, nights and hotel level in Makkah and Madinah." },
-  "visa-checker": { title: "Visa Checker for Pakistani Passport Holders", h1: "Visa Checker", description: "Pick a country to see the visa documents, steps and how to apply from Pakistan." },
-  "baggage-allowance": { title: "Baggage Allowance by Airline: What to Check Before You Fly", h1: "Baggage Allowance by Airline", description: "How baggage allowances work on flights from Pakistan, and how to confirm your allowance with us before you fly." },
+  "pnr-converter": { title: "PNR Converter: Turn a Booking into a Clean Itinerary", h1: "PNR Converter", description: "Free PNR converter: paste Amadeus or Sabre flight segments and get a clean, readable itinerary with dates and flight times, ready to share on WhatsApp." },
+  "umrah-cost-calculator": { title: "Umrah Cost Calculator from Pakistan", h1: "Umrah Cost Calculator", description: "Estimate your Umrah cost from Pakistan by number of travellers, nights and hotel level in Makkah and Madinah, then get an exact quote on WhatsApp." },
+  "visa-checker": { title: "Visa Checker for Pakistani Passport Holders", h1: "Visa Checker", description: "Visa checker for Pakistani passport holders: pick a country to see the documents, the steps and how to apply from Pakistan, with help on WhatsApp." },
+  "baggage-allowance": { title: "Baggage Allowance by Airline", h1: "Baggage Allowance by Airline", description: "How checked and cabin baggage allowances work on flights from Pakistan by airline, and how to confirm your exact allowance with us before you fly." },
 };
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/tools/[tool]">) {
@@ -32,6 +32,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/tools/[too
 }
 
 export default async function ToolPage({ params }: PageProps<"/[lang]/tools/[tool]">) {
+  const contact = await getContact();
   const { tool } = await params;
   const m = meta[tool];
   if (!m) notFound();
@@ -76,12 +77,12 @@ export default async function ToolPage({ params }: PageProps<"/[lang]/tools/[too
             </div>
             <div className="lg:col-span-2">
               <h2 className="h2 mb-4">Baggage by airline</h2>
-              <p className="mb-4 text-slate-700">Allowances change by route and fare. Confirm yours on call ({site.phoneDisplay}) or WhatsApp before you book.</p>
+              <p className="mb-4 text-slate-700">Allowances change by route and fare. Confirm yours on call ({contact.phoneDisplay}) or WhatsApp before you book.</p>
               <ul className="grid gap-3 sm:grid-cols-2">
                 {airlines.map((a) => (
                   <li key={a.slug} className="card flex items-center justify-between gap-3 p-4">
                     <Link href={href(locale, `/airlines/${a.slug}`)} className="font-medium hover:text-brand-dark hover:underline">{a.name}</Link>
-                    <a href={waLink(`Assalam o Alaikum, what is the ${a.name.split(" (")[0]} baggage allowance on my route?\nFrom: \nTo: \nDate: `)} target="_blank" rel="noopener" className="shrink-0 text-sm text-brand-dark underline">Confirm on WhatsApp</a>
+                    <a href={waLink(contact.whatsapp, `Assalam o Alaikum, what is the ${a.name.split(" (")[0]} baggage allowance on my route?\nFrom: \nTo: \nDate: `)} target="_blank" rel="noopener" className="shrink-0 text-sm text-brand-dark underline">Confirm on WhatsApp</a>
                   </li>
                 ))}
               </ul>

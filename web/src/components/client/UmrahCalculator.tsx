@@ -3,7 +3,8 @@
 import { useState } from "react";
 import type { calculatorRates as Rates } from "@/data/umrah";
 import { enquireOnWhatsApp } from "@/lib/client";
-import { waLink, waMessage } from "@/lib/whatsapp";
+import { waMessage } from "@/lib/whatsapp";
+import { useWaLink } from "@/components/client/ContactProvider";
 import { WhatsAppIcon } from "../brand-icons";
 import { Price } from "./switchers";
 
@@ -11,6 +12,7 @@ type Stars = 3 | 4 | 5;
 const sharingSize = { double: 2, triple: 3, quad: 4 } as const;
 
 export function UmrahCalculator({ rates }: { rates: typeof Rates }) {
+  const waLink = useWaLink();
   const [travellers, setTravellers] = useState(4);
   const [makkahNights, setMakkahNights] = useState(7);
   const [madinahNights, setMadinahNights] = useState(7);

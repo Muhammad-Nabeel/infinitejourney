@@ -3,18 +3,23 @@
  * Timelines marked "your adviser confirms" are deliberately not fixed numbers
  * until the business decides them.
  */
-import { site, fullAddress } from "@/lib/site";
+import { site } from "@/lib/site";
 import type { Block } from "./blog";
 
 export type Policy = { slug: string; title: string; description: string; body: Block[] };
 
-const contact: Block = { p: `Questions: call ${site.phoneDisplay}, email ${site.email}, or visit us at ${fullAddress}.` };
+/*
+ * {phone}, {email} and {address} are filled in from admin Contact Details when the page is built (tokens.ts).
+ * These are the defaults; Admin → Page Content → Site pages edits the live text (site-pages.ts).
+ */
+const contact: Block = { p: "Questions: call {phone}, email {email}, or visit us at {address}." };
+
 
 export const policies: Policy[] = [
   {
     slug: "privacy-policy",
     title: "Privacy Policy",
-    description: "How Infinite Journey collects, uses and protects the details you share on our website, on WhatsApp and at our office.",
+    description: "How Infinite Journey collects, uses, stores and protects the personal details you share on our website, on WhatsApp and at our Lahore office.",
     body: [
       { p: `This policy explains what information ${site.name} ("we") collects when you use this website, message us on WhatsApp or visit our office, and how we use it.` },
       { h2: "What we collect" },
@@ -45,7 +50,7 @@ export const policies: Policy[] = [
     title: "Terms & Conditions",
     description: "Booking terms for flights, visas, hotels, Umrah packages and tours arranged by Infinite Journey: quotes, payment, documents, changes and refunds.",
     body: [
-      { p: `These terms apply to flights, visas, hotels, Umrah packages, tours and consultancy arranged by ${site.name}, ${fullAddress}. By confirming a booking with us, you agree to them.` },
+      { p: `These terms apply to flights, visas, hotels, Umrah packages, tours and consultancy arranged by ${site.name}, {address}. By confirming a booking with us, you agree to them.` },
       { h2: "1. Our role" },
       { p: "We act as a travel agent. Flights, hotels, transport and visas are provided by airlines, hotels, transport companies and government authorities, and their own rules also apply to your booking." },
       { h2: "2. Quotes and prices" },
@@ -87,7 +92,7 @@ export const policies: Policy[] = [
   {
     slug: "cookie-policy",
     title: "Cookie Policy",
-    description: "The cookies and analytics tools used on the Infinite Journey website and how to control them.",
+    description: "The cookies and analytics tools used on the Infinite Journey website, what each one does, and how to turn them off or clear them in your browser.",
     body: [
       { p: "Cookies are small files stored by your browser. We use them only to make the website work and to understand how it is used." },
       { h2: "Cookies we use" },
@@ -105,7 +110,7 @@ export const policies: Policy[] = [
   {
     slug: "umrah-terms",
     title: "Umrah Terms",
-    description: "Terms for Umrah packages booked with Infinite Journey: visas, Saudi rule changes, hotels, transport and refunds.",
+    description: "Terms for Umrah packages booked with Infinite Journey: Umrah visas, Saudi rule changes, hotels in Makkah and Madinah, transport, payment and refunds.",
     body: [
       { p: "These terms apply to Umrah packages, in addition to our general Terms & Conditions." },
       { h2: "Visas and Saudi rules" },

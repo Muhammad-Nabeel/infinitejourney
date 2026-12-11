@@ -1,8 +1,11 @@
 import { site } from "./site";
 
-/** wa.me link with the message already typed. */
-export function waLink(message: string): string {
-  return `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(message)}`;
+/**
+ * wa.me link with the message already typed. `number` is the WhatsApp number in digits
+ * (Contact.whatsapp): server code passes getContact().whatsapp, browser code uses useWaLink().
+ */
+export function waLink(number: string, message: string): string {
+  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 }
 
 /** Turns a details object into readable WhatsApp lines, skipping empty values. */

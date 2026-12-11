@@ -1,0 +1,95 @@
+# Local development with Docker: the Next.js site plus a local Supabase-compatible database.
+#
+#   cd web && docker compose up -d     -> site at http://localhost:3200
+#
+# Every service has restart: unless-stopped, so after a reboot they start again by themselves
+# (unless you stopped them with docker compose stop / down). The database is kept in the db_data
+# volume; only docker compose down -v deletes it.
+#
+# Local only. Netlify does not use this file: it builds web/ with Node 22 (see ../netlify.toml).
+#
+# Services:
+#   web      Next.js dev server on Node 22 (same version as Netlify), hot reload from your files.
+#   db       PostgreSQL with supabase/schema.sql applied on first start.
+#   rest     PostgREST, the same REST API Supabase serves, so src/lib/leads.ts works unchanged.
+#   gateway  Serves PostgREST under /rest/v1, the path Supabase uses.
+#
+# The key and secret below are for this local database only. They are not the live Supabase keys.
+# To use the live Supabase project, set SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY in .env.local and
+# run docker compose up -d again: they replace the defaults in docker/local-supabase.env.
+
+name: infinitejourney
+
+x-local-jwt-secret: &jwt_secret infinitejourney-local-dev-jwt-secret-not-for-production
+
+services:
+  web:
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    command: sh -c "cmp -s package-lock.json node_modules/.installed-lock || (npm ci && cp package-lock.json node_modules/.installed-lock); exec npm run dev -- -H 0.0.0.0 -p 3000"
+    ports:
+      - "${WEB_PORT:-3200}:3000"
+    # Later files win: live keys in .env.local replace the local database defaults.
+    env_file:
+      - path: docker/local-supabase.env
+      - path: .env.local
+        required: false
+    environment:
+      NEXT_PUBLIC_SITE_URL: http://localhost:${WEB_PORT:-3200}
+      NEXT_PUBLIC_NOINDEX: "1"
+    volumes:
+      - .:/app
+      # Kept inside Docker so they never clash with node_modules/.next on your machine.
+      - node_modules:/app/node_modules
+      - next_cache:/app/.next
+    depends_on:
+      gateway:
+        condition: service_started
+
+  db:
+    restart: unless-stopped
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+    ports:
+      - "127.0.0.1:${DB_PORT:-54322}:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./docker/db/00-roles.sql:/docker-entrypoint-initdb.d/00-roles.sql:ro
+      - ./supabase/schema.sql:/docker-entrypoint-initdb.d/10-schema.sql:ro
+      - ./docker/db/20-grants.sql:/docker-entrypoint-initdb.d/20-grants.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  rest:
+    restart: unless-stopped
+    image: postgrest/postgrest:v12.2.12
+    environment:
+      PGRST_DB_URI: postgres://authenticator:authenticator@db:5432/postgres
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: *jwt_secret
+    depends_on:
+      db:
+        condition: service_healthy
+
+  gateway:
+    restart: unless-stopped
+    image: nginx:1.27-alpine
+    ports:
+      - "127.0.0.1:${API_PORT:-54321}:8000"
+    volumes:
+      - ./docker/gateway.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - rest
+
+volumes:
+  node_modules:
+  next_cache:
+  db_data:

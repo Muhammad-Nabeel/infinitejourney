@@ -4,7 +4,8 @@ import { useId, useState } from "react";
 import { ArrowLeftRight, PlaneLanding, PlaneTakeoff, Plus, X } from "lucide-react";
 import type { Dictionary } from "@/lib/dictionaries/en";
 import { enquireOnWhatsApp, track } from "@/lib/client";
-import { waLink, waMessage } from "@/lib/whatsapp";
+import { waMessage } from "@/lib/whatsapp";
+import { useWaLink } from "@/components/client/ContactProvider";
 import { WhatsAppIcon } from "../brand-icons";
 import { AirportField } from "./AirportField";
 import { DateField, formatDate, startOfToday } from "./DateField";
@@ -29,6 +30,7 @@ type Props = {
 
 /** The flight search used on the homepage, /flights and every route page. */
 export function FlightSearchForm({ t, locale, presetFrom = "", presetTo = "" }: Props) {
+  const waLink = useWaLink();
   const uid = useId();
   const [trip, setTrip] = useState<Trip>("return");
   const [legs, setLegs] = useState<Leg[]>([{ from: presetFrom, to: presetTo }]);

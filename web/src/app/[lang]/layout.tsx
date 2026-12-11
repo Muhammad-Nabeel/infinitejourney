@@ -13,6 +13,12 @@ import { MobileActionBar } from "@/components/client/MobileActionBar";
 import { RevealObserver } from "@/components/client/RevealObserver";
 import { JsonLd } from "@/components/ui";
 import { getGoogleReviews } from "@/components/Reviews";
+import { RatesProvider } from "@/components/client/switchers";
+import { getBusiness } from "@/lib/business";
+import { getContact } from "@/lib/contact";
+import { getBrand } from "@/lib/brand";
+import { getSeo } from "@/lib/seo-settings";
+import { ContactProvider } from "@/components/client/ContactProvider";
 
 const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-poppins", display: "swap" });
 const nastaliq = Noto_Nastaliq_Urdu({ subsets: ["arabic"], weight: ["400", "700"], variable: "--font-nastaliq", display: "swap" });
@@ -25,6 +31,11 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: `${site.name} | Umrah, Air Tickets & Visas`, template: `%s | ${site.name}` },
   applicationName: site.name,
+  // Search Console / Bing Webmaster Tools ownership tags (the Google HTML file in public/ also stays).
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION || undefined,
+    other: process.env.NEXT_PUBLIC_BING_VERIFICATION ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_VERIFICATION } : undefined,
+  },
 };
 
 export const viewport: Viewport = {
@@ -36,21 +47,25 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const t = await getDictionary();
-  const g = await getGoogleReviews();
+  const [g, business, contact, brand, seo] = await Promise.all([getGoogleReviews(), getBusiness(), getContact(), getBrand(), getSeo()]);
 
   return (
     <html lang={lang} dir={dir(lang)} className={`${poppins.variable} ${lang === "ur" ? nastaliq.variable : ""}`}>
       <body className="flex min-h-dvh flex-col">
-        <JsonLd data={travelAgencySchema(g ? { value: g.rating, count: g.count } : null)} />
+        <RatesProvider rates={business.currency.rates}>
+        <ContactProvider whatsapp={contact.whatsapp}>
+        <JsonLd data={travelAgencySchema(contact, seo.organization, g ? { value: g.rating, count: g.count } : null)} />
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3">Skip to content</a>
-        <TopBar t={t} locale={lang} />
-        <Header t={t} locale={lang} />
+        <TopBar t={t} locale={lang} contact={contact} />
+        <Header t={t} locale={lang} brand={brand} />
         <main id="main" className="flex-1">{children}</main>
-        <Footer t={t} locale={lang} />
+        <Footer t={t} locale={lang} contact={contact} brand={brand} />
         <WhatsAppFloat label={t.top.whatsapp} />
-        <MobileActionBar phone={site.phoneE164} phoneLabel={site.phoneDisplay} callLabel={t.top.call} waLabel={t.top.whatsapp} />
+        <MobileActionBar phone={contact.phoneE164} phoneLabel={contact.phoneDisplay} callLabel={t.top.call} waLabel={t.top.whatsapp} />
         <RevealObserver />
         <Analytics />
+        </ContactProvider>
+        </RatesProvider>
       </body>
     </html>
   );

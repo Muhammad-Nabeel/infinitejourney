@@ -1,56 +1,88 @@
 import { getDictionary, getLocale } from "@/lib/dictionaries";
-import { pageMeta } from "@/lib/seo";
-import { site, fullAddress } from "@/lib/site";
+import { seoMeta } from "@/lib/seo";
+import { getContact } from "@/lib/contact";
+import { fullAddress, mapEmbedSrc } from "@/lib/contact-info";
+import { getBusiness } from "@/lib/business";
 import { Breadcrumbs, PageHero, Photo } from "@/components/ui";
 import { Reviews } from "@/components/Reviews";
 import { TrustStrip, WhyUs } from "@/components/sections";
+import { getBanner } from "@/lib/page-banners";
+import { getSitePages } from "@/lib/site-pages";
+import { textToBlocks } from "@/lib/plain-text";
+import { fillTokens } from "@/lib/tokens";
+import { href } from "@/lib/i18n";
+import Link from "next/link";
+
+/** Links from About to each service hub, with descriptive anchor text (internal linking for the main keywords). */
+const services = [
+  { path: "/umrah-packages", title: "Umrah packages", text: "Umrah visa, flights, hotels near the Haram in Makkah and Madinah, and transport." },
+  { path: "/flights", title: "Air tickets", text: "Domestic and international flights from Lahore, Karachi, Islamabad and Multan." },
+  { path: "/visa", title: "Visit visas", text: "Dubai, Saudi Arabia, UK, Schengen, Turkey, Malaysia and more for Pakistani passports." },
+  { path: "/consultancy", title: "Visa consultancy", text: "File review and document checklists for UK, Canada, Schengen, Australia and Japan." },
+  { path: "/hotels", title: "Hotel bookings", text: "Hotels in Makkah, Madinah, Dubai and Istanbul for your dates and budget." },
+  { path: "/tours", title: "Tour packages", text: "Day-by-day tours to Turkey, Uzbekistan, Dubai, Thailand and northern Pakistan." },
+];
 
 export async function generateMetadata() {
-  return pageMeta({
-    locale: await getLocale(),
-    path: "/about-us",
-    title: "About Us: Travel Agency in DHA Lahore",
-    description: `Infinite Journey is a travel agency at ${fullAddress}: Umrah packages, air tickets, visit visas, hotels and tours, with a named adviser for every booking.`,
-    image: "/images/office.jpg",
-  });
+  return seoMeta("about", { image: "/images/office.jpg" });
 }
 
 export default async function AboutPage() {
   const t = await getDictionary();
   const locale = await getLocale();
-  const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(site.mapEmbedQuery)}&output=embed`;
+  const [{ licences }, contact, { about, contact: contactPage }] = await Promise.all([getBusiness(), getContact(), getSitePages()]);
+  const fill = (text: string) => fillTokens(text, contact, contactPage.replyPromise);
+  const mapSrc = mapEmbedSrc(contact);
   return (
     <>
       <Breadcrumbs locale={locale} items={[{ name: t.common.home, path: "/" }, { name: t.nav.about, path: "/about-us" }]} />
-      <PageHero title="About Infinite Journey" sub="A travel agency in DHA Lahore arranging Umrah, flights, visas, hotels and tours, with a named adviser for every booking." image="/images/office.jpg" />
+      <PageHero {...await getBanner("about")} />
       <TrustStrip t={t} />
 
       <section className="section container-page grid items-center gap-10 lg:grid-cols-2">
         <div className="prose-ij">
           <h2>Who we are</h2>
-          <p>Infinite Journey arranges domestic and international air tickets, visit visas, hotel bookings, Umrah packages and tailor-made tours. Our team works from our office at {fullAddress}, and stays with you on WhatsApp from your first question until you are home.</p>
-          <p>We keep things simple: a written quote with the price per person and what is included, payment at our office or by bank transfer, and documents shared on WhatsApp rather than uploaded to a website.</p>
-          <h2>Our directors</h2>
-          <ul>{site.directors.map((d) => <li key={d}>{d}</li>)}</ul>
-          {site.licences.length ? (
+          {textToBlocks(about.story).map((b, i) => ("h2" in b ? <h3 key={i}>{fill(b.h2)}</h3> : "p" in b ? <p key={i}>{fill(b.p)}</p> : <ul key={i}>{b.ul.map((x) => <li key={x}>{fill(x)}</li>)}</ul>))}
+          {about.directors.length ? (
+            <>
+              <h2>Our directors</h2>
+              <ul>{about.directors.map((d) => <li key={d}>{d}</li>)}</ul>
+            </>
+          ) : null}
+          {licences.length ? (
             <>
               <h2>Licences and registrations</h2>
-              <ul>{site.licences.map((l) => <li key={l.name}>{l.name}: {l.number}</li>)}</ul>
+              <ul>{licences.map((l) => <li key={l.name}>{l.name}: {l.number}</li>)}</ul>
             </>
           ) : null}
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Photo src="/images/office.jpg" alt="Infinite Journey office in DHA Lahore" className="aspect-[4/5] rounded-[var(--radius-card)]" />
-          <Photo src="/images/office-day.jpg" alt="Infinite Journey team at the office" className="aspect-[4/5] rounded-[var(--radius-card)] sm:mt-10" />
+          {about.photos.map((ph, i) => (
+            <Photo key={ph.src} src={ph.src} alt={ph.alt} className={`aspect-[4/5] rounded-[var(--radius-card)] ${i % 2 ? "sm:mt-10" : ""}`} />
+          ))}
         </div>
+      </section>
+
+      <section className="section container-page">
+        <h2 className="h2 mb-6">What we arrange</h2>
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {services.map((s) => (
+            <li key={s.path}>
+              <Link href={href(locale, s.path)} className="card block h-full p-5 transition hover:ring-brand">
+                <h3 className="font-semibold text-navy-900">{s.title}</h3>
+                <p className="mt-1 text-sm text-slate-600">{s.text}</p>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <WhyUs t={t} />
       <Reviews title={t.home.reviewsTitle} />
 
       <section className="section container-page">
-        <h2 className="h2 mb-4">Visit our office</h2>
-        <p className="mb-4 text-slate-700">{fullAddress} · {site.hours.display}</p>
+        <h2 className="h2 mb-4">Visit our office in {contact.address.city}</h2>
+        <p className="mb-4 text-slate-700">{fullAddress(contact)} · {contact.hours.display}</p>
         <iframe src={mapSrc} title="Map of the Infinite Journey office" loading="lazy" className="h-96 w-full rounded-[var(--radius-card)] border-0" referrerPolicy="no-referrer-when-downgrade" />
       </section>
     </>

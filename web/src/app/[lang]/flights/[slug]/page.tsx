@@ -3,10 +3,9 @@ import { notFound } from "next/navigation";
 import { CalendarClock, Plane } from "lucide-react";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { href } from "@/lib/i18n";
-import { pageMeta } from "@/lib/seo";
+import { fitDescription, pageMeta } from "@/lib/seo";
 import { searchOptions } from "@/lib/search-props";
 import { waLink } from "@/lib/whatsapp";
-import { site } from "@/lib/site";
 import { routes, routeBySlug, routeSlug, routesFrom, routesTo } from "@/data/routes";
 import { cityBySlug } from "@/data/places";
 import { routeName, routePath, routeView, fromHubs, toHubs } from "@/lib/route-helpers";
@@ -15,6 +14,7 @@ import { Price } from "@/components/client/switchers";
 import { Breadcrumbs, Faq, PageHero, RelatedLinks } from "@/components/ui";
 import { RouteList } from "@/components/RouteList";
 import { WhatsAppIcon } from "@/components/brand-icons";
+import { getContact } from "@/lib/contact";
 
 export const dynamicParams = false;
 
@@ -45,18 +45,22 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/flights/[s
     return pageMeta({
       locale,
       path: `/flights/${slug}`,
-      title: `${v.from.name} to ${v.to.name} Flights: Fares, Airlines & Flight Time`,
-      description: `Cheap ${v.from.name} to ${v.to.name} flights${v.airlineRows.length ? ` on ${v.airlineRows.slice(0, 3).map((a) => a.name.split(" (")[0]).join(", ")}` : ""}. Compare airlines, flight time and baggage, and get today's fare on WhatsApp.`,
+      title: `${v.from.name} to ${v.to.name} Flights: Fares & Airlines`,
+      description: fitDescription(
+        `Cheap ${v.from.name} to ${v.to.name} flights${v.airlineRows.length ? ` on ${v.airlineRows.slice(0, 3).map((a) => a.name.split(" (")[0]).join(", ")}` : ""}.`,
+        ["Compare airlines, flight time and baggage, and get today's fare on WhatsApp from Infinite Journey.", "Compare airlines, flight time and baggage, and get today's fare on WhatsApp.", "Get today's fare on WhatsApp."],
+      ),
       image: v.to.image,
       // Plan: no thin pages in Google. Indexed only once a hand-written intro is added.
       noindex: !r.route.intro?.length,
     });
   }
   const label = r.type === "from" ? `Flights from ${r.city.name}` : `Flights to ${r.city.name}`;
-  return pageMeta({ locale, path: `/flights/${slug}`, title: `${label}: Routes & Airlines`, description: `${label}: compare routes, airlines and flight times, and get fares on WhatsApp from Infinite Journey.` });
+  return pageMeta({ locale, path: `/flights/${slug}`, title: `${label}: Routes & Airlines`, description: `${label}: ${r.list.length === 1 ? "1 route and the airlines that fly it" : `${r.list.length} routes and the airlines that fly them`}. Compare flight times and baggage, and get today's fare on WhatsApp from Infinite Journey.` });
 }
 
 export default async function FlightPage({ params }: PageProps<"/[lang]/flights/[slug]">) {
+  const contact = await getContact();
   const { slug } = await params;
   const r = resolve(slug);
   if (!r) notFound();
@@ -128,8 +132,8 @@ export default async function FlightPage({ params }: PageProps<"/[lang]/flights/
                       <td className="py-3 pe-4">{route.stops === "direct" && route.duration ? route.duration : "Depends on connection"}</td>
                       <td className="py-3">
                         Depends on fare. Confirm on{" "}
-                        <a href={`tel:${site.phoneE164}`} className="text-brand-dark underline">call</a> or{" "}
-                        <a href={waLink(`Assalam o Alaikum, what is the ${a.name.split(" (")[0]} baggage allowance on ${name}?`)} target="_blank" rel="noopener" className="text-brand-dark underline">WhatsApp</a>
+                        <a href={`tel:${contact.phoneE164}`} className="text-brand-dark underline">call</a> or{" "}
+                        <a href={waLink(contact.whatsapp, `Assalam o Alaikum, what is the ${a.name.split(" (")[0]} baggage allowance on ${name}?`)} target="_blank" rel="noopener" className="text-brand-dark underline">WhatsApp</a>
                       </td>
                     </tr>
                   ))}
@@ -166,7 +170,7 @@ export default async function FlightPage({ params }: PageProps<"/[lang]/flights/
                 <p className="mt-1 text-sm text-slate-600">Fares change daily. We check all airlines for your date and reply on WhatsApp.</p>
               </>
             )}
-            <a href={waLink(waMsg)} target="_blank" rel="noopener" className="btn-wa mt-5 w-full"><WhatsAppIcon /> {t.common.askWhatsapp}</a>
+            <a href={waLink(contact.whatsapp, waMsg)} target="_blank" rel="noopener" className="btn-wa mt-5 w-full"><WhatsAppIcon /> {t.common.askWhatsapp}</a>
           </div>
         </aside>
       </section>

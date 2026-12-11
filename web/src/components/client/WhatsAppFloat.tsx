@@ -2,10 +2,11 @@
 
 import { WhatsAppIcon } from "../brand-icons";
 import { enquireOnWhatsApp } from "@/lib/client";
-import { waLink } from "@/lib/whatsapp";
+import { useWaLink } from "@/components/client/ContactProvider";
 
 /** Floating WhatsApp button on every page, pre-filled with the page the visitor is on. */
 export function WhatsAppFloat({ label }: { label: string }) {
+  const waLink = useWaLink();
   return (
     <button
       type="button"

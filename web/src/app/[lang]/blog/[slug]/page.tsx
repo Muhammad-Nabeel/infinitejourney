@@ -4,6 +4,7 @@ import { href } from "@/lib/i18n";
 import { articleSchema, pageMeta } from "@/lib/seo";
 import { postBySlug, posts } from "@/data/blog";
 import { Breadcrumbs, JsonLd, Photo, RelatedLinks } from "@/components/ui";
+import { formatDay } from "@/lib/dates";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => posts.map((p) => ({ slug: p.slug }));
@@ -25,7 +26,10 @@ export default async function PostPage({ params }: PageProps<"/[lang]/blog/[slug
       <Breadcrumbs locale={locale} items={[{ name: t.common.home, path: "/" }, { name: t.nav.blog, path: "/blog" }, { name: p.title, path: `/blog/${p.slug}` }]} />
       <article className="container-page max-w-3xl py-10">
         <h1 className="text-3xl font-bold leading-tight sm:text-4xl">{p.title}</h1>
-        <p className="mt-3 text-sm text-slate-500">{p.author} · {new Date(p.date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</p>
+        <p className="mt-3 text-sm text-slate-500">
+          {p.author} · Published <time dateTime={p.date}>{formatDay(p.date)}</time>
+          {p.updated && p.updated > p.date ? <> · Updated <time dateTime={p.updated}>{formatDay(p.updated)}</time></> : null}
+        </p>
         <Photo src={p.image} alt={p.title} className="mt-6 aspect-[16/9] w-full rounded-[var(--radius-card)]" sizes="(max-width: 768px) 100vw, 768px" priority />
         <div className="prose-ij mt-8">
           {p.body.map((b, i) =>

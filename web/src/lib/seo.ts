@@ -1,8 +1,49 @@
 import type { Metadata } from "next";
-import { site, fullAddress } from "./site";
-import { href, type Locale } from "./i18n";
+import { site } from "./site";
+import { fullAddress, type Contact } from "./contact-info";
+import { href, isTranslated, type Locale } from "./i18n";
+import { getSeo, type SeoSettings } from "./seo-settings";
+import { fillSeo, parseOpeningHours, seoPages, type SeoKey } from "./seo-copy";
+import { getContact } from "./contact";
+import { getLocale } from "./dictionaries";
 
 export const abs = (path: string) => `${site.url}${path === "/" ? "" : path}`;
+/** Share images may be full https:// links (admin) or site paths. */
+const absImage = (src: string) => (/^https?:\/\//.test(src) ? src : abs(src));
+
+/** Google shows about 60 characters of a title; longer ones get cut or rewritten. */
+export const maxTitleLength = 60;
+
+/**
+ * The Umrah season year to put in titles ("Umrah Packages 2027"). From October the site moves to
+ * next year, when Pakistani searches switch to the winter and Ramadan season.
+ * Pages are built at deploy time, so a deploy after 1 October picks up the new year.
+ */
+export function seasonYear(now = new Date()) {
+  return now.getFullYear() + (now.getMonth() >= 9 ? 1 : 0);
+}
+
+/** Google shows about 160 characters of a description; under 120 wastes the space. Same limits as Admin → SEO. */
+export const descriptionRange = { min: 120, max: 160 } as const;
+
+/**
+ * A meta description for a template page: the lead (usually admin or data text), then each tail
+ * that still fits within 160 characters. A tail given as an array is a list of alternatives, longest
+ * first: the first that fits is used. A lead over 160 is cut at its last sentence, or else at a word.
+ */
+export function fitDescription(lead: string, ...tails: (string | string[])[]) {
+  const { max } = descriptionRange;
+  let out = lead.trim();
+  if (out.length > max) {
+    const sentence = out.slice(0, max).match(/^.*[.!?](?=\s|$)/)?.[0];
+    out = sentence && sentence.length >= descriptionRange.min ? sentence : `${out.slice(0, max - 1).replace(/\s+\S*$/, "").replace(/[,;:]$/, "")}…`;
+  }
+  for (const tail of tails) {
+    const pick = (Array.isArray(tail) ? tail : [tail]).find((t) => out.length + 1 + t.length <= max);
+    if (pick) out = `${out} ${pick}`;
+  }
+  return out;
+}
 
 type MetaInput = {
   title: string;
@@ -11,20 +52,36 @@ type MetaInput = {
   locale: Locale;
   image?: string;
   noindex?: boolean;
-  /** true = use the title as-is (homepage); otherwise " | Infinite Journey" is appended. */
+  /** true = use the title as-is (homepage); otherwise " | Infinite Journey" is appended when it fits. */
   absolute?: boolean;
 };
 
-/** Unique title + description, canonical, hreflang (en/ur), Open Graph and Twitter. */
-export function pageMeta({ title: short, description, path, locale, image = "/images/logo-og.jpg", noindex, absolute }: MetaInput): Metadata {
+/** "Title | Infinite Journey" when that fits in 60 characters; otherwise the title alone (Google adds the site name itself). */
+export function fullTitle(short: string) {
+  const branded = `${short} | ${site.name}`;
+  return branded.length <= maxTitleLength ? branded : short;
+}
+
+/**
+ * Unique title + description, canonical, hreflang (en/ur), Open Graph and Twitter.
+ * Pages without their own photo get the share image from Admin → SEO.
+ */
+export async function pageMeta({ title: short, description, path, locale, image, noindex, absolute }: MetaInput): Promise<Metadata> {
+  image ??= (await getSeo()).shareImage;
   const url = abs(href(locale, path));
-  const title = absolute ? short : `${short} | ${site.name}`;
+  const title = absolute ? short : fullTitle(short);
+  const urdu = isTranslated("ur", path);
   return {
     title: { absolute: title },
     description,
     alternates: {
       canonical: url,
-      languages: { en: abs(href("en", path)), ur: abs(href("ur", path)), "x-default": abs(href("en", path)) },
+      // "ur" alternate only for pages that are really translated (see translatedToUrdu in i18n.ts).
+      languages: {
+        en: abs(href("en", path)),
+        ...(urdu ? { ur: abs(href("ur", path)) } : {}),
+        "x-default": abs(href("en", path)),
+      },
     },
     openGraph: {
       title,
@@ -33,37 +90,73 @@ export function pageMeta({ title: short, description, path, locale, image = "/im
       siteName: site.name,
       type: "website",
       locale: locale === "ur" ? "ur_PK" : "en_PK",
-      images: [{ url: abs(image) }],
+      images: [{ url: absImage(image) }],
     },
-    twitter: { card: "summary_large_image", title, description, images: [abs(image)] },
-    robots: noindex ? { index: false, follow: true } : undefined,
+    twitter: { card: "summary_large_image", title, description, images: [absImage(image)] },
+    // Untranslated Urdu pages are noindex too: their content is the English page's.
+    robots: noindex || !isTranslated(locale, path) ? { index: false, follow: true } : undefined,
   };
 }
 
-export function travelAgencySchema(rating?: { value: number; count: number } | null) {
+/**
+ * Metadata for a main page: title and description from Admin → SEO, else the defaults in seo-copy.ts,
+ * with {year}, {phone} and {address} filled in.
+ */
+export async function seoMeta(key: SeoKey, extra: { image?: string } = {}): Promise<Metadata> {
+  const page = seoPages.find((p) => p.key === key)!;
+  const [seo, contact, locale] = await Promise.all([getSeo(), getContact(), getLocale()]);
+  const saved = seo.pages[key];
+  const tokens = { year: seasonYear(), phone: contact.phoneDisplay, address: fullAddress(contact) };
+  return pageMeta({
+    locale,
+    path: page.path,
+    absolute: "absolute" in page ? page.absolute : undefined,
+    title: fillSeo(saved?.title || page.title, tokens),
+    description: fillSeo(saved?.description || page.description, tokens),
+    image: extra.image,
+  });
+}
+
+/**
+ * TravelAgency JSON-LD from Admin → SEO → Business profile. Each empty profile field falls back to
+ * Contact Details; fields with neither (postal code, map link, price range) are left out.
+ */
+export function travelAgencySchema(contact: Contact, org: SeoSettings["organization"], rating?: { value: number; count: number } | null) {
+  const telephone = org.telephone || contact.phoneE164;
+  const hours = org.openingHours.length
+    ? org.openingHours.map(parseOpeningHours)
+    : contact.hours.days.length && contact.hours.opens && contact.hours.closes
+      ? [contact.hours]
+      : [];
+  const address = {
+    streetAddress: org.streetAddress || contact.address.street,
+    addressLocality: org.addressLocality || contact.address.city,
+    addressRegion: org.addressRegion || contact.address.region,
+    postalCode: org.postalCode,
+    addressCountry: org.addressCountry || contact.address.country,
+  };
   return {
     "@context": "https://schema.org",
     "@type": "TravelAgency",
     "@id": `${site.url}/#agency`,
     name: site.name,
+    ...(org.legalName ? { legalName: org.legalName } : {}),
     url: site.url,
-    logo: abs("/images/logo-og.jpg"),
+    logo: absImage(org.logoUrl || "/images/logo-og.jpg"),
     image: abs("/images/office.jpg"),
-    telephone: site.phoneE164,
-    email: site.email,
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: site.address.street,
-      addressLocality: site.address.city,
-      addressRegion: site.address.region,
-      addressCountry: site.address.country,
-    },
-    openingHoursSpecification: [
-      { "@type": "OpeningHoursSpecification", dayOfWeek: site.hours.days, opens: site.hours.opens, closes: site.hours.closes },
-    ],
-    sameAs: Object.values(site.social),
+    telephone,
+    email: org.email || contact.email,
+    address: { "@type": "PostalAddress", ...Object.fromEntries(Object.entries(address).filter(([, v]) => v)) },
+    ...(org.latitude && org.longitude ? { geo: { "@type": "GeoCoordinates", latitude: Number(org.latitude), longitude: Number(org.longitude) } } : {}),
+    ...(org.mapUrl ? { hasMap: org.mapUrl } : {}),
+    ...(hours.length
+      ? { openingHoursSpecification: hours.map((h) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: h.days, opens: h.opens, closes: h.closes })) }
+      : {}),
+    ...(org.priceRange ? { priceRange: org.priceRange } : {}),
+    sameAs: [...new Set([...Object.values(contact.social), ...org.sameAs].filter(Boolean))],
+    contactPoint: { "@type": "ContactPoint", telephone, contactType: "customer service", availableLanguage: ["English", "Urdu"] },
     ...(rating ? { aggregateRating: { "@type": "AggregateRating", ratingValue: rating.value, reviewCount: rating.count } } : {}),
-    description: `Travel agency in ${fullAddress}: Umrah packages, air tickets, visit visas, hotels and tours.`,
+    description: `Travel agency in ${[address.streetAddress, address.addressLocality].filter(Boolean).join(", ")}: Umrah packages, air tickets, visit visas, hotels and tours.`,
   };
 }
 
@@ -98,14 +191,14 @@ export function productSchema(p: { name: string; description: string; image?: st
   };
 }
 
-export function articleSchema(a: { title: string; description: string; date: string; author: string; image: string; path: string }) {
+export function articleSchema(a: { title: string; description: string; date: string; updated?: string; author: string; image: string; path: string }) {
   return {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: a.title,
     description: a.description,
     datePublished: a.date,
-    dateModified: a.date,
+    dateModified: a.updated ?? a.date,
     author: { "@type": "Organization", name: a.author },
     publisher: { "@type": "Organization", name: site.name, logo: { "@type": "ImageObject", url: abs("/images/logo-og.jpg") } },
     image: abs(a.image),

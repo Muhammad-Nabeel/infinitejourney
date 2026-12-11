@@ -1,15 +1,10 @@
 import { getDictionary, getLocale } from "@/lib/dictionaries";
-import { pageMeta } from "@/lib/seo";
+import { seoMeta } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/ui";
 import { LatestPosts } from "@/components/sections";
 
 export async function generateMetadata() {
-  return pageMeta({
-    locale: await getLocale(),
-    path: "/blog",
-    title: "Travel Guides: Umrah, Visas & Flights from Pakistan",
-    description: "Practical guides for travellers from Pakistan: Umrah planning, visa documents, cheap flight timing and destination tips.",
-  });
+  return seoMeta("blog");
 }
 
 export default async function BlogIndex() {

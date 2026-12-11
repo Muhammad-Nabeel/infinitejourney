@@ -2,9 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { leadStatuses, setLeadStatus, type LeadStatus } from "@/lib/leads";
+import { requireAdmin } from "@/lib/admin-session";
 
-// /admin is protected by Basic auth in proxy.ts; server actions post to the same path.
+// proxy.ts guards /admin pages; each action also checks the session (actions can be posted to any URL).
 export async function updateStatus(formData: FormData) {
+  await requireAdmin();
   const id = `${formData.get("id") ?? ""}`;
   const status = `${formData.get("status") ?? ""}` as LeadStatus;
   if (!id || !leadStatuses.includes(status)) return;

@@ -3,8 +3,9 @@ import Link from "next/link";
 import { ArrowRight, BadgeCheck, Calculator, Luggage, Plane, Stamp, Ticket } from "lucide-react";
 import type { Dictionary } from "@/lib/dictionaries/en";
 import { href, type Locale } from "@/lib/i18n";
-import { site } from "@/lib/site";
+import { getBusiness } from "@/lib/business";
 import { waLink } from "@/lib/whatsapp";
+import { getContact } from "@/lib/contact";
 import { activeDeals } from "@/data/deals";
 import { airlines } from "@/data/airlines";
 import { posts } from "@/data/blog";
@@ -16,15 +17,17 @@ import { Price } from "./client/switchers";
 import { WhatsAppIcon } from "./brand-icons";
 import { PackageCard } from "./PackageCard";
 import { getGoogleReviews, Stars } from "./Reviews";
+import { formatDay } from "@/lib/dates";
+import { getReplyPromise } from "@/lib/site-pages";
 
 /* ---------------- Trust strip: proof, not claims ---------------- */
 export async function TrustStrip({ t }: { t: Dictionary }) {
-  const g = await getGoogleReviews();
+  const [g, { stats, licences }] = await Promise.all([getGoogleReviews(), getBusiness()]);
   const items: { value: React.ReactNode; label: string }[] = [];
-  if (site.stats.yearsInBusiness) items.push({ value: `${site.stats.yearsInBusiness}+`, label: t.trust.years });
-  if (site.stats.travellersServed) items.push({ value: `${site.stats.travellersServed.toLocaleString("en-PK")}+`, label: t.trust.travellers });
+  if (stats.yearsInBusiness) items.push({ value: `${stats.yearsInBusiness}+`, label: t.trust.years });
+  if (stats.travellersServed) items.push({ value: `${stats.travellersServed.toLocaleString("en-PK")}+`, label: t.trust.travellers });
   if (g) items.push({ value: <span className="inline-flex items-center gap-2">{g.rating.toFixed(1)} <Stars value={g.rating} /></span>, label: `${t.trust.rating} · ${g.count}` });
-  for (const l of site.licences) items.push({ value: l.number, label: `${l.name}` });
+  for (const l of licences) items.push({ value: l.number, label: `${l.name}` });
   if (!items.length) return null;
   return (
     <section aria-label="Why travellers trust us" className="border-b border-slate-200 bg-white">
@@ -41,13 +44,14 @@ export async function TrustStrip({ t }: { t: Dictionary }) {
 }
 
 /* ---------------- Live deals (hidden-by-default rows from data/deals.ts) ---------------- */
-export function DealsStrip({ t, locale, showEmpty = false }: { t: Dictionary; locale: Locale; showEmpty?: boolean }) {
+export async function DealsStrip({ t, locale, showEmpty = false, title, sub }: { t: Dictionary; locale: Locale; showEmpty?: boolean; title?: string; sub?: string }) {
   const deals = activeDeals();
   if (!deals.length && !showEmpty) return null;
+  const { whatsapp } = await getContact();
   return (
     <section className="section">
       <div className="container-page">
-        <SectionTitle title={t.home.dealsTitle} action={deals.length ? <Link href={href(locale, "/deals")} className="font-semibold text-brand-dark hover:underline">{t.common.viewAll} →</Link> : undefined} />
+        <SectionTitle title={title || t.home.dealsTitle} sub={sub || undefined} action={deals.length ? <Link href={href(locale, "/deals")} className="font-semibold text-brand-dark hover:underline">{t.common.viewAll} →</Link> : undefined} />
         {deals.length ? (
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {deals.slice(0, 8).map((d) => (
@@ -59,14 +63,14 @@ export function DealsStrip({ t, locale, showEmpty = false }: { t: Dictionary; lo
                 <p className="mt-3 text-lg font-bold">{t.common.from} <Price pkr={d.priceFromPKR} /></p>
                 <p className="text-xs text-slate-500">{t.common.perPerson}{d.sharing ? `, ${d.sharing} sharing` : ""}</p>
                 <p className={`mt-2 text-sm font-semibold ${d.seatsLeft <= 5 ? "text-red-600" : "text-wa-dark"}`}>{d.seatsLeft} seats left</p>
-                <a href={waLink(`Assalam o Alaikum, I want to book: ${d.title}, ${d.route}, ${d.date}.`)} target="_blank" rel="noopener" className="btn-wa mt-4 text-sm"><WhatsAppIcon className="size-4" /> {t.common.getQuote}</a>
+                <a href={waLink(whatsapp, `Assalam o Alaikum, I want to book: ${d.title}, ${d.route}, ${d.date}.`)} target="_blank" rel="noopener" className="btn-wa mt-4 text-sm"><WhatsAppIcon className="size-4" /> {t.common.getQuote}</a>
               </li>
             ))}
           </ul>
         ) : (
           <div className="card flex flex-wrap items-center justify-between gap-4 p-6">
             <p className="text-slate-700">{t.home.dealsEmpty}</p>
-            <a href={waLink("Assalam o Alaikum, please send this week's group seats and deals.")} target="_blank" rel="noopener" className="btn-wa"><WhatsAppIcon /> {t.common.askWhatsapp}</a>
+            <a href={waLink(whatsapp, "Assalam o Alaikum, please send this week's group seats and deals.")} target="_blank" rel="noopener" className="btn-wa"><WhatsAppIcon /> {t.common.askWhatsapp}</a>
           </div>
         )}
       </div>
@@ -75,11 +79,12 @@ export function DealsStrip({ t, locale, showEmpty = false }: { t: Dictionary; lo
 }
 
 /* ---------------- Umrah tiers: cards link to each tier's package page ---------------- */
-export function UmrahTiers({ t, locale }: { t: Dictionary; locale: Locale }) {
+/** title and sub replace the translated defaults; viewAll = false on the Umrah page itself. */
+export function UmrahTiers({ t, locale, title, sub, viewAll = true }: { t: Dictionary; locale: Locale; title?: string; sub?: string; viewAll?: boolean }) {
   return (
     <section className="section bg-sand">
       <div className="container-page">
-        <SectionTitle title={t.home.umrahTitle} sub={t.home.umrahSub} action={<ViewAll href={href(locale, "/umrah-packages")} label={t.common.viewAll} />} />
+        <SectionTitle title={title || t.home.umrahTitle} sub={sub || t.home.umrahSub} action={viewAll ? <ViewAll href={href(locale, "/umrah-packages")} label={t.common.viewAll} /> : undefined} />
         <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {umrahPackages().map((p) => (
             <li key={p.key} data-reveal><PackageCard p={p} locale={locale} cta="View package" /></li>
@@ -147,7 +152,8 @@ function ViewAll({ href: to, label }: { href: string; label: string }) {
   );
 }
 /* ---------------- Why us / How to book ---------------- */
-export function WhyUs({ t }: { t: Dictionary }) {
+export async function WhyUs({ t }: { t: Dictionary }) {
+  const { address } = await getContact();
   return (
     <section className="section bg-navy-900 text-white">
       <div className="container-page">
@@ -157,7 +163,7 @@ export function WhyUs({ t }: { t: Dictionary }) {
             <li key={w.title} className="rounded-[var(--radius-card)] bg-white/5 p-6 ring-1 ring-white/10">
               <BadgeCheck className="size-7 text-brand" aria-hidden />
               <h3 className="mt-3 text-lg font-semibold">{w.title}</h3>
-              <p className="mt-1 text-white/75">{w.text}</p>
+              <p className="mt-1 text-white/75">{w.text.replaceAll("{street}", address.street)}</p>
             </li>
           ))}
         </ul>
@@ -166,11 +172,12 @@ export function WhyUs({ t }: { t: Dictionary }) {
   );
 }
 
-export function HowToBook({ t }: { t: Dictionary }) {
+export async function HowToBook({ t, title }: { t: Dictionary; title?: string }) {
+  const [{ hours }, replyPromise] = await Promise.all([getContact(), getReplyPromise()]);
   return (
     <section className="section">
       <div className="container-page">
-        <h2 className="h2 mb-8">{t.home.howTitle}</h2>
+        <h2 className="h2 mb-8">{title || t.home.howTitle}</h2>
         <ol className="grid gap-6 md:grid-cols-4">
           {t.how.map((s, i) => (
             <li key={s.title} className="card p-6" data-reveal>
@@ -180,7 +187,7 @@ export function HowToBook({ t }: { t: Dictionary }) {
             </li>
           ))}
         </ol>
-        <p className="mt-6 text-sm text-slate-600">{site.replyPromise} {site.hours.display}</p>
+        <p className="mt-6 text-sm text-slate-600">{replyPromise} {hours.display}</p>
       </div>
     </section>
   );
@@ -217,12 +224,12 @@ export function ToolsGrid({ t, locale }: { t: Dictionary; locale: Locale }) {
 }
 
 /* ---------------- Airline logos ---------------- */
-export function AirlineLogos({ t, locale }: { t: Dictionary; locale: Locale }) {
+export function AirlineLogos({ t, locale, title }: { t: Dictionary; locale: Locale; title?: string }) {
   const withLogos = airlines.filter((a) => a.logo);
   return (
     <section className="section">
       <div className="container-page">
-        <h2 className="h2 mb-8 text-center">{t.home.airlinesTitle}</h2>
+        <h2 className="h2 mb-8 text-center">{title || t.home.airlinesTitle}</h2>
         <ul className="grid grid-cols-3 items-center gap-6 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-7">
           {withLogos.map((a) => (
             <li key={a.slug} className="flex justify-center">
@@ -248,7 +255,7 @@ export function LatestPosts({ t, locale, limit = 4 }: { t: Dictionary; locale: L
         <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {list.map((p) => (
             <li key={p.slug}>
-              <CardLink href={href(locale, `/blog/${p.slug}`)} image={p.image} title={p.title} text={p.description} meta={<span className="text-xs text-slate-500">{new Date(p.date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</span>} />
+              <CardLink href={href(locale, `/blog/${p.slug}`)} image={p.image} title={p.title} text={p.description} meta={<time dateTime={p.date} className="text-xs text-slate-500">{formatDay(p.date)}</time>} />
             </li>
           ))}
         </ul>

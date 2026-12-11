@@ -1,28 +1,26 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { ADMIN_COOKIE, verifySession } from "@/lib/admin-auth";
 
 /**
- * 1. /admin: HTTP Basic auth (ADMIN_USER / ADMIN_PASSWORD env vars).
+ * 1. /admin: signed session cookie set by /admin/login (see lib/admin-auth.ts).
+ *    Signed-out visitors are sent to /admin/login?next=<page>.
  * 2. Languages: English at the root (/visa), Urdu under /ur (/ur/visa).
  *    Root URLs are rewritten internally to /en/... ; /en/... is redirected to the root
  *    so each page has one public URL.
  */
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  if (pathname.startsWith("/admin")) {
-    const user = process.env.ADMIN_USER;
-    const pass = process.env.ADMIN_PASSWORD;
-    if (!user || !pass) return new NextResponse("Admin is disabled: set ADMIN_USER and ADMIN_PASSWORD.", { status: 503 });
-    const header = request.headers.get("authorization") ?? "";
-    const [scheme, encoded] = header.split(" ");
-    if (scheme === "Basic" && encoded) {
-      const [u, ...rest] = atob(encoded).split(":");
-      if (u === user && rest.join(":") === pass) return NextResponse.next();
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    if (pathname === "/admin/login") {
+      // Already signed in: skip the form.
+      if (await verifySession(request.cookies.get(ADMIN_COOKIE)?.value)) return NextResponse.redirect(new URL("/admin", request.url));
+      return NextResponse.next();
     }
-    return new NextResponse("Authentication required", {
-      status: 401,
-      headers: { "WWW-Authenticate": 'Basic realm="Infinite Journey admin"' },
-    });
+    if (await verifySession(request.cookies.get(ADMIN_COOKIE)?.value)) return NextResponse.next();
+    const login = new URL("/admin/login", request.url);
+    login.searchParams.set("next", pathname + request.nextUrl.search);
+    return NextResponse.redirect(login);
   }
 
   if (pathname === "/en" || pathname.startsWith("/en/")) {
