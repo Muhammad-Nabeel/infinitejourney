@@ -18,6 +18,8 @@ export async function getGoogleReviews(): Promise<GoogleData> {
     const res = await fetch(`https://places.googleapis.com/v1/places/${id}`, {
       headers: { "X-Goog-Api-Key": key, "X-Goog-FieldMask": "rating,userRatingCount,googleMapsUri,reviews" },
       next: { revalidate: 86400 },
+      // Every page's layout waits on this; a hung request would stall the build (60 s limit per page).
+      signal: AbortSignal.timeout(8000),
     });
     if (!res.ok) return null;
     const d = await res.json();

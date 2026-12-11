@@ -42,3 +42,11 @@ create table if not exists public.users (
 );
 
 alter table public.users enable row level security;
+
+-- The site reads and writes these tables through the REST API with the service_role key. Tables created
+-- over a direct psql connection (scripts/push-db-to-live.sh) do not get Supabase's usual grants, and the
+-- API then answers "permission denied" for every settings read and lead.
+grant select, insert, update, delete on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to service_role;
+alter default privileges in schema public grant select, insert, update, delete on tables to service_role;
+alter default privileges in schema public grant usage, select on sequences to service_role;
