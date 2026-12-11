@@ -1,4 +1,4 @@
-import { saveLead } from "@/lib/leads";
+import { leadRef, saveLead } from "@/lib/leads";
 
 const str = (v: unknown, max = 200) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
@@ -23,7 +23,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    await saveLead({
+    const lead = await saveLead({
       kind,
       page,
       locale: str(body.locale, 5) || "en",
@@ -32,7 +32,7 @@ export async function POST(request: Request) {
       email: str(body.email, 200) || null,
       details,
     });
-    return Response.json({ ok: true });
+    return Response.json({ ok: true, ref: leadRef(lead.id) });
   } catch (e) {
     console.error("Saving lead failed", e);
     return Response.json({ ok: false }, { status: 500 });

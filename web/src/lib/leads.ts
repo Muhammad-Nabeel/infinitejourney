@@ -21,6 +21,9 @@ export type Lead = {
 
 export type NewLead = Omit<Lead, "id" | "created_at" | "status">;
 
+/** Short reference shown to the customer and in /admin/leads, e.g. "IJ-1A2B3C4D". */
+export const leadRef = (id: string) => `IJ-${id.replace(/-/g, "").slice(0, 8).toUpperCase()}`;
+
 /*
  * Storage, in order of preference:
  * 1. Supabase (PostgreSQL) when SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are set (see supabase/schema.sql).
@@ -126,6 +129,7 @@ async function notifyStaff(lead: Lead) {
   const lines = [
     `Type: ${lead.kind}`,
     `Page: ${lead.page}`,
+    `Ref: ${leadRef(lead.id)}`,
     lead.name && `Name: ${lead.name}`,
     lead.phone && `Phone: ${lead.phone}`,
     lead.email && `Email: ${lead.email}`,

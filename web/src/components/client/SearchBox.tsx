@@ -2,14 +2,13 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { BedDouble, Landmark, Map, Plane, Stamp } from "lucide-react";
+import { ArrowRight, BedDouble, CalendarDays, Landmark, Map, MapPin, Moon, Plane, Stamp, Star, Users } from "lucide-react";
 import type { Dictionary } from "@/lib/dictionaries/en";
-import { enquireOnWhatsApp, track } from "@/lib/client";
-import { waMessage } from "@/lib/whatsapp";
-import { useWaLink } from "@/components/client/ContactProvider";
-import { WhatsAppIcon } from "../brand-icons";
+import { track } from "@/lib/client";
 import { FlightSearchForm } from "../search/FlightSearchForm";
 import { HotelSearchForm } from "../search/HotelSearchForm";
+import { useGoToEnquiry } from "../search/enquiry";
+import { InputBox, searchButton, SelectBox } from "../search/styles";
 
 type Tab = "flights" | "umrah" | "hotels" | "visa" | "tours";
 type Opt = { value: string; label: string };
@@ -35,9 +34,9 @@ function fmtMonth(v: string) {
 }
 
 export function SearchBox({ t, visaOptions, tourOptions, departureCities, initialTab = "flights", presetFrom = "", presetTo = "", tabs = ["flights", "umrah", "hotels", "visa", "tours"], locale }: Props) {
-  const waLink = useWaLink();
   const [tab, setTab] = useState<Tab>(initialTab);
   const router = useRouter();
+  const goToEnquiry = useGoToEnquiry(locale);
 
   function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -51,18 +50,11 @@ export function SearchBox({ t, visaOptions, tourOptions, departureCities, initia
       return;
     }
 
-    let intro = "";
-    let details: Record<string, string> = {};
     if (tab === "umrah") {
-      intro = "Assalam o Alaikum, I would like an Umrah quote.";
-      details = { Month: fmtMonth(g("month")) || "Flexible", Nights: g("nights"), "Departure city": g("city"), Travellers: g("travellers"), Hotels: g("stars") };
-      track("search_umrah", { nights: g("nights") });
+      goToEnquiry("umrah", { Month: fmtMonth(g("month")) || "Flexible", Nights: g("nights"), "Departure city": g("city"), Travellers: g("travellers"), Hotels: g("stars") }, { nights: g("nights") });
     } else {
-      intro = "Assalam o Alaikum, I would like a tour quote.";
-      details = { Destination: g("destination"), Month: fmtMonth(g("month")), Travellers: g("travellers") };
-      track("search_tours", { destination: g("destination") });
+      goToEnquiry("tours", { Destination: g("destination"), Month: fmtMonth(g("month")) || "Flexible", Travellers: g("travellers") }, { destination: g("destination") });
     }
-    enquireOnWhatsApp({ kind: tab, details }, waLink(waMessage(intro, details, location.pathname)));
   }
 
   const submitLabel = { flights: "", umrah: t.submitUmrah, hotels: "", visa: t.submitVisa, tours: t.submitTours }[tab];
@@ -70,8 +62,9 @@ export function SearchBox({ t, visaOptions, tourOptions, departureCities, initia
   return (
     // No overflow-hidden on the card: it would cut off the airport dropdown. The tab bar rounds its own top corners.
     <div className="card text-navy-900 shadow-xl">
+      {/* Tabs on phones and tablets only: on desktop the header already links to each service, which has its own search */}
       {tabs.length > 1 ? (
-        <div role="tablist" className="flex overflow-x-auto rounded-t-[var(--radius-card)] border-b border-slate-200 bg-slate-50">
+        <div role="tablist" className="flex overflow-x-auto lg:hidden rounded-t-[var(--radius-card)] border-b border-slate-200 bg-slate-50">
           {tabs.map((k) => {
             const Icon = icons[k];
             return (
@@ -96,59 +89,54 @@ export function SearchBox({ t, visaOptions, tourOptions, departureCities, initia
       ) : tab === "hotels" ? (
         <HotelSearchForm t={t} locale={locale} />
       ) : (
+      // Fields and button on one row from 1024px, like the flight search
       <form onSubmit={submit} className="p-4 sm:p-6" key={tab}>
         {tab === "umrah" && (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            <Field label={t.month}><input name="month" type="month" className="field" /></Field>
-            <Field label={t.nights}>
-              <select name="nights" defaultValue="14" className="field">{["7", "14", "21", "28"].map((n) => <option key={n}>{n}</option>)}</select>
-            </Field>
-            <Field label={t.departureCity}>
-              <select name="city" className="field">{departureCities.map((c) => <option key={c}>{c}</option>)}</select>
-            </Field>
-            <Field label={t.travellers}><input name="travellers" type="number" min={1} defaultValue={2} className="field" /></Field>
-            <Field label={t.hotelStars}>
-              <select name="stars" defaultValue="4-star" className="field"><option>3-star</option><option>4-star</option><option>5-star</option></select>
-            </Field>
+          <div className="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(5,minmax(0,1fr))_auto]">
+            <InputBox label={t.month} name="month" type="month" icon={<CalendarDays className="size-4" />} />
+            <SelectBox label={t.nights} name="nights" defaultValue="14" icon={<Moon className="size-4" />}>
+              {["7", "14", "21", "28"].map((n) => <option key={n}>{n}</option>)}
+            </SelectBox>
+            <SelectBox label={t.departureCity} name="city" icon={<MapPin className="size-4" />}>
+              {departureCities.map((c) => <option key={c}>{c}</option>)}
+            </SelectBox>
+            <InputBox label={t.travellers} name="travellers" type="number" inputMode="numeric" min={1} max={50} defaultValue={2} icon={<Users className="size-4" />} />
+            <SelectBox label={t.hotelStars} name="stars" defaultValue="4-star" icon={<Star className="size-4" />}>
+              <option>3-star</option><option>4-star</option><option>5-star</option>
+            </SelectBox>
+            <SubmitButton label={submitLabel} />
           </div>
         )}
 
-
         {tab === "visa" && (
-          <div className="grid gap-3 sm:max-w-md">
-            <Field label={t.country}>
-              <select name="country" className="field">{visaOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
-            </Field>
+          <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,28rem)_auto] lg:justify-start">
+            <SelectBox label={t.country} name="country" icon={<Stamp className="size-4" />}>
+              {visaOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+            </SelectBox>
+            <SubmitButton label={submitLabel} />
           </div>
         )}
 
         {tab === "tours" && (
-          <div className="grid gap-3 sm:grid-cols-3">
-            <Field label={t.destination}>
-              <select name="destination" className="field">{tourOptions.map((o) => <option key={o}>{o}</option>)}</select>
-            </Field>
-            <Field label={t.month}><input name="month" type="month" className="field" /></Field>
-            <Field label={t.travellers}><input name="travellers" type="number" min={1} defaultValue={2} className="field" /></Field>
+          <div className="grid items-start gap-3 sm:grid-cols-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
+            <SelectBox label={t.destination} name="destination" icon={<Map className="size-4" />}>
+              {tourOptions.map((o) => <option key={o}>{o}</option>)}
+            </SelectBox>
+            <InputBox label={t.month} name="month" type="month" icon={<CalendarDays className="size-4" />} />
+            <InputBox label={t.travellers} name="travellers" type="number" inputMode="numeric" min={1} max={50} defaultValue={2} icon={<Users className="size-4" />} />
+            <SubmitButton label={submitLabel} />
           </div>
         )}
-
-        <div className="mt-5 flex flex-wrap items-center gap-3">
-          <button type="submit" className={tab === "visa" ? "btn-primary" : "btn-wa"}>
-            {tab === "visa" ? null : <WhatsAppIcon />} {submitLabel}
-          </button>
-          {tab !== "visa" ? <span className="text-xs text-slate-500">{t.opensWhatsapp}</span> : null}
-        </div>
       </form>
       )}
     </div>
   );
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function SubmitButton({ label }: { label: string }) {
   return (
-    <label className="block">
-      <span className="label">{label}</span>
-      {children}
-    </label>
+    <button type="submit" className={`${searchButton} sm:col-span-full lg:col-span-1`}>
+      {label} <ArrowRight className="btn-arrow size-5" aria-hidden />
+    </button>
   );
 }

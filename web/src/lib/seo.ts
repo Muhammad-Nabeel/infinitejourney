@@ -176,30 +176,57 @@ export function breadcrumbSchema(items: { name: string; path: string }[]) {
   };
 }
 
-/** Product + Offer for packages. Only emits an Offer when there is a real price. */
-export function productSchema(p: { name: string; description: string; image?: string; path: string; pricePKR: number | null }) {
+/**
+ * TouristTrip for Umrah, Hajj and tour packages, provided by the agency (/#agency).
+ * An Offer only when there is a real price; the itinerary only when the package lists its days.
+ * (Product without a price, rating or reviews is an invalid item in Search Console.)
+ */
+export function tripSchema(p: { name: string; description: string; image?: string; path: string; pricePKR: number | null; itinerary?: { title: string; text: string }[] }) {
   return {
     "@context": "https://schema.org",
-    "@type": "Product",
+    "@type": "TouristTrip",
     name: p.name,
     description: p.description,
-    image: p.image ? abs(p.image) : undefined,
-    brand: { "@type": "Brand", name: site.name },
+    url: abs(p.path),
+    ...(p.image ? { image: absImage(p.image) } : {}),
+    provider: { "@id": `${site.url}/#agency` },
     ...(p.pricePKR
       ? { offers: { "@type": "Offer", priceCurrency: "PKR", price: p.pricePKR, availability: "https://schema.org/InStock", url: abs(p.path) } }
+      : {}),
+    ...(p.itinerary?.length
+      ? {
+          itinerary: {
+            "@type": "ItemList",
+            itemListElement: p.itinerary.map((d, i) => ({ "@type": "ListItem", position: i + 1, name: d.title, description: d.text })),
+          },
+        }
       : {}),
   };
 }
 
+/** One per page, site-wide: the site itself, published by the agency (/#agency). */
+export function websiteSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${site.url}/#website`,
+    name: site.name,
+    url: site.url,
+    inLanguage: "en",
+    publisher: { "@id": `${site.url}/#agency` },
+  };
+}
+
+/** BlogPosting. A post by "Infinite Journey team" is authored by the agency; any other author name is a Person. */
 export function articleSchema(a: { title: string; description: string; date: string; updated?: string; author: string; image: string; path: string }) {
   return {
     "@context": "https://schema.org",
-    "@type": "Article",
+    "@type": "BlogPosting",
     headline: a.title,
     description: a.description,
     datePublished: a.date,
     dateModified: a.updated ?? a.date,
-    author: { "@type": "Organization", name: a.author },
+    author: a.author.startsWith(site.name) ? { "@type": "Organization", name: a.author, url: site.url } : { "@type": "Person", name: a.author },
     publisher: { "@type": "Organization", name: site.name, logo: { "@type": "ImageObject", url: abs("/images/logo-og.jpg") } },
     image: abs(a.image),
     mainEntityOfPage: abs(a.path),

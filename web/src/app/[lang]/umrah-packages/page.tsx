@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { href } from "@/lib/i18n";
-import { seoMeta, productSchema } from "@/lib/seo";
+import { seoMeta, tripSchema } from "@/lib/seo";
 import { umrahPages, umrahTiers } from "@/data/umrah";
 import { UmrahQuote } from "@/components/UmrahQuote";
 import { Breadcrumbs, Faq, JsonLd, PageHero } from "@/components/ui";
@@ -28,7 +28,7 @@ export default async function UmrahPage() {
 
   return (
     <>
-      <JsonLd data={umrahTiers.map((tier) => productSchema({ name: `${tier.name} Umrah package (${tier.stars}-star, ${tier.nights} nights)`, description: `${tier.distance}. Includes ${tier.includes.join(", ")}.`, image: "/images/umrah.jpg", path: `/umrah-packages/${tier.slug}`, pricePKR: tier.fromPKR }))} />
+      <JsonLd data={umrahTiers.map((tier) => tripSchema({ name: `${tier.name} Umrah package (${tier.stars}-star, ${tier.nights} nights)`, description: `${tier.distance}. Includes ${tier.includes.join(", ")}.`, image: "/images/umrah.jpg", path: `/umrah-packages/${tier.slug}`, pricePKR: tier.fromPKR }))} />
       <Breadcrumbs locale={locale} items={[{ name: t.common.home, path: "/" }, { name: t.nav.umrah, path: "/umrah-packages" }]} />
       <PageHero {...await getBanner("umrah")}>
         <a href="#quote" className="btn-primary">{t.common.getQuote}</a>

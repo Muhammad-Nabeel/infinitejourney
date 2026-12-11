@@ -13,3 +13,32 @@ export function FieldError({ id, message }: { id: string; message?: string }) {
     </p>
   );
 }
+
+/** The submit button at the end of a search row, as tall as the field boxes beside it. */
+export const searchButton = "btn-primary w-full whitespace-nowrap px-7 lg:h-[3.625rem] lg:w-auto";
+
+/** A native select dressed as a field box. */
+export function SelectBox({ label, icon, children, ...props }: { label: string; icon?: React.ReactNode } & React.ComponentProps<"select">) {
+  return (
+    <label className={`${boxClass} ${boxBorder()}`}>
+      <span className={boxLabel}>{label}</span>
+      <span className="flex items-center gap-2">
+        {icon ? <span className="shrink-0 text-slate-500" aria-hidden>{icon}</span> : null}
+        <select {...props} className={`${boxInput} -ms-1 cursor-pointer`}>{children}</select>
+      </span>
+    </label>
+  );
+}
+
+/** A native input (month, number) dressed as a field box. */
+export function InputBox({ label, icon, ...props }: { label: string; icon?: React.ReactNode } & React.ComponentProps<"input">) {
+  return (
+    <label className={`${boxClass} ${boxBorder()}`}>
+      <span className={boxLabel}>{label}</span>
+      <span className="flex items-center gap-2">
+        {icon ? <span className="shrink-0 text-slate-500" aria-hidden>{icon}</span> : null}
+        <input {...props} className={boxInput} />
+      </span>
+    </label>
+  );
+}

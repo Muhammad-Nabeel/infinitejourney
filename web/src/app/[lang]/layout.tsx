@@ -5,7 +5,7 @@ import "../globals.css";
 import { dir, hasLocale, locales } from "@/lib/i18n";
 import { getDictionary } from "@/lib/dictionaries";
 import { site } from "@/lib/site";
-import { travelAgencySchema } from "@/lib/seo";
+import { travelAgencySchema, websiteSchema } from "@/lib/seo";
 import { TopBar, Header, Footer } from "@/components/Chrome";
 import { WhatsAppFloat } from "@/components/client/WhatsAppFloat";
 import { Analytics } from "@/components/client/Analytics";
@@ -21,7 +21,7 @@ import { getSeo } from "@/lib/seo-settings";
 import { ContactProvider } from "@/components/client/ContactProvider";
 
 const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-poppins", display: "swap" });
-const nastaliq = Noto_Nastaliq_Urdu({ subsets: ["arabic"], weight: ["400", "700"], variable: "--font-nastaliq", display: "swap" });
+const nastaliq = Noto_Nastaliq_Urdu({ subsets: ["arabic"], weight: ["400", "700"], variable: "--font-nastaliq", display: "swap", preload: false }); // 239 KB: not preloaded on English pages
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -55,6 +55,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <RatesProvider rates={business.currency.rates}>
         <ContactProvider whatsapp={contact.whatsapp}>
         <JsonLd data={travelAgencySchema(contact, seo.organization, g ? { value: g.rating, count: g.count } : null)} />
+        <JsonLd data={websiteSchema()} />
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3">Skip to content</a>
         <TopBar t={t} locale={lang} contact={contact} />
         <Header t={t} locale={lang} brand={brand} />
