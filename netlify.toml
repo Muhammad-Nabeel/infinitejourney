@@ -8,6 +8,10 @@
 
 [build.environment]
   NODE_VERSION = "22"
+  # Netlify's secret scanner fails the deploy when a "secret" env value appears in the build output.
+  # These are public by design: the project URLs end up in every uploaded image's URL.
+  # Real keys are still scanned.
+  SECRETS_SCAN_OMIT_KEYS = "SUPABASE_STORAGE_PUBLIC_URL,SUPABASE_STORAGE_URL,SUPABASE_URL"
 
 # Netlify's Next.js runtime (server rendering, API routes, proxy, images).
 # Declared explicitly: without it Netlify publishes the raw .next folder and every page 404s.

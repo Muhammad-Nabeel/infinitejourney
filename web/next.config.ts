@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { STORAGE_BUCKET } from "./src/lib/storage/bucket";
 
 /**
  * 301/308 redirects from the old HTML site, so Google rankings carry over.
@@ -30,7 +31,7 @@ function uploadHosts(): string[] {
   const sb = (e.SUPABASE_STORAGE_URL || e.SUPABASE_URL)?.replace(/\/+$/, "");
   return [
     e.SUPABASE_STORAGE_PUBLIC_URL,
-    sb && e.SUPABASE_STORAGE_BUCKET ? `${sb}/storage/v1/object/public/${e.SUPABASE_STORAGE_BUCKET}` : "",
+    sb ? `${sb}/storage/v1/object/public/${STORAGE_BUCKET}` : "",
   ]
     .filter((u): u is string => Boolean(u))
     .map((u) => u.replace(/\/+$/, ""));

@@ -15,8 +15,8 @@ export default async function MediaPage() {
       <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
         <h1 className="text-2xl font-bold text-navy-900">Media Library</h1>
         <p className="mt-4 rounded-xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200">
-          Supabase Storage is not connected. Set <code>SUPABASE_URL</code>, <code>SUPABASE_SERVICE_ROLE_KEY</code> and <code>SUPABASE_STORAGE_BUCKET</code>{" "}
-          (see <code>web/.env.example</code>), create the bucket with <code>web/supabase/storage.sql</code>, then redeploy.
+          Supabase Storage is not connected. Set <code>SUPABASE_URL</code> and <code>SUPABASE_SERVICE_ROLE_KEY</code>{" "}
+          (see <code>web/.env.example</code>), create the <code>media</code> bucket with <code>web/supabase/storage.sql</code>, then redeploy.
         </p>
       </div>
     );

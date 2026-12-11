@@ -17,7 +17,7 @@ import { deleteFromStorage, isStorageConfigured, listStorageObjects, uploadToSto
  */
 
 type Result<T = object> = ({ ok: true } & T) | { ok: false; error: string };
-const notConfigured = { ok: false as const, error: "Supabase Storage is not connected. Set SUPABASE_STORAGE_BUCKET and the Supabase URL and key (see web/.env.example)." };
+const notConfigured = { ok: false as const, error: "Supabase Storage is not connected. Set the Supabase URL and key (see web/.env.example)." };
 const message = (e: unknown) => (e instanceof Error ? e.message : "Something went wrong.");
 
 /** Every file, or one folder's, newest first. */
