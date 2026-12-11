@@ -1,11 +1,9 @@
 import "server-only";
-import { envAdminLogin } from "./admin-auth";
-import { verifyPassword } from "./password";
+import { hashPassword, verifyPassword } from "./password";
 
 /*
- * Admin accounts in the Supabase table users (supabase/schema.sql), checked at sign-in.
- * ADMIN_USER / ADMIN_PASSWORD from env still work as a fallback account, so the site can be
- * reached when Supabase is not set up or cannot be reached.
+ * Admin accounts in the Supabase table users (supabase/schema.sql), the only place they are kept:
+ * no admin username or password in env or code. Add one or change a password with scripts/set-admin-user.mts.
  */
 const sbUrl = process.env.SUPABASE_URL;
 const sbKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -22,15 +20,19 @@ async function findUser(username: string): Promise<UserRow | null> {
   return rows[0] ?? null;
 }
 
-/** True when the username and password belong to an admin. */
+// Checked when the username does not exist, so an unknown user takes as long as a wrong password.
+let dummyHash: Promise<string> | undefined;
+
+/**
+ * True when the username and password belong to an admin.
+ * Throws when the users table cannot be read (Supabase not set up or unreachable).
+ */
 export async function checkAdminLogin(username: string, password: string) {
-  if (sbUrl && sbKey && username) {
-    try {
-      const user = await findUser(username);
-      if (user) return user.role === "admin" && (await verifyPassword(password, user.password_hash));
-    } catch (e) {
-      console.error("Admin sign-in: users table unavailable, trying the env account.", e);
-    }
+  if (!username || !password) return false;
+  const user = await findUser(username);
+  if (!user) {
+    await verifyPassword(password, await (dummyHash ??= hashPassword("no-such-user")));
+    return false;
   }
-  return envAdminLogin(username, password);
+  return user.role === "admin" && (await verifyPassword(password, user.password_hash));
 }
