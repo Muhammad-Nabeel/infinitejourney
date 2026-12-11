@@ -1,0 +1,2 @@
+# Output of a local "netlify build" (here and in web/). It can hold a copy of web/.env.local.
+.netlify/
