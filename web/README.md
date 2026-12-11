@@ -52,7 +52,7 @@ The `src/data` files have the same shape as CMS tables, so moving them into Sani
 Every search box, quote form and WhatsApp button does two things: it opens WhatsApp with the details already typed, and it logs a **lead** with the page it came from (`POST /api/leads`).
 - Leads are stored in **Supabase** when `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are set; run `supabase/schema.sql` once to create the table. Otherwise they go to `.data/leads.json`, which works on a VPS but **not on Vercel**.
 - Staff get an email for each lead when `RESEND_API_KEY` and `LEAD_ALERT_EMAIL` are set.
-- `/admin/leads` lists leads with status (new → quoted → booked → travelled / lost) and shows which pages bring bookings. Set `ADMIN_USER` and `ADMIN_PASSWORD` to enable it.
+- `/admin/leads` lists leads with status (new → quoted → booked → travelled / lost) and shows which pages bring bookings. Sign in with an account from the Supabase `users` table; add one with `scripts/set-admin-user.mts`.
 
 ## Settings (environment variables)
 
