@@ -1,4 +1,5 @@
 import "server-only";
+import { STORAGE_BUCKET } from "./bucket";
 
 /*
  * Supabase Storage: image uploads for the admin (logos, banners, media library).
@@ -8,7 +9,6 @@ import "server-only";
  *
  * Env (see .env.example):
  *   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY   the project, as used for leads and site_settings
- *   SUPABASE_STORAGE_BUCKET                   a PUBLIC bucket, created by supabase/storage.sql (e.g. "media")
  *   SUPABASE_STORAGE_PUBLIC_URL               optional: a CDN / custom domain in front of the bucket, no trailing slash
  *   SUPABASE_STORAGE_URL, SUPABASE_STORAGE_KEY optional: a different project for storage only. Local Docker has no
  *                                             Storage service, so set these to the live project to test uploads locally.
@@ -19,13 +19,13 @@ import "server-only";
 
 const sbUrl = (process.env.SUPABASE_STORAGE_URL || process.env.SUPABASE_URL)?.replace(/\/+$/, "");
 const sbKey = process.env.SUPABASE_STORAGE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
-const bucket = process.env.SUPABASE_STORAGE_BUCKET;
+const bucket = STORAGE_BUCKET; // "media", see ./bucket.ts
 const publicBase = (
-  process.env.SUPABASE_STORAGE_PUBLIC_URL || (sbUrl && bucket ? `${sbUrl}/storage/v1/object/public/${bucket}` : "")
+  process.env.SUPABASE_STORAGE_PUBLIC_URL || (sbUrl ? `${sbUrl}/storage/v1/object/public/${bucket}` : "")
 ).replace(/\/+$/, "");
 
 export function isStorageConfigured(): boolean {
-  return Boolean(sbUrl && sbKey && bucket);
+  return Boolean(sbUrl && sbKey);
 }
 
 export type StorageObject = { key: string; size: number; contentType: string; lastModified: string; url: string };
@@ -35,7 +35,7 @@ const objectUrl = (key: string) => `${sbUrl}/storage/v1/object/${bucket}/${encod
 
 function auth(): Record<string, string> {
   if (!isStorageConfigured()) {
-    throw new Error("Supabase Storage is not configured: set SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY and SUPABASE_STORAGE_BUCKET.");
+    throw new Error("Supabase Storage is not configured: set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.");
   }
   return { apikey: sbKey!, Authorization: `Bearer ${sbKey}` };
 }
