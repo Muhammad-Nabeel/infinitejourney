@@ -6,7 +6,8 @@ import { createContext, useContext, useSyncExternalStore } from "react";
 
 /* ---------- Language switch: same page in the other language ---------- */
 export function LangSwitch({ label }: { label: string }) {
-  const pathname = usePathname() || "/";
+  // While pages are prerendered, the path is the internal one the proxy rewrote to (/en/visa); the public URL is /visa.
+  const pathname = (usePathname() || "/").replace(/^\/en(?=\/|$)/, "") || "/";
   const isUr = pathname === "/ur" || pathname.startsWith("/ur/");
   const target = isUr ? pathname.replace(/^\/ur/, "") || "/" : pathname === "/" ? "/ur" : `/ur${pathname}`;
   return (

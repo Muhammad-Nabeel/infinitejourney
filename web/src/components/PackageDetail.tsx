@@ -2,7 +2,7 @@ import Link from "next/link";
 import { BedDouble, CalendarDays, Check, Moon, Phone, Sun, X } from "lucide-react";
 import type { Dictionary } from "@/lib/dictionaries/en";
 import { href, type Locale } from "@/lib/i18n";
-import { productSchema } from "@/lib/seo";
+import { tripSchema } from "@/lib/seo";
 import type { PackageView } from "@/lib/packages";
 import { PackageEnquiry } from "./client/PackageEnquiry";
 import { Price } from "./client/switchers";
@@ -35,7 +35,7 @@ export async function PackageDetail({ p, t, locale, related }: { p: PackageView;
 
   return (
     <>
-      <JsonLd data={productSchema({ name: `${p.name} package`, description: p.summary, image: p.images[0], path: p.path, pricePKR: p.fromPKR })} />
+      <JsonLd data={tripSchema({ name: `${p.name} package`, description: p.summary, image: p.images[0], path: p.path, pricePKR: p.fromPKR, itinerary: p.itinerary })} />
       <Breadcrumbs locale={locale} items={[{ name: t.common.home, path: "/" }, p.section, { name: p.name, path: p.path }]} />
 
       <header className="container-page pt-6 pb-6">

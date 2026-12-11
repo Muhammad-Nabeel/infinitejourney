@@ -77,3 +77,6 @@ export const routePath = (r: Route) => `/flights/${routeSlug(r)}`;
 /** Cities that have hub pages (/flights/from-x, /flights/to-x) */
 export const fromHubs = (): City[] => [...new Set(routes.map((r) => r.from))].map((s) => cityBySlug(s)!);
 export const toHubs = (): City[] => [...new Set(routes.map((r) => r.to))].map((s) => cityBySlug(s)!);
+
+/** Plan: no thin pages in Google. A hub is indexed (and in the sitemap) only when it lists at least 3 routes. */
+export const hubIndexable = (routeCount: number) => routeCount >= 3;

@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { abs } from "@/lib/seo";
 import { href, isTranslated, locales } from "@/lib/i18n";
-import { routes, routeSlug } from "@/data/routes";
+import { routes, routeSlug, routesFrom, routesTo } from "@/data/routes";
 import { airlines } from "@/data/airlines";
 import { hajjPackage, umrahPages, umrahTiers } from "@/data/umrah";
 import { visas } from "@/data/visas";
@@ -9,7 +9,7 @@ import { tours, tourHref } from "@/data/tours";
 import { posts } from "@/data/blog";
 import { policies } from "@/data/policies";
 import { toolList } from "@/components/sections";
-import { fromHubs, toHubs } from "@/lib/route-helpers";
+import { fromHubs, hubIndexable, toHubs } from "@/lib/route-helpers";
 import { getSitePages } from "@/lib/site-pages";
 
 /** Every indexable page in English, plus its Urdu version once translated, with hreflang alternates. New data rows appear automatically. */
@@ -33,8 +33,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...umrahPages.map((p) => ({ path: `/umrah-packages/${p.slug}`, priority: 0.85 })),
     // Route pages only once they have a hand-written intro (others are noindex)
     ...routes.filter((r) => r.intro?.length).map((r) => ({ path: `/flights/${routeSlug(r)}`, priority: 0.8 })),
-    ...fromHubs().map((c) => ({ path: `/flights/from-${c.slug}`, priority: 0.6 })),
-    ...toHubs().map((c) => ({ path: `/flights/to-${c.slug}`, priority: 0.6 })),
+    // City hubs only once they list 3+ routes (others are noindex)
+    ...fromHubs().filter((c) => hubIndexable(routesFrom(c.slug).length)).map((c) => ({ path: `/flights/from-${c.slug}`, priority: 0.6 })),
+    ...toHubs().filter((c) => hubIndexable(routesTo(c.slug).length)).map((c) => ({ path: `/flights/to-${c.slug}`, priority: 0.6 })),
     ...airlines.filter((a) => routes.some((r) => r.airlines.includes(a.iata))).map((a) => ({ path: `/airlines/${a.slug}`, priority: 0.5 })),
     // Visa pages and blog posts: the date shown on the page.
     ...visas.map((v) => ({ path: `/visa/${v.slug}`, priority: 0.8, lastModified: new Date(`${v.updated}T00:00:00Z`) })),

@@ -8,7 +8,7 @@ import { searchOptions } from "@/lib/search-props";
 import { waLink } from "@/lib/whatsapp";
 import { routes, routeBySlug, routeSlug, routesFrom, routesTo } from "@/data/routes";
 import { cityBySlug } from "@/data/places";
-import { routeName, routePath, routeView, fromHubs, toHubs } from "@/lib/route-helpers";
+import { routeName, routePath, routeView, fromHubs, toHubs, hubIndexable } from "@/lib/route-helpers";
 import { SearchBox } from "@/components/client/SearchBox";
 import { Price } from "@/components/client/switchers";
 import { Breadcrumbs, Faq, PageHero, RelatedLinks } from "@/components/ui";
@@ -56,7 +56,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/flights/[s
     });
   }
   const label = r.type === "from" ? `Flights from ${r.city.name}` : `Flights to ${r.city.name}`;
-  return pageMeta({ locale, path: `/flights/${slug}`, title: `${label}: Routes & Airlines`, description: `${label}: ${r.list.length === 1 ? "1 route and the airlines that fly it" : `${r.list.length} routes and the airlines that fly them`}. Compare flight times and baggage, and get today's fare on WhatsApp from Infinite Journey.` });
+  return pageMeta({ locale, path: `/flights/${slug}`, title: `${label}: Routes & Airlines`, description: `${label}: ${r.list.length === 1 ? "1 route and the airlines that fly it" : `${r.list.length} routes and the airlines that fly them`}. Compare flight times and baggage, and get today's fare on WhatsApp from Infinite Journey.`, noindex: !hubIndexable(r.list.length) });
 }
 
 export default async function FlightPage({ params }: PageProps<"/[lang]/flights/[slug]">) {
