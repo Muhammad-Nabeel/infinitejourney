@@ -2,10 +2,13 @@ import "server-only";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { site } from "./site";
+import { readSetting, siteSettingsConfigured, writeSetting } from "./site-settings";
 
 /*
  * Platform settings edited at /admin/settings. One JSON document.
- * Storage: Netlify Blobs when running on Netlify, otherwise .data/settings.json (local dev or a VPS).
+ * Storage: the Supabase site_settings row 'platform' when Supabase is connected, otherwise .data/settings.json
+ * (local dev without a database). Not Netlify Blobs: on the live site a Blobs read hung until the function timed out,
+ * so /admin never loaded after sign-in.
  *
  * Secret fields (client secrets, SMTP password, Turnstile secret) are stored here but never sent
  * to the browser: the admin page only shows whether one is saved. See publicView().
@@ -106,15 +109,6 @@ export const defaultSettings: Settings = {
 const file = path.join(process.cwd(), ".data", "settings.json");
 const KEY = "platform";
 
-async function blobStore() {
-  try {
-    const { getStore } = await import("@netlify/blobs");
-    return getStore({ name: "settings", consistency: "strong" });
-  } catch {
-    return null; // not on Netlify
-  }
-}
-
 /** Fills in any keys added since the settings were last saved. */
 function withDefaults(saved: Partial<Settings> | null): Settings {
   const out = structuredClone(defaultSettings) as Record<string, unknown>;
@@ -126,14 +120,8 @@ function withDefaults(saved: Partial<Settings> | null): Settings {
 }
 
 export async function getSettings(): Promise<Settings> {
-  const store = await blobStore();
-  if (store) {
-    try {
-      return withDefaults((await store.get(KEY, { type: "json" })) as Partial<Settings> | null);
-    } catch {
-      // Blobs context missing at runtime (e.g. `next start` locally): fall through to the file.
-    }
-  }
+  // A database error gives the defaults: the admin dashboard must still open.
+  if (siteSettingsConfigured) return withDefaults(await readSetting<Settings>(KEY, { fresh: true }));
   try {
     return withDefaults(JSON.parse(await fs.readFile(file, "utf8")));
   } catch {
@@ -143,16 +131,12 @@ export async function getSettings(): Promise<Settings> {
 
 /** Replaces one area of the settings and saves the whole document. */
 export async function saveSettings<K extends Exclude<keyof Settings, "updatedAt">>(area: K, value: Settings[K]) {
-  const current = await getSettings();
+  // Strict read: if the database cannot be read, fail rather than overwrite the other areas with defaults.
+  const current = siteSettingsConfigured ? withDefaults(await readSetting<Settings>(KEY, { strict: true })) : await getSettings();
   const next: Settings = { ...current, [area]: value, updatedAt: new Date().toISOString() };
-  const store = await blobStore();
-  if (store) {
-    try {
-      await store.setJSON(KEY, next);
-      return next;
-    } catch {
-      // fall through to the file
-    }
+  if (siteSettingsConfigured) {
+    await writeSetting(KEY, next);
+    return next;
   }
   await fs.mkdir(path.dirname(file), { recursive: true });
   await fs.writeFile(file, JSON.stringify(next, null, 2), "utf8");

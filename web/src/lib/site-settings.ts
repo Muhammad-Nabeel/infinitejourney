@@ -19,8 +19,9 @@ export const settingTag = (key: string) => `site-settings-${key}`;
  * (callers then use their code defaults: the site never fails because of this).
  * The admin form passes fresh: true to see what is stored right now.
  */
-export async function readSetting<T>(key: string, { fresh = false } = {}): Promise<Partial<T> | null> {
+export async function readSetting<T>(key: string, { fresh = false, strict = false } = {}): Promise<Partial<T> | null> {
   if (!siteSettingsConfigured) return null;
+  if (strict) return fetchSetting<T>(key, true, true);
   if (fresh || !isBuild) return fetchSetting<T>(key, fresh);
   // `next build` renders ~300 pages, each reading the same few rows. A failed read is not kept in the
   // data cache, so without this every page would ask (and wait) again: once per key per build worker.
@@ -34,7 +35,8 @@ const buildReads = new Map<string, Promise<unknown>>();
 /** A slow or unreachable database must never stall a page: Netlify fails the build after 60 s per page. */
 const TIMEOUT_MS = 8000;
 
-async function fetchSetting<T>(key: string, fresh: boolean): Promise<Partial<T> | null> {
+/** strict: throw instead of returning null when the database cannot be read (before a save that merges into it). */
+async function fetchSetting<T>(key: string, fresh: boolean, strict = false): Promise<Partial<T> | null> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     const read = (async () => {
@@ -51,6 +53,7 @@ async function fetchSetting<T>(key: string, fresh: boolean): Promise<Partial<T> 
     });
     return await Promise.race([read, timeout]);
   } catch (e) {
+    if (strict) throw e;
     console.error(`Site settings "${key}": using defaults.`, e instanceof Error ? e.message : e);
     return null;
   } finally {
