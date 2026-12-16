@@ -9,18 +9,31 @@
   --color-brand: #1e88e5;
   --color-brand-dark: #1565c0;
   --color-sand: #f6f3ee;
-  --color-wa: #25d366;
+  --color-wa: #25d366; /* WhatsApp's brand green: WhatsApp buttons */
+  --color-wa-hover: #1fbe5b;
+  --color-wa-ink: #111b21; /* WhatsApp's near-black: text on wa = 8.8:1 (white on wa would be 2:1) */
   --color-wa-dark: #0f7a41; /* white text on this = 5.3:1 */
   /* Sky blue from the logo's globe, for prices and primary buttons.
      #0f7cc0 is a slightly deeper shade of the logo's #1a88cc so white button text stays readable (4.5:1). */
   --color-accent: #0f7cc0;
   --color-accent-bright: #1a88cc;
   --color-accent-soft: #e8f4fc;
+  /* The logo's navy (its "INFINITE JOURNEY" lettering): selected trip type and the active header service. */
+  --color-logo-navy: #003a6c;
 
   --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
   --font-urdu: var(--font-nastaliq), var(--font-poppins), serif;
 
   --radius-card: 1.25rem;
+
+  /* Redesign (docs/FRONTEND_REDESIGN_PLAN.md §1): night bands and the horizon gradient from the original site.
+     Contrast (WCAG AA, checked): horizon-to on night 9.3:1, horizon-from on night 5.7:1, night text on either
+     gradient stop ≥ 5.7:1. White text on the gradient is only 3.2:1, so gradient buttons use night text.
+     accent on sand is 4.07:1 (fails), so text on sand uses brand-dark (5.2:1). */
+  --color-night: #00142a;
+  --color-horizon-from: #1e90ff;
+  --color-horizon-to: #00c6ff;
+  --shadow-lift: 0 12px 32px -12px rgb(0 31 63 / 0.35);
 }
 
 html {
@@ -50,29 +63,28 @@ html[lang="ur"] :where(h1, h2, h3) {
   .card {
     @apply rounded-[var(--radius-card)] border border-slate-200 bg-white shadow-sm;
   }
-  /* Buttons brighten on hover; an arrow inside (.btn-arrow) moves forward. */
+  /* Every button on the site looks like "Get fares" (decided Dec 16, 2026): the logo's sky blue (accent) with white
+     text (4.5:1), a pill. The class names only say what a button does (WhatsApp, secondary, header call to action).
+     The one exception is WhatsApp: its buttons use WhatsApp's own green (.btn-wa below, decided Dec 16, 2026).
+     Buttons brighten on hover; an arrow inside (.btn-arrow) moves forward. */
   .btn-primary,
   .btn-accent,
   .btn-wa,
-  .btn-outline {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 font-semibold transition duration-200 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60;
+  .btn-outline,
+  .btn-horizon {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-accent px-5 py-3 font-semibold text-white shadow-sm transition duration-200 hover:bg-accent-bright hover:shadow-md hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60;
   }
-  .btn-primary {
-    @apply bg-accent text-white shadow-sm hover:bg-accent-bright hover:shadow-md;
-  }
-  .btn-accent {
-    @apply bg-accent text-white shadow-sm hover:bg-accent-bright hover:shadow-md;
-  }
+  /* WhatsApp's brand green with its near-black text and icon (8.8:1). */
   .btn-wa {
-    @apply bg-wa-dark text-white shadow-sm hover:shadow-md;
+    @apply bg-wa text-wa-ink hover:bg-wa-hover hover:brightness-100;
   }
   .btn-arrow {
     @apply transition-transform duration-200;
   }
-  :where(.btn-primary, .btn-accent, .btn-wa, .btn-outline, .link-arrow):hover .btn-arrow {
+  :where(.btn-primary, .btn-accent, .btn-wa, .btn-outline, .btn-horizon, .link-arrow, .link-all):hover .btn-arrow {
     transform: translateX(4px);
   }
-  [dir="rtl"] :where(.btn-primary, .btn-accent, .btn-wa, .btn-outline, .link-arrow):hover .btn-arrow {
+  [dir="rtl"] :where(.btn-primary, .btn-accent, .btn-wa, .btn-outline, .btn-horizon, .link-arrow, .link-all):hover .btn-arrow {
     transform: translateX(-4px) rotate(180deg);
   }
   [dir="rtl"] .btn-arrow {
@@ -94,9 +106,6 @@ html[lang="ur"] :where(h1, h2, h3) {
   .nav-link:focus-visible::after,
   .nav-link[aria-current="page"]::after {
     @apply scale-x-100;
-  }
-  .btn-outline {
-    @apply border border-current hover:bg-navy-900 hover:text-white;
   }
   .field {
     @apply w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-navy-900 placeholder:text-slate-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30;
@@ -124,6 +133,240 @@ html[lang="ur"] :where(h1, h2, h3) {
   }
   .prose-ij a {
     @apply text-brand-dark underline;
+  }
+  /* Blog posts (admin HTML): the rest of the elements the post editor allows (src/lib/blog-html.ts). */
+  .prose-ij h4 {
+    @apply mt-5 mb-2 font-semibold;
+  }
+  .prose-ij ol {
+    @apply mb-4 list-decimal space-y-1 ps-6 text-slate-700;
+  }
+  .prose-ij li > :where(ul, ol) {
+    @apply mt-1 mb-0;
+  }
+  .prose-ij strong,
+  .prose-ij b {
+    @apply font-semibold text-navy-900;
+  }
+  .prose-ij blockquote {
+    @apply my-6 border-s-4 border-brand bg-accent-soft/60 px-5 py-3 text-slate-700 italic;
+  }
+  .prose-ij hr {
+    @apply my-8 border-slate-200;
+  }
+  .prose-ij :where(img) {
+    @apply my-6 h-auto max-w-full rounded-[var(--radius-card)];
+  }
+  .prose-ij figure img {
+    @apply mb-2;
+  }
+  .prose-ij figcaption {
+    @apply mb-6 text-center text-sm text-slate-500;
+  }
+  /* Wide tables scroll sideways on phones instead of breaking the page width. */
+  .prose-ij table {
+    @apply my-6 block max-w-full overflow-x-auto border-collapse text-sm;
+  }
+  .prose-ij th,
+  .prose-ij td {
+    @apply border border-slate-200 px-3 py-2 text-start align-top;
+  }
+  .prose-ij th {
+    @apply bg-sand font-semibold text-navy-900;
+  }
+  .prose-ij :where(pre, code) {
+    @apply rounded bg-slate-100 text-sm;
+  }
+  .prose-ij pre {
+    @apply mb-4 overflow-x-auto p-4;
+  }
+
+  /* ---------- Redesign building blocks (src/components/ij/) ---------- */
+
+  /* Bands: sections alternate night, sand and white. Each sets its own text colours. */
+  .band-night {
+    @apply bg-night text-white;
+  }
+  .band-sand {
+    @apply bg-sand text-navy-900;
+  }
+  .band-white {
+    @apply bg-white text-navy-900;
+  }
+  /* A soft curved top edge that rises into the band above. Absolutely positioned, so it never moves layout (CLS). */
+  .band-curve {
+    @apply relative;
+  }
+  .band-curve::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: -1.5rem;
+    height: 3rem;
+    background: inherit;
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    pointer-events: none;
+  }
+
+  /* Eyebrow above a section's h2: a <p>, never a heading (plan §7 rule 3). */
+  .eyebrow {
+    @apply text-xs font-semibold tracking-[0.18em] text-brand-dark uppercase;
+  }
+  .band-night .eyebrow {
+    @apply text-horizon-to;
+  }
+  .section-sub {
+    @apply mt-2 max-w-2xl text-slate-600;
+  }
+  .band-night .section-sub {
+    @apply text-white/75;
+  }
+  /* Secondary text that stays readable on every band (slate-600 on sand 6.9:1; white/75 on night). */
+  .muted {
+    @apply text-slate-600;
+  }
+  .band-night .muted {
+    @apply text-white/75;
+  }
+  /* "All Umrah packages →": descriptive text, never a bare "View all" (rule 12). */
+  .link-all {
+    @apply inline-flex items-center gap-1.5 font-semibold text-brand-dark underline-offset-4 hover:underline;
+  }
+  .band-night .link-all {
+    @apply text-horizon-to;
+  }
+
+  /* One link per card: the title link covers the whole card (rule 13). The card needs `relative`. */
+  .stretched-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+  }
+  .stretched-link:focus-visible {
+    outline: none;
+  }
+  .stretched-link:focus-visible::after {
+    @apply outline-2 outline-offset-2 outline-brand;
+  }
+
+  /* Photo card: text sits on the photo over a navy scrim. */
+  .card-photo {
+    @apply relative isolate flex flex-col justify-end overflow-hidden rounded-[var(--radius-card)] bg-navy-900 text-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-lift)];
+  }
+  .card-photo:focus-within {
+    @apply -translate-y-1 shadow-[var(--shadow-lift)];
+  }
+
+  /* Boarding-pass card for flight routes: main part, dashed tear line with notches, stub. */
+  .card-pass {
+    @apply relative grid grid-cols-[1fr_auto] overflow-hidden rounded-[var(--radius-card)] border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-brand hover:shadow-[var(--shadow-lift)];
+  }
+  .card-pass-stub {
+    @apply relative flex min-w-14 flex-col items-center justify-center gap-0.5 border-s-2 border-dashed border-slate-300 bg-accent-soft px-3 py-4 text-center;
+  }
+  .card-pass-stub::before,
+  .card-pass-stub::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: calc(-0.6rem - 1px);
+    width: 1.2rem;
+    height: 1.2rem;
+    border-radius: 999px;
+    @apply border border-slate-200 bg-sand;
+  }
+  .card-pass-stub::before {
+    top: -0.6rem;
+  }
+  .card-pass-stub::after {
+    bottom: -0.6rem;
+  }
+  .band-white .card-pass-stub::before,
+  .band-white .card-pass-stub::after {
+    @apply bg-white;
+  }
+
+  /* Icon inside an outlined ring: one colour, never pastel tiles. */
+  .icon-ring {
+    @apply inline-flex size-12 shrink-0 items-center justify-center rounded-full border-2 border-brand/30 text-brand-dark;
+  }
+  .band-night .icon-ring {
+    @apply border-white/25 text-horizon-to;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3 py-1 text-sm font-medium text-navy-900;
+  }
+  .band-night .chip {
+    @apply border-white/20 bg-white/10 text-white;
+  }
+
+  /* Frosted panel for the hero search. Solid navy where backdrop-filter is not supported. */
+  .glass-panel {
+    @apply rounded-[var(--radius-card)] border border-white/15 bg-white/10 shadow-[var(--shadow-lift)] backdrop-blur-md;
+  }
+  @supports not (backdrop-filter: blur(1px)) {
+    .glass-panel {
+      background: rgb(0 20 42 / 0.92);
+    }
+  }
+
+  /* Card list: a swipeable row on phones, a grid from sm up. Every card is in the HTML (no carousel JS). */
+  .snap-row {
+    @apply -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:snap-none sm:overflow-visible sm:px-0 sm:pb-0;
+    scrollbar-width: thin;
+    scroll-padding-inline: 1rem;
+  }
+  .snap-row > li {
+    @apply w-[80%] shrink-0 snap-start sm:w-auto;
+  }
+
+  /* Horizon glow along the bottom edge of a night hero. Decorative; absolutely positioned (no layout shift). */
+  .horizon-glow {
+    @apply pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-horizon-to to-transparent;
+    box-shadow: 0 0 24px 4px rgb(0 198 255 / 0.45);
+  }
+
+  /* Promo banner: the horizon gradient with night text (5.7:1 or better on both stops). */
+  .panel-horizon {
+    @apply relative isolate overflow-hidden rounded-[2rem] bg-gradient-to-r from-horizon-from to-horizon-to text-night shadow-[var(--shadow-lift)] rtl:bg-gradient-to-l;
+  }
+}
+
+/* Numbered eyebrows ("01 · Umrah") on pages that opt in with .eyebrow-count. A CSS counter numbers only the sections
+   that are rendered, so a hidden section (no deals, no reviews) never leaves a gap. The number is decoration, not text. */
+.eyebrow-count {
+  counter-reset: ij-section;
+}
+.eyebrow-count .eyebrow::before {
+  counter-increment: ij-section;
+  content: counter(ij-section, decimal-leading-zero) " · ";
+}
+html[lang="ur"] .eyebrow-count .eyebrow::before {
+  content: counter(ij-section, urdu) " · ";
+}
+
+/* Urdu: letter spacing and capitals break Nastaliq joining. */
+html[lang="ur"] .eyebrow {
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* Flight arc: drawn once when its section is revealed (RevealObserver). Static for reduced motion. */
+.flight-arc {
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal="pending"] .flight-arc {
+    clip-path: inset(0 100% 0 0);
+  }
+  [data-reveal="shown"] .flight-arc {
+    clip-path: inset(0 0 0 0);
+    transition: clip-path 1.2s ease-out 0.2s;
+  }
+  [dir="rtl"] [data-reveal="pending"] .flight-arc {
+    clip-path: inset(0 0 0 100%);
   }
 }
 

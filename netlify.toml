@@ -8,10 +8,8 @@
 
 [build.environment]
   NODE_VERSION = "22"
-  # Netlify's secret scanner fails the deploy when a "secret" env value appears in the repo or build output.
-  # These values are not secret: the Supabase project URLs are in every uploaded image's URL.
-  # Real keys are still scanned.
-  SECRETS_SCAN_OMIT_KEYS = "SUPABASE_STORAGE_PUBLIC_URL,SUPABASE_STORAGE_URL,SUPABASE_URL"
+  # On Netlify, mark only real keys as secret (SUPABASE_SERVICE_ROLE_KEY, ADMIN_SESSION_SECRET).
+  # SUPABASE_URL is a plain variable: it is in every uploaded image's URL, so the secret scanner would block deploys.
 
 # Netlify's Next.js runtime (server rendering, API routes, proxy, images).
 # Declared explicitly: without it Netlify publishes the raw .next folder and every page 404s.

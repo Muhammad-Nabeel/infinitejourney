@@ -58,7 +58,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <JsonLd data={websiteSchema()} />
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3">Skip to content</a>
         <TopBar t={t} locale={lang} contact={contact} />
-        <Header t={t} locale={lang} brand={brand} />
+        <Header t={t} locale={lang} brand={brand} contact={contact} />
         <main id="main" className="flex-1">{children}</main>
         <Footer t={t} locale={lang} contact={contact} brand={brand} />
         <WhatsAppFloat label={t.top.whatsapp} />

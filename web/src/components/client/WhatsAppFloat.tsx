@@ -15,7 +15,7 @@ export function WhatsAppFloat({ label }: { label: string }) {
         const msg = `Assalam o Alaikum, I'm on your page "${pageTitle}" and would like more details.\n(${location.href})`;
         enquireOnWhatsApp({ kind: "whatsapp", details: { "Page title": pageTitle } }, waLink(msg));
       }}
-      className="fixed bottom-5 end-5 z-50 hidden items-center gap-2 rounded-full bg-wa-dark px-4 py-3 font-semibold text-white shadow-lg shadow-black/20 transition hover:brightness-110 sm:flex"
+      className="btn-wa fixed bottom-5 end-5 z-50 hidden px-4 py-3 shadow-lg shadow-black/20 sm:flex"
       style={{ marginBottom: "env(safe-area-inset-bottom, 0px)" }}
       aria-label={label}
     >

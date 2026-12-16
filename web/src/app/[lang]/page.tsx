@@ -4,18 +4,19 @@ import { seoMeta } from "@/lib/seo";
 import { searchOptions } from "@/lib/search-props";
 import { getBanner } from "@/lib/page-banners";
 import { isRemoteImage } from "@/lib/image-ref";
-import { SearchBox } from "@/components/client/SearchBox";
-import { Reviews } from "@/components/Reviews";
-import { Faq } from "@/components/ui";
-import { HowToBook, PopularRoutes, ToursGrid, TrustStrip, UmrahTiers } from "@/components/sections";
+import { canOptimizeUpload } from "@/lib/storage/upload-hosts";
 import { getFaqs } from "@/lib/service-faqs";
+import { SearchBox } from "@/components/client/SearchBox";
+import { FaqSection } from "@/components/ij";
+import { AirlineWall, Destinations, HowToBookSteps, LatestGuides, PromoBanner, ReviewsBand, RoutePasses, UmrahLadder, WhyBook } from "@/components/home/HomeSections";
 
 export async function generateMetadata() {
   return seoMeta("home");
 }
 
-// Order (brief): hero + tabbed search → trust strip → Umrah tiers → tours → popular routes
-// → Google reviews → how to book → FAQ → footer.
+// Order (docs/FRONTEND_REDESIGN_PLAN.md §3, EasyTrip's homepage): hero + tabbed search → why book → reviews →
+// destinations → promo (only with a live deal) → Umrah & Hajj → airlines → travel guides, then IJ's own SEO sections:
+// popular routes → how to book → FAQ. Bands alternate night / white / sand.
 export default async function Home() {
   const t = await getDictionary();
   const locale = await getLocale();
@@ -23,29 +24,39 @@ export default async function Home() {
   // Admin edits the English hero text; the Urdu homepage keeps its translation.
   const heroTitle = locale === "en" ? banner.title : t.hero.h1;
   const heroSub = locale === "en" ? banner.sub : t.hero.sub;
+  const props = { t, locale };
 
   return (
     <>
-      {/* One photo, no loader or background video (plan: under 2.5s on 4G) */}
-      <section className="relative isolate z-10 overflow-x-clip bg-navy-900 text-white">
-        {banner.image ? <Image src={banner.image} alt={banner.alt} unoptimized={isRemoteImage(banner.image)} fill priority sizes="100vw" className="-z-10 object-cover opacity-40" /> : null}
-        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-navy-950/70 via-navy-900/60 to-navy-900" />
-        <div className="container-page pt-10 pb-10 sm:pt-20 sm:pb-16">
+      {/* Night-sky hero: one photo, no loader or video (LCP under 2.5 s on 4G); the photo is the page's only high-priority image.
+          An Admin upload is resized for the screen too: served full size, it was the LCP on phones (4.2 s). */}
+      <section className="relative isolate z-10 overflow-x-clip bg-night text-white">
+        {banner.image ? <Image src={banner.image} alt={banner.alt} unoptimized={isRemoteImage(banner.image) && !canOptimizeUpload(banner.image)} fill loading="eager" fetchPriority="high" sizes="100vw" className="-z-10 object-cover opacity-40" /> : null}
+        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-night/75 via-night/55 to-night" />
+        <div className="absolute inset-x-0 bottom-0 -z-10 h-2/3 bg-[radial-gradient(ellipse_at_bottom,rgb(0_198_255/0.22),transparent_65%)]" aria-hidden />
+        <div className="container-page pt-10 pb-12 sm:pt-20 sm:pb-20">
           <h1 className="max-w-3xl text-3xl font-bold tracking-tight sm:text-5xl">{heroTitle}</h1>
           {heroSub ? <p className="mt-4 max-w-2xl text-lg text-white/85">{heroSub}</p> : null}
           <div className="mt-8">
-            <SearchBox t={t.search} locale={locale} {...searchOptions} tabs={["flights", "umrah", "visa", "hotels"]} />
+            <SearchBox t={t.search} locale={locale} {...searchOptions} tabs={["flights"]} />
           </div>
         </div>
+        <span className="horizon-glow" aria-hidden />
       </section>
 
-      <TrustStrip t={t} />
-      <UmrahTiers t={t} locale={locale} />
-      <ToursGrid t={t} locale={locale} />
-      <PopularRoutes t={t} locale={locale} />
-      <Reviews title={t.home.reviewsTitle} />
-      <HowToBook t={t} />
-      <Faq title={t.common.faq} faqs={await getFaqs("flights")} />
+      {/* Numbered eyebrows (01 · Why us …) count only the sections that render. */}
+      <div className="eyebrow-count">
+        <WhyBook {...props} />
+        <ReviewsBand {...props} />
+        <Destinations {...props} />
+        <PromoBanner {...props} />
+        <UmrahLadder {...props} />
+        <AirlineWall {...props} />
+        <LatestGuides {...props} />
+        <RoutePasses {...props} />
+        <HowToBookSteps {...props} />
+        <FaqSection title={t.common.faq} eyebrow={t.home.eyebrow.faq} faqs={await getFaqs("flights")} />
+      </div>
     </>
   );
 }

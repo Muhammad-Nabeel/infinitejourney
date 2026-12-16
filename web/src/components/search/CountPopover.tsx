@@ -76,7 +76,7 @@ export function CountPopover({ id, label, summary, icon, rows, labels, variant =
             </li>
           ))}
         </ul>
-        <button type="button" onClick={() => setOpen(false)} className="mt-2 w-full rounded-full bg-navy-900 py-2 text-sm font-semibold text-white hover:brightness-125">
+        <button type="button" onClick={() => setOpen(false)} className="btn-primary mt-2 w-full py-2 text-sm">
           {labels.done}
         </button>
       </PopoverContent>

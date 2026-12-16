@@ -9,7 +9,7 @@ import { getLocale } from "./dictionaries";
 
 export const abs = (path: string) => `${site.url}${path === "/" ? "" : path}`;
 /** Share images may be full https:// links (admin) or site paths. */
-const absImage = (src: string) => (/^https?:\/\//.test(src) ? src : abs(src));
+export const absImage = (src: string) => (/^https?:\/\//.test(src) ? src : abs(src));
 
 /** Google shows about 60 characters of a title; longer ones get cut or rewritten. */
 export const maxTitleLength = 60;
@@ -102,7 +102,7 @@ export async function pageMeta({ title: short, description, path, locale, image,
  * Metadata for a main page: title and description from Admin → SEO, else the defaults in seo-copy.ts,
  * with {year}, {phone} and {address} filled in.
  */
-export async function seoMeta(key: SeoKey, extra: { image?: string } = {}): Promise<Metadata> {
+export async function seoMeta(key: SeoKey, extra: { image?: string; noindex?: boolean } = {}): Promise<Metadata> {
   const page = seoPages.find((p) => p.key === key)!;
   const [seo, contact, locale] = await Promise.all([getSeo(), getContact(), getLocale()]);
   const saved = seo.pages[key];
@@ -114,6 +114,7 @@ export async function seoMeta(key: SeoKey, extra: { image?: string } = {}): Prom
     title: fillSeo(saved?.title || page.title, tokens),
     description: fillSeo(saved?.description || page.description, tokens),
     image: extra.image,
+    noindex: extra.noindex,
   });
 }
 
@@ -217,18 +218,57 @@ export function websiteSchema() {
   };
 }
 
-/** BlogPosting. A post by "Infinite Journey team" is authored by the agency; any other author name is a Person. */
-export function articleSchema(a: { title: string; description: string; date: string; updated?: string; author: string; image: string; path: string }) {
+/**
+ * BlogPosting, as on EasyTrip (createArticleSchema). A post with no author, or one by "Infinite Journey team",
+ * is authored by the agency (/#agency); any other name is a Person, with the post's author bio as description.
+ */
+export function articleSchema(a: {
+  title: string;
+  description: string;
+  published: string;
+  modified?: string | null;
+  author: string;
+  authorBio?: string;
+  image: string;
+  path: string;
+  section?: string;
+  keywords?: string[];
+}) {
+  const agency = { "@type": "Organization", "@id": `${site.url}/#agency`, name: site.name, url: site.url };
   return {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
-    headline: a.title,
+    "@id": `${abs(a.path)}#article`,
+    headline: a.title.slice(0, 110),
     description: a.description,
-    datePublished: a.date,
-    dateModified: a.updated ?? a.date,
-    author: a.author.startsWith(site.name) ? { "@type": "Organization", name: a.author, url: site.url } : { "@type": "Person", name: a.author },
-    publisher: { "@type": "Organization", name: site.name, logo: { "@type": "ImageObject", url: abs("/images/logo-og.jpg") } },
-    image: abs(a.image),
-    mainEntityOfPage: abs(a.path),
+    datePublished: a.published,
+    dateModified: a.modified ?? a.published,
+    author: !a.author || a.author.startsWith(site.name) ? agency : { "@type": "Person", name: a.author, ...(a.authorBio ? { description: a.authorBio } : {}) },
+    publisher: { ...agency, logo: { "@type": "ImageObject", url: abs("/images/logo-og.jpg") } },
+    ...(a.image ? { image: [absImage(a.image)] } : {}),
+    mainEntityOfPage: { "@type": "WebPage", "@id": abs(a.path) },
+    ...(a.section ? { articleSection: a.section } : {}),
+    ...(a.keywords?.length ? { keywords: a.keywords.join(", ") } : {}),
+    isPartOf: { "@id": `${site.url}/#website` },
+    inLanguage: "en",
+  };
+}
+
+/** A hub page that lists other pages (blog, blog categories): CollectionPage with its list as an ItemList. */
+export function collectionSchema(c: { name: string; description: string; path: string; items: { name: string; path: string }[] }) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": abs(c.path),
+    url: abs(c.path),
+    name: c.name,
+    description: c.description,
+    isPartOf: { "@id": `${site.url}/#website` },
+    inLanguage: "en",
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: c.items.length,
+      itemListElement: c.items.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, url: abs(it.path) })),
+    },
   };
 }

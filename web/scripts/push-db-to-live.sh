@@ -9,6 +9,8 @@
 #   - site_settings: every local row replaces the live row with the same key (local wins).
 #   - leads: local leads are added; leads already on live are never changed or removed.
 #   - users: every local admin account replaces the live one with the same username (password hash and role).
+#   - blog_posts: local posts are added; a post on both replaces the live copy only if the local one was saved later
+#     (updated_at), so a post edited in the live admin is never overwritten by an older local copy.
 # All data goes in one transaction: if anything fails, live is left as it was.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -48,11 +50,23 @@ echo "2/3 Data: local → live"
        on conflict (username) do update set password_hash = excluded.password_hash, role = excluded.role, updated_at = excluded.updated_at;',
       username, password_hash, role, created_at, updated_at)
     from public.users order by username"
+  local_psql -At -c "
+    select format(
+      'insert into public.blog_posts select * from json_populate_record(null::public.blog_posts, %L)
+       on conflict (id) do update set
+         slug = excluded.slug, title = excluded.title, excerpt = excluded.excerpt, content = excluded.content,
+         cover_image = excluded.cover_image, cover_alt = excluded.cover_alt, author = excluded.author,
+         author_bio = excluded.author_bio, category = excluded.category, tags = excluded.tags, status = excluded.status,
+         published_on = excluded.published_on, revised_on = excluded.revised_on, sort_order = excluded.sort_order,
+         seo_title = excluded.seo_title, seo_description = excluded.seo_description, updated_at = excluded.updated_at
+       where excluded.updated_at > public.blog_posts.updated_at;',
+      row_to_json(b))
+    from public.blog_posts b order by created_at"
   echo "commit;"
 } | live_psql -q
 
 echo "3/3 Check"
-count_sql="select (select count(*) from public.site_settings) || ' site_settings, ' || (select count(*) from public.leads) || ' leads, ' || (select count(*) from public.users) || ' users'"
+count_sql="select (select count(*) from public.site_settings) || ' site_settings, ' || (select count(*) from public.leads) || ' leads, ' || (select count(*) from public.users) || ' users, ' || (select count(*) from public.blog_posts) || ' blog_posts'"
 echo "  local: $(local_psql -At -c "$count_sql")"
 echo "  live:  $(live_psql -At -c "$count_sql")"
 mismatch="$(local_psql -At -c "select key || '=' || md5(value::text) from public.site_settings order by key" \

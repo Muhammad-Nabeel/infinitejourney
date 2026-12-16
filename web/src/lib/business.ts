@@ -12,7 +12,7 @@ import { readSetting, settingTag, siteSettingsConfigured, writeSetting } from ".
 export type RateCurrency = "GBP" | "AED" | "SAR";
 
 export type Business = {
-  stats: { yearsInBusiness: number | null; travellersServed: number | null; toursPlanned: number | null; visaSuccessPercent: number | null };
+  stats: { foundedYear: number | null; travellersServed: number | null; toursPlanned: number | null; visaSuccessPercent: number | null };
   licences: { name: string; number: string }[];
   bankAccount: null | { bank: string; title: string; account: string; iban: string };
   /** PKR per 1 unit; `updated` is YYYY-MM-DD. */

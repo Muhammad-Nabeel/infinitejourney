@@ -186,7 +186,7 @@ export function FlightSearchForm({ t, locale, presetFrom = "", presetTo = "" }: 
           {([["oneway", t.oneWay], ["return", t.return], ["multi", t.multiCity]] as const).map(([v, l]) => (
             <label
               key={v}
-              className="cursor-pointer rounded-full border border-slate-300 px-4 py-1.5 text-sm font-semibold text-slate-700 transition-colors hover:border-navy-900 has-[:checked]:border-navy-900 has-[:checked]:bg-navy-900 has-[:checked]:text-white has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand/40"
+              className="cursor-pointer rounded-full border border-slate-300 px-4 py-1.5 text-sm font-semibold text-slate-700 transition-colors hover:border-logo-navy has-[:checked]:border-logo-navy has-[:checked]:bg-logo-navy has-[:checked]:text-white has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand/40"
             >
               <input type="radio" name="trip" value={v} checked={trip === v} onChange={() => chooseTrip(v)} className="sr-only" /> {l}
             </label>

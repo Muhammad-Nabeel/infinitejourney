@@ -4,7 +4,7 @@
  * until the business decides them.
  */
 import { site } from "@/lib/site";
-import type { Block } from "./blog";
+import type { Block } from "@/lib/plain-text";
 
 export type Policy = { slug: string; title: string; description: string; body: Block[] };
 

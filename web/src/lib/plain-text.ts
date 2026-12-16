@@ -1,4 +1,5 @@
-import type { Block } from "@/data/blog";
+/** A block of long text: a heading, a paragraph or a bulleted list (policies, About, plain-format blog posts). */
+export type Block = { h2: string } | { p: string } | { ul: string[] };
 
 /*
  * The plain text format staff write long text in (policies, About):

@@ -9,8 +9,11 @@ export function JsonLd({ data }: { data: object | object[] }) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
 }
 
-/** Image with a branded placeholder when no real photo has been added yet. */
-export function Photo({ src, alt, className = "", sizes = "(max-width: 768px) 100vw, 33vw", priority }: { src: string; alt: string; className?: string; sizes?: string; priority?: boolean }) {
+/**
+ * Image with a branded placeholder when no real photo has been added yet.
+ * `unoptimized`: for admin-entered https:// images (as in PageHero), which may be on any host.
+ */
+export function Photo({ src, alt, className = "", sizes = "(max-width: 768px) 100vw, 33vw", priority, unoptimized }: { src: string; alt: string; className?: string; sizes?: string; priority?: boolean; unoptimized?: boolean }) {
   if (!src) {
     return (
       <div className={`relative flex items-end bg-gradient-to-br from-navy-800 via-navy-700 to-brand p-4 ${className}`} role="img" aria-label={alt}>
@@ -20,7 +23,7 @@ export function Photo({ src, alt, className = "", sizes = "(max-width: 768px) 10
   }
   return (
     <div className={`relative overflow-hidden ${className}`}>
-      <Image src={src} alt={alt} fill sizes={sizes} className="object-cover" priority={priority} />
+      <Image src={src} alt={alt} fill sizes={sizes} className="object-cover" priority={priority} unoptimized={unoptimized} />
     </div>
   );
 }
@@ -43,9 +46,10 @@ export function PageHero({ title, sub, image, alt = "", children }: { title: str
 
 export function Breadcrumbs({ locale, items }: { locale: Locale; items: { name: string; path: string }[] }) {
   return (
-    <nav aria-label="Breadcrumb" className="container-page pt-5 text-sm text-slate-500">
+    // A full-width light-grey bar under the header, with a line above (separating it from the header) and below.
+    <nav aria-label="Breadcrumb" className="border-y border-slate-200 bg-slate-50 text-sm text-slate-500">
       <JsonLd data={breadcrumbSchema(items.map((i) => ({ ...i, path: href(locale, i.path) })))} />
-      <ol className="flex flex-wrap items-center gap-1">
+      <ol className="container-page flex flex-wrap items-center gap-1 py-3">
         {items.map((it, i) => (
           <li key={it.path} className="flex items-center gap-1">
             {i > 0 ? <ChevronRight className="size-3.5 rtl:rotate-180" aria-hidden /> : null}

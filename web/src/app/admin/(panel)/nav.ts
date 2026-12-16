@@ -45,7 +45,7 @@ export const adminNav: { group: string; items: NavItem[] }[] = [
   {
     group: "Content",
     items: [
-      { href: "/admin/blog", label: "Blog", icon: Newspaper, built: false, description: "Blog posts shown on /blog." },
+      { href: "/admin/blog", label: "Blog", icon: Newspaper, built: true },
       { href: "/admin/reviews", label: "Reviews", icon: Star, built: false, description: "Customer reviews and testimonials." },
       { href: "/admin/flight-routes", label: "Flight Routes", icon: Plane, built: false, description: "Flight route pages under /flights." },
       { href: "/admin/airline-partners", label: "Airline Partners", icon: Handshake, built: false, description: "Airlines shown on /airlines." },
