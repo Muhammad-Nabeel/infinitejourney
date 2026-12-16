@@ -108,7 +108,7 @@ html[lang="ur"] :where(h1, h2, h3) {
     @apply scale-x-100;
   }
   .field {
-    @apply w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-navy-900 placeholder:text-slate-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30;
+    @apply w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-navy-900 placeholder:text-slate-500 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30;
   }
   .label {
     @apply mb-1 block text-sm font-medium text-slate-700;

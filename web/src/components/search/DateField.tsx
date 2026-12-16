@@ -58,7 +58,7 @@ export function DateField({ id, label, placeholder, value, onChange, min, error,
             <span className={boxLabel}>{label}</span>
             <span className="flex items-center gap-2">
               <CalendarDays className="size-4 shrink-0 text-slate-500" aria-hidden />
-              <span className={`truncate text-[15px] ${value ? "font-medium text-navy-900" : "text-slate-400"}`}>{value ? formatDate(value) : placeholder}</span>
+              <span className={`truncate text-[15px] ${value ? "font-medium text-navy-900" : "text-slate-500"}`}>{value ? formatDate(value) : placeholder}</span>
             </span>
           </button>
         </PopoverTrigger>
