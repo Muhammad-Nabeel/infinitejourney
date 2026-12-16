@@ -9,7 +9,9 @@
   --color-brand: #1e88e5;
   --color-brand-dark: #1565c0;
   --color-sand: #f6f3ee;
-  --color-wa: #25d366;
+  --color-wa: #25d366; /* WhatsApp's brand green: WhatsApp buttons */
+  --color-wa-hover: #1fbe5b;
+  --color-wa-ink: #111b21; /* WhatsApp's near-black: text on wa = 8.8:1 (white on wa would be 2:1) */
   --color-wa-dark: #0f7a41; /* white text on this = 5.3:1 */
   /* Sky blue from the logo's globe, for prices and primary buttons.
      #0f7cc0 is a slightly deeper shade of the logo's #1a88cc so white button text stays readable (4.5:1). */
@@ -63,6 +65,7 @@ html[lang="ur"] :where(h1, h2, h3) {
   }
   /* Every button on the site looks like "Get fares" (decided Dec 16, 2026): the logo's sky blue (accent) with white
      text (4.5:1), a pill. The class names only say what a button does (WhatsApp, secondary, header call to action).
+     The one exception is WhatsApp: its buttons use WhatsApp's own green (.btn-wa below, decided Dec 16, 2026).
      Buttons brighten on hover; an arrow inside (.btn-arrow) moves forward. */
   .btn-primary,
   .btn-accent,
@@ -70,6 +73,10 @@ html[lang="ur"] :where(h1, h2, h3) {
   .btn-outline,
   .btn-horizon {
     @apply inline-flex items-center justify-center gap-2 rounded-full bg-accent px-5 py-3 font-semibold text-white shadow-sm transition duration-200 hover:bg-accent-bright hover:shadow-md hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60;
+  }
+  /* WhatsApp's brand green with its near-black text and icon (8.8:1). */
+  .btn-wa {
+    @apply bg-wa text-wa-ink hover:bg-wa-hover hover:brightness-100;
   }
   .btn-arrow {
     @apply transition-transform duration-200;

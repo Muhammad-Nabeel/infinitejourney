@@ -3,7 +3,7 @@ const en = {
   otherLang: "اردو",
   top: {
     call: "Call",
-    whatsapp: "WhatsApp us",
+    whatsapp: "WhatsApp",
     currency: "Currency",
   },
   nav: {

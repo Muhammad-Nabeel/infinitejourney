@@ -7,7 +7,7 @@ const ur: Dictionary = {
   otherLang: "English",
   top: {
     call: "کال کریں",
-    whatsapp: "واٹس ایپ کریں",
+    whatsapp: "واٹس ایپ",
     currency: "کرنسی",
   },
   nav: {
