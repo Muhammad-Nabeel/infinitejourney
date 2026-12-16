@@ -453,7 +453,7 @@ function Editor({
             wide
             label="About the author"
             count={<Count n={d.author_bio.trim().length} max={blogLimits.authorBio} />}
-            hint={`Who they are and why they know the topic, e.g. "Umrah adviser at ${site.name} since 2015, who has planned trips for over 300 families." Shown under the post and in its structured data. Empty hides the box.`}
+            hint={`Who they are and why they know the topic, e.g. "Umrah adviser at ${site.name} since 2025, who has planned trips for over 100 families." Shown under the post and in its structured data. Empty hides the box.`}
           >
             <textarea rows={2} value={d.author_bio} onChange={(e) => set({ author_bio: e.target.value })} className={inputCls} />
           </Field>
