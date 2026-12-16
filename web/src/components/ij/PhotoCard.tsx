@@ -10,7 +10,8 @@ import { isRemoteImage } from "@/lib/image-ref";
  * - the title is a heading (h3 inside a section, h2 on a page that lists only cards) (rule 2);
  * - the photo is next/image with alt text, never a CSS background (rules 17–18);
  * - the ratio is fixed with aspect-ratio, so nothing shifts while the image loads (rule 20);
- * - only the page's LCP image may set `priority` (rule 19);
+ * - only the page's LCP image sets `lcp` (rule 19): eager + fetchPriority high, as the Next 16 docs advise
+ *   instead of the deprecated `priority`;
  * - data text is dir="auto": English package data on an Urdu page keeps its own direction ("7 nights / 8 days").
  */
 
@@ -35,7 +36,7 @@ export function PhotoCard({
   heading: H = "h3",
   ratio = "portrait",
   sizes = "(max-width: 640px) 80vw, (max-width: 1024px) 50vw, 33vw",
-  priority = false,
+  lcp = false,
 }: {
   href: string;
   /** Visible title, and the card link's anchor text. */
@@ -52,12 +53,13 @@ export function PhotoCard({
   heading?: "h2" | "h3";
   ratio?: Ratio;
   sizes?: string;
-  priority?: boolean;
+  /** The page's LCP image (first card above the fold only). */
+  lcp?: boolean;
 }) {
   return (
     <article className={`card-photo group h-full ${RATIO[ratio]}`}>
       {image ? (
-        <Image src={image} alt={alt} fill sizes={sizes} priority={priority} unoptimized={isRemoteImage(image)} className="-z-20 object-cover transition-transform duration-500 group-hover:scale-105" />
+        <Image src={image} alt={alt} fill sizes={sizes} loading={lcp ? "eager" : undefined} fetchPriority={lcp ? "high" : undefined} unoptimized={isRemoteImage(image)} className="-z-20 object-cover transition-transform duration-500 group-hover:scale-105" />
       ) : (
         <div className="absolute inset-0 -z-20 bg-gradient-to-br from-navy-800 via-navy-700 to-brand" />
       )}
