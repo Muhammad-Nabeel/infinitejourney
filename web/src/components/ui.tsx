@@ -46,9 +46,10 @@ export function PageHero({ title, sub, image, alt = "", children }: { title: str
 
 export function Breadcrumbs({ locale, items }: { locale: Locale; items: { name: string; path: string }[] }) {
   return (
-    <nav aria-label="Breadcrumb" className="container-page pt-5 text-sm text-slate-500">
+    // A full-width light-grey bar under the header, with a line above (separating it from the header) and below.
+    <nav aria-label="Breadcrumb" className="border-y border-slate-200 bg-slate-50 text-sm text-slate-500">
       <JsonLd data={breadcrumbSchema(items.map((i) => ({ ...i, path: href(locale, i.path) })))} />
-      <ol className="flex flex-wrap items-center gap-1">
+      <ol className="container-page flex flex-wrap items-center gap-1 py-3">
         {items.map((it, i) => (
           <li key={it.path} className="flex items-center gap-1">
             {i > 0 ? <ChevronRight className="size-3.5 rtl:rotate-180" aria-hidden /> : null}
