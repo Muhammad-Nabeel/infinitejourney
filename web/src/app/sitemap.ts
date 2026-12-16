@@ -1,12 +1,13 @@
 import type { MetadataRoute } from "next";
-import { abs } from "@/lib/seo";
+import { abs, absImage } from "@/lib/seo";
 import { href, isTranslated, locales } from "@/lib/i18n";
 import { routes, routeSlug, routesFrom, routesTo } from "@/data/routes";
 import { airlines } from "@/data/airlines";
 import { umrahPages, umrahTiers } from "@/data/umrah";
 import { visas } from "@/data/visas";
 import { tours, tourHref } from "@/data/tours";
-import { posts } from "@/data/blog";
+import { getPublishedPosts } from "@/lib/blog";
+import { blogCategoryKeys, categoryIndexMin, categoryPath } from "@/lib/blog-categories";
 import { policies } from "@/data/policies";
 import { toolList } from "@/components/sections";
 import { fromHubs, hubIndexable, toHubs } from "@/lib/route-helpers";
@@ -14,8 +15,12 @@ import { getSitePages } from "@/lib/site-pages";
 
 /** Every indexable page in English, plus its Urdu version once translated, with hreflang alternates. New data rows appear automatically. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const pages = await getSitePages();
-  const paths: { path: string; priority: number; lastModified?: Date }[] = [
+  const [pages, posts] = await Promise.all([getSitePages(), getPublishedPosts()]);
+  /** A post's date as shown on it: "Updated", else "Published". */
+  const postDate = (p: (typeof posts)[number]) => p.revised_on ?? p.published_on;
+  const newest = (list: typeof posts) => list.map(postDate).filter((d): d is string => Boolean(d)).sort().at(-1);
+  const day = (d: string | undefined | null) => (d ? new Date(`${d}T00:00:00Z`) : undefined);
+  const paths: { path: string; priority: number; lastModified?: Date; images?: string[] }[] = [
     { path: "/", priority: 1 },
     { path: "/umrah-packages", priority: 0.95 },
     { path: "/hajj-packages", priority: 0.85 },
@@ -27,7 +32,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/consultancy", priority: 0.7 },
     { path: "/deals", priority: 0.7 },
     { path: "/tools", priority: 0.6 },
-    { path: "/blog", priority: 0.6 },
     { path: "/about-us", priority: 0.5 },
     { path: "/contact", priority: 0.5 },
     ...umrahTiers.map((t) => ({ path: `/umrah-packages/${t.slug}`, priority: 0.9 })),
@@ -42,18 +46,26 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...visas.map((v) => ({ path: `/visa/${v.slug}`, priority: 0.8, lastModified: new Date(`${v.updated}T00:00:00Z`) })),
     ...tours.map((t) => ({ path: tourHref(t), priority: 0.7 })),
     ...toolList.map((t) => ({ path: `/tools/${t.slug}`, priority: 0.6 })),
-    ...posts.map((p) => ({ path: `/blog/${p.slug}`, priority: 0.6, lastModified: new Date(`${p.updated ?? p.date}T00:00:00Z`) })),
+    // Blog (Admin → Blog): the hub while it has posts, topic hubs once they list enough posts to be indexed
+    // (others are noindex), and each post with its cover image.
+    ...(posts.length ? [{ path: "/blog", priority: 0.6, lastModified: day(newest(posts)) }] : []),
+    ...blogCategoryKeys
+      .map((k) => ({ k, list: posts.filter((p) => p.category === k) }))
+      .filter(({ list }) => list.length >= categoryIndexMin)
+      .map(({ k, list }) => ({ path: categoryPath(k), priority: 0.5, lastModified: day(newest(list)) })),
+    ...posts.map((p) => ({ path: `/blog/${p.slug}`, priority: 0.6, lastModified: day(postDate(p)), images: p.cover_image ? [absImage(p.cover_image)] : undefined })),
     // Policies: the "Last updated" date shown on the page (changes when admin edits the text).
     ...policies.map((p) => ({ path: `/${p.slug}`, priority: 0.2, lastModified: new Date(`${pages.policies[p.slug].updated}T00:00:00Z`) })),
   ];
 
-  return paths.flatMap(({ path, priority, lastModified }) => {
+  return paths.flatMap(({ path, priority, lastModified, images }) => {
     // Urdu URLs only for pages that are really translated (see translatedToUrdu in i18n.ts).
     const live = locales.filter((l) => isTranslated(l, path));
     return live.map((l) => ({
       url: abs(href(l, path)),
       // Only real dates: Google ignores lastmod on sites where it always says "today". Phase 3 tables add updated_at.
       ...(lastModified ? { lastModified } : {}),
+      ...(images?.length ? { images } : {}),
       priority: l === "en" ? priority : Math.max(0.1, priority - 0.2),
       ...(live.length > 1 ? { alternates: { languages: Object.fromEntries(live.map((x) => [x, abs(href(x, path))])) } } : {}),
     }));

@@ -7,7 +7,7 @@ import { isRemoteImage } from "@/lib/image-ref";
 import { SearchBox } from "@/components/client/SearchBox";
 import { Reviews } from "@/components/Reviews";
 import { Faq } from "@/components/ui";
-import { HowToBook, PopularRoutes, ToursGrid, TrustStrip, UmrahTiers } from "@/components/sections";
+import { HowToBook, LatestPosts, PopularRoutes, ToursGrid, TrustStrip, UmrahTiers } from "@/components/sections";
 import { getFaqs } from "@/lib/service-faqs";
 
 export async function generateMetadata() {
@@ -15,7 +15,7 @@ export async function generateMetadata() {
 }
 
 // Order (brief): hero + tabbed search → trust strip → Umrah tiers → tours → popular routes
-// → Google reviews → how to book → FAQ → footer.
+// → Google reviews → how to book → latest travel guides (Admin → Blog) → FAQ → footer.
 export default async function Home() {
   const t = await getDictionary();
   const locale = await getLocale();
@@ -45,6 +45,7 @@ export default async function Home() {
       <PopularRoutes t={t} locale={locale} />
       <Reviews title={t.home.reviewsTitle} />
       <HowToBook t={t} />
+      <LatestPosts t={t} locale={locale} />
       <Faq title={t.common.faq} faqs={await getFaqs("flights")} />
     </>
   );

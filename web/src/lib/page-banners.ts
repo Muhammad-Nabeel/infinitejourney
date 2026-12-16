@@ -19,6 +19,7 @@ export const bannerPages = [
   { key: "tours", label: "Tours", path: "/tours" },
   { key: "consultancy", label: "Visa consultancy", path: "/consultancy" },
   { key: "deals", label: "Deals", path: "/deals" },
+  { key: "blog", label: "Blog", path: "/blog" },
   { key: "about", label: "About us", path: "/about-us" },
 ] as const;
 
@@ -43,6 +44,7 @@ export const defaultBanners: Record<BannerKey, Banner> = {
   tours: { title: "Tour Packages from Pakistan", sub: "Day-by-day tours to Turkey, Uzbekistan, Dubai, Thailand, Malaysia and northern Pakistan, with hotels and a clear list of what's included. Open a trip for the details and ask on WhatsApp.", image: "/images/turkey.jpg", alt: "" },
   consultancy: { title: "Visa Consultancy in DHA Lahore", sub: "For UK, Canada, Schengen, Australia and Japan visas, where the file decides the outcome. We review your situation, build your checklist and prepare a complete, consistent application.", image: "/images/europe.jpg", alt: "" },
   deals: { title: "Travel Deals & Group Departures from Pakistan", sub: "Group Umrah departures and seasonal flight offers from Lahore, Karachi and Islamabad, with dates, prices per person and seats left. Updated by our team as seats sell.", image: "", alt: "" },
+  blog: { title: "Umrah & Travel Guides from Pakistan", sub: "Step-by-step guides from our advisers in DHA Lahore: booking Umrah, preparing a visit visa file, timing your flights and planning holidays abroad.", image: "/images/umrah.jpg", alt: "" },
   about: { title: "About Infinite Journey, Travel Agency in Lahore", sub: "A travel agency in DHA Lahore arranging Umrah packages, air tickets, visit visas, hotels and tours, with one named adviser from quote to return.", image: "/images/office.jpg", alt: "" },
 };
 

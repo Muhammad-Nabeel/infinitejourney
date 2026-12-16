@@ -15,7 +15,7 @@ export default async function PageContentPage() {
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       <h1 className="text-2xl font-bold text-navy-900">Page Content</h1>
       <p className="mt-1 max-w-3xl text-sm text-slate-600">
-        The heading, sections and FAQs on the Umrah, flights, hotels, visa, tours, visa consultancy and deals pages, and the homepage heading. Sections marked{" "}
+        The heading, sections and FAQs on the Umrah, flights, hotels, visa, tours, visa consultancy and deals pages, and the blog and homepage headings. Sections marked{" "}
         <span className="font-semibold text-amber-700">Automatic list</span> fill themselves from packages, routes, visas, tours and deals; you edit their heading and
         text, order and visibility. About, Contact and the policies are in Site Pages.
       </p>

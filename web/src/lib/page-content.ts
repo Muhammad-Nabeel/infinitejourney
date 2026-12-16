@@ -17,6 +17,7 @@ export const contentPages = [
   { key: "tours", label: "Tours", path: "/tours", sections: true, faqs: "tours" },
   { key: "consultancy", label: "Visa consultancy", path: "/consultancy", sections: true, faqs: "consultancy" },
   { key: "deals", label: "Deals", path: "/deals", sections: true, faqs: null },
+  { key: "blog", label: "Blog", path: "/blog", sections: false, faqs: null },
   { key: "home", label: "Home", path: "/", sections: false, faqs: null },
 ] as const satisfies readonly { key: string; label: string; path: string; sections: boolean; faqs: FaqKey | null }[];
 

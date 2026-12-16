@@ -43,6 +43,37 @@ create table if not exists public.users (
 
 alter table public.users enable row level security;
 
+-- Blog posts, edited in /admin/blog (src/lib/blog.ts). Shown on /blog, /blog/<slug> and /blog/category/<category>
+-- while status is 'published'. The slug is the post's address: it cannot change once the post has been published.
+-- content: HTML (cleaned with an allow-list when saved and when shown) or the plain "## heading / - item" format.
+-- published_on: shown as "Published". revised_on: shown as "Updated" and used as the sitemap date; set when the
+-- title or text of a published post changes (not for a minor fix). updated_at: any save, for admin only.
+create table if not exists public.blog_posts (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  title text not null,
+  excerpt text not null default '',
+  content text not null default '',
+  cover_image text not null default '',
+  cover_alt text not null default '',
+  author text not null default '',
+  author_bio text not null default '',
+  category text not null default 'tips',
+  tags text[] not null default '{}',
+  status text not null default 'draft' check (status in ('draft', 'published', 'archived')),
+  published_on date,
+  revised_on date,
+  sort_order integer not null default 0,
+  seo_title text not null default '',
+  seo_description text not null default '',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists blog_posts_status_published_idx on public.blog_posts (status, published_on desc);
+
+alter table public.blog_posts enable row level security;
+
 -- The site reads and writes these tables through the REST API with the service_role key. Tables created
 -- over a direct psql connection (scripts/push-db-to-live.sh) do not get Supabase's usual grants, and the
 -- API then answers "permission denied" for every settings read and lead.

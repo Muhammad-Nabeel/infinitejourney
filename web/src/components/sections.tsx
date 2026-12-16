@@ -8,16 +8,16 @@ import { waLink } from "@/lib/whatsapp";
 import { getContact } from "@/lib/contact";
 import { activeDeals } from "@/data/deals";
 import { airlines } from "@/data/airlines";
-import { posts } from "@/data/blog";
+import { getPublishedPostsOrNone } from "@/lib/blog";
 import { routes, routeSlug } from "@/data/routes";
 import { routePath, routeView } from "@/lib/route-helpers";
 import { internationalTours, umrahPackages } from "@/lib/packages";
-import { CardLink, SectionTitle } from "./ui";
+import { SectionTitle } from "./ui";
 import { Price } from "./client/switchers";
 import { WhatsAppIcon } from "./brand-icons";
 import { PackageCard } from "./PackageCard";
+import { PostCard } from "./blog/PostCard";
 import { getGoogleReviews, Stars } from "./Reviews";
-import { formatDay } from "@/lib/dates";
 import { getReplyPromise } from "@/lib/site-pages";
 
 /* ---------------- Trust strip: proof, not claims ---------------- */
@@ -244,9 +244,9 @@ export function AirlineLogos({ t, locale, title }: { t: Dictionary; locale: Loca
   );
 }
 
-/* ---------------- Blog ---------------- */
-export function LatestPosts({ t, locale, limit = 4 }: { t: Dictionary; locale: Locale; limit?: number }) {
-  const list = [...posts].sort((a, b) => b.date.localeCompare(a.date)).slice(0, limit);
+/* ---------------- Blog: latest guides (Admin → Blog). Hidden when there are none or they cannot be read. ---------------- */
+export async function LatestPosts({ t, locale, limit = 4 }: { t: Dictionary; locale: Locale; limit?: number }) {
+  const list = (await getPublishedPostsOrNone()).slice(0, limit);
   if (!list.length) return null;
   return (
     <section className="section">
@@ -255,7 +255,7 @@ export function LatestPosts({ t, locale, limit = 4 }: { t: Dictionary; locale: L
         <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {list.map((p) => (
             <li key={p.slug}>
-              <CardLink href={href(locale, `/blog/${p.slug}`)} image={p.image} title={p.title} text={p.description} meta={<time dateTime={p.date} className="text-xs text-slate-500">{formatDay(p.date)}</time>} />
+              <PostCard post={p} locale={locale} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" />
             </li>
           ))}
         </ul>

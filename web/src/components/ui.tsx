@@ -9,8 +9,11 @@ export function JsonLd({ data }: { data: object | object[] }) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
 }
 
-/** Image with a branded placeholder when no real photo has been added yet. */
-export function Photo({ src, alt, className = "", sizes = "(max-width: 768px) 100vw, 33vw", priority }: { src: string; alt: string; className?: string; sizes?: string; priority?: boolean }) {
+/**
+ * Image with a branded placeholder when no real photo has been added yet.
+ * `unoptimized`: for admin-entered https:// images (as in PageHero), which may be on any host.
+ */
+export function Photo({ src, alt, className = "", sizes = "(max-width: 768px) 100vw, 33vw", priority, unoptimized }: { src: string; alt: string; className?: string; sizes?: string; priority?: boolean; unoptimized?: boolean }) {
   if (!src) {
     return (
       <div className={`relative flex items-end bg-gradient-to-br from-navy-800 via-navy-700 to-brand p-4 ${className}`} role="img" aria-label={alt}>
@@ -20,7 +23,7 @@ export function Photo({ src, alt, className = "", sizes = "(max-width: 768px) 10
   }
   return (
     <div className={`relative overflow-hidden ${className}`}>
-      <Image src={src} alt={alt} fill sizes={sizes} className="object-cover" priority={priority} />
+      <Image src={src} alt={alt} fill sizes={sizes} className="object-cover" priority={priority} unoptimized={unoptimized} />
     </div>
   );
 }

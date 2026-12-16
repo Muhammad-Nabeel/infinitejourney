@@ -125,6 +125,52 @@ html[lang="ur"] :where(h1, h2, h3) {
   .prose-ij a {
     @apply text-brand-dark underline;
   }
+  /* Blog posts (admin HTML): the rest of the elements the post editor allows (src/lib/blog-html.ts). */
+  .prose-ij h4 {
+    @apply mt-5 mb-2 font-semibold;
+  }
+  .prose-ij ol {
+    @apply mb-4 list-decimal space-y-1 ps-6 text-slate-700;
+  }
+  .prose-ij li > :where(ul, ol) {
+    @apply mt-1 mb-0;
+  }
+  .prose-ij strong,
+  .prose-ij b {
+    @apply font-semibold text-navy-900;
+  }
+  .prose-ij blockquote {
+    @apply my-6 border-s-4 border-brand bg-accent-soft/60 px-5 py-3 text-slate-700 italic;
+  }
+  .prose-ij hr {
+    @apply my-8 border-slate-200;
+  }
+  .prose-ij :where(img) {
+    @apply my-6 h-auto max-w-full rounded-[var(--radius-card)];
+  }
+  .prose-ij figure img {
+    @apply mb-2;
+  }
+  .prose-ij figcaption {
+    @apply mb-6 text-center text-sm text-slate-500;
+  }
+  /* Wide tables scroll sideways on phones instead of breaking the page width. */
+  .prose-ij table {
+    @apply my-6 block max-w-full overflow-x-auto border-collapse text-sm;
+  }
+  .prose-ij th,
+  .prose-ij td {
+    @apply border border-slate-200 px-3 py-2 text-start align-top;
+  }
+  .prose-ij th {
+    @apply bg-sand font-semibold text-navy-900;
+  }
+  .prose-ij :where(pre, code) {
+    @apply rounded bg-slate-100 text-sm;
+  }
+  .prose-ij pre {
+    @apply mb-4 overflow-x-auto p-4;
+  }
 }
 
 /*
