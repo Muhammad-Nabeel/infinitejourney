@@ -61,21 +61,15 @@ html[lang="ur"] :where(h1, h2, h3) {
   .card {
     @apply rounded-[var(--radius-card)] border border-slate-200 bg-white shadow-sm;
   }
-  /* Buttons brighten on hover; an arrow inside (.btn-arrow) moves forward. */
+  /* Every button on the site looks like "Get fares" (decided Dec 16, 2026): the logo's sky blue (accent) with white
+     text (4.5:1), a pill. The class names only say what a button does (WhatsApp, secondary, header call to action).
+     Buttons brighten on hover; an arrow inside (.btn-arrow) moves forward. */
   .btn-primary,
   .btn-accent,
   .btn-wa,
-  .btn-outline {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 font-semibold transition duration-200 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60;
-  }
-  .btn-primary {
-    @apply bg-accent text-white shadow-sm hover:bg-accent-bright hover:shadow-md;
-  }
-  .btn-accent {
-    @apply bg-accent text-white shadow-sm hover:bg-accent-bright hover:shadow-md;
-  }
-  .btn-wa {
-    @apply bg-wa-dark text-white shadow-sm hover:shadow-md;
+  .btn-outline,
+  .btn-horizon {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-accent px-5 py-3 font-semibold text-white shadow-sm transition duration-200 hover:bg-accent-bright hover:shadow-md hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60;
   }
   .btn-arrow {
     @apply transition-transform duration-200;
@@ -105,9 +99,6 @@ html[lang="ur"] :where(h1, h2, h3) {
   .nav-link:focus-visible::after,
   .nav-link[aria-current="page"]::after {
     @apply scale-x-100;
-  }
-  .btn-outline {
-    @apply border border-current hover:bg-navy-900 hover:text-white;
   }
   .field {
     @apply w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-navy-900 placeholder:text-slate-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30;
@@ -312,11 +303,6 @@ html[lang="ur"] :where(h1, h2, h3) {
     .glass-panel {
       background: rgb(0 20 42 / 0.92);
     }
-  }
-
-  /* Gradient button: night text, because white on the gradient fails contrast. */
-  .btn-horizon {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-horizon-from to-horizon-to px-5 py-3 font-semibold text-night shadow-sm transition duration-200 hover:shadow-md hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
   }
 
   /* Card list: a swipeable row on phones, a grid from sm up. Every card is in the HTML (no carousel JS). */

@@ -271,7 +271,7 @@ Every phase must also pass `npm run check:seo-html` (§7.4), and its link diff m
   They get fixed as each page moves to the new blocks.
 - **Verified:** typecheck, lint and build pass. `check:seo-html` passes with no new issues and no lost links. The markup of all 192 pages is identical to before Phase 0. A temporary preview page rendered every block with real data in English and Urdu, at desktop and phone width, and passed every check. It was deleted afterwards.
 - **Decisions made while building:**
-  - Contrast: `accent` on sand is 4.07:1, so text on sand uses `brand-dark`. White on the gradient is 3.2:1, so `.btn-horizon` uses night text.
+  - Contrast: `accent` on sand is 4.07:1, so text on sand uses `brand-dark`. ~~White on the gradient is 3.2:1, so `.btn-horizon` uses night text.~~ Superseded Dec 16: every button, `.btn-horizon` included, is solid `accent` with white text, like "Get fares".
   - Card data text is `dir="auto"`, so English package data on Urdu pages keeps its own order: the preview showed "nights / 8 days7" without it.
   - A bento `SnapGrid` needs 3 or 6 cards: other counts leave an empty cell.
   - The Urdu eyebrow has no capitals or letter spacing, because they break Nastaliq.
@@ -290,6 +290,7 @@ Every phase must also pass `npm run check:seo-html` (§7.4), and its link diff m
   - Columns: Services · Company · Help · Policies. Their titles are `<p>`: the footer had 4 `<h2>`s on every page and now has none.
   - A licences badge row, hidden until licences are entered.
   - The bottom bar keeps both credits and the nofollow staff login. Every footer link from before is kept.
+- **Every button looks like "Get fares"** (decided Dec 16): `.btn-primary`, `.btn-accent`, `.btn-wa`, `.btn-outline` and `.btn-horizon` share one style, the logo's sky blue (`accent`) with white text (4.5:1) as a pill. This includes the WhatsApp buttons (no WhatsApp green), the phone call bar, the floating WhatsApp button and the traveller picker's Done. Filter chips, tabs and toggles are not buttons and keep their own look. The logo's navy `#003a6c` (`logo-navy`) marks the selected trip type and the active header service.
 - **Checks:** typecheck, lint and build pass. `check:seo-html`: no new issues, no lost internal links. Screenshots checked at 1366, 1100 and 390 px, closed and open, in English and Urdu. Escape closing was tested in a browser.
 - **Fixed while testing:**
   - On large screens the open menu showed as a bottom sheet, because the open state overrode `lg:contents`. Sheet styles now apply below `lg` only.
