@@ -1,10 +1,10 @@
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { seoMeta } from "@/lib/seo";
 import { getContact } from "@/lib/contact";
-import { fullAddress, mapEmbedSrc } from "@/lib/contact-info";
 import { getBusiness } from "@/lib/business";
 import { Breadcrumbs, PageHero, Photo } from "@/components/ui";
 import { Reviews } from "@/components/Reviews";
+import { OfficeMap } from "@/components/OfficeMap";
 import { TrustStrip, WhyUs } from "@/components/sections";
 import { getBanner } from "@/lib/page-banners";
 import { getSitePages } from "@/lib/site-pages";
@@ -32,7 +32,6 @@ export default async function AboutPage() {
   const locale = await getLocale();
   const [{ licences }, contact, { about, contact: contactPage }] = await Promise.all([getBusiness(), getContact(), getSitePages()]);
   const fill = (text: string) => fillTokens(text, contact, contactPage.replyPromise);
-  const mapSrc = mapEmbedSrc(contact);
   return (
     <>
       <Breadcrumbs locale={locale} items={[{ name: t.common.home, path: "/" }, { name: t.nav.about, path: "/about-us" }]} />
@@ -80,11 +79,7 @@ export default async function AboutPage() {
       <WhyUs t={t} />
       <Reviews title={t.home.reviewsTitle} />
 
-      <section className="section container-page">
-        <h2 className="h2 mb-4">Visit our office in {contact.address.city}</h2>
-        <p className="mb-4 text-slate-700">{fullAddress(contact)} · {contact.hours.display}</p>
-        <iframe src={mapSrc} title="Map of the Infinite Journey office" loading="lazy" className="h-96 w-full rounded-[var(--radius-card)] border-0" referrerPolicy="no-referrer-when-downgrade" />
-      </section>
+      <OfficeMap contact={contact} waLabel={t.top.whatsapp} />
     </>
   );
 }

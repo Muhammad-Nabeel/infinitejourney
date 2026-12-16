@@ -2,12 +2,13 @@ import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { seoMeta } from "@/lib/seo";
 import { getContact } from "@/lib/contact";
-import { fullAddress, mapEmbedSrc, whatsappDisplay } from "@/lib/contact-info";
+import { fullAddress, whatsappDisplay } from "@/lib/contact-info";
 import { getBusiness } from "@/lib/business";
 import { waLink } from "@/lib/whatsapp";
 import { QuoteForm } from "@/components/client/QuoteForm";
 import { Breadcrumbs, Faq } from "@/components/ui";
 import { WhatsAppIcon } from "@/components/brand-icons";
+import { OfficeMap } from "@/components/OfficeMap";
 import { getFaqs } from "@/lib/service-faqs";
 import { getSitePages } from "@/lib/site-pages";
 
@@ -19,7 +20,6 @@ export default async function ContactPage() {
   const t = await getDictionary();
   const locale = await getLocale();
   const [{ bankAccount }, contact, { contact: page }] = await Promise.all([getBusiness(), getContact(), getSitePages()]);
-  const mapSrc = mapEmbedSrc(contact);
   return (
     <>
       <Breadcrumbs locale={locale} items={[{ name: t.common.home, path: "/" }, { name: t.nav.contact, path: "/contact" }]} />
@@ -65,7 +65,7 @@ export default async function ContactPage() {
         />
       </section>
       <Faq title={t.common.faq} faqs={await getFaqs("general")} />
-      <iframe src={mapSrc} title="Map of the Infinite Journey office" loading="lazy" className="h-96 w-full border-0" referrerPolicy="no-referrer-when-downgrade" />
+      <OfficeMap contact={contact} waLabel={t.top.whatsapp} />
     </>
   );
 }
