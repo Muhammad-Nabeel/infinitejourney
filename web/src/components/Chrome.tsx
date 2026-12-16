@@ -66,7 +66,7 @@ export function Header({ t, locale, brand, contact }: { t: Dictionary; locale: L
     <HeaderShell>
       <div className="container-page flex items-center gap-3 py-2.5 transition-[padding] duration-300 group-data-[scrolled=true]/header:py-1.5">
         <Link href={L("/")} className="shrink-0" aria-label={`${site.name} home`}>
-          <Image src={brand.logo} unoptimized={isRemote(brand.logo)} alt={`${site.name} logo`} width={266} height={158} loading="eager" className="h-12 w-auto transition-[height] duration-300 sm:h-14 group-data-[scrolled=true]/header:h-10 sm:group-data-[scrolled=true]/header:h-11" />
+          <Image src={brand.logo} unoptimized={isRemote(brand.logo)} alt={`${site.name} logo`} width={101} height={60} loading="eager" className="h-12 w-auto transition-[height] duration-300 sm:h-14 group-data-[scrolled=true]/header:h-10 sm:group-data-[scrolled=true]/header:h-11" />
         </Link>
 
         <NavBackdrop className="fixed inset-0 z-[65] hidden bg-night/50 max-lg:group-data-[open=true]/header:block" />
@@ -159,7 +159,7 @@ export async function Footer({ t, locale, contact, brand }: { t: Dictionary; loc
 
       <div className="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-6">
         <div className="sm:col-span-2">
-          <Image src={brand.logoWhite} unoptimized={isRemote(brand.logoWhite)} alt={`${site.name} logo`} width={532} height={318} className="h-20 w-auto" />
+          <Image src={brand.logoWhite} unoptimized={isRemote(brand.logoWhite)} alt={`${site.name} logo`} width={134} height={80} className="h-20 w-auto" />
           <p className="mt-4 max-w-sm text-sm leading-relaxed">{t.footer.about}</p>
           <ul className="mt-5 space-y-2.5 text-sm">
             <li className="flex gap-2"><MapPin className="mt-0.5 size-4 shrink-0 text-horizon-to" aria-hidden /> <span dir="auto">{fullAddress(contact)}</span></li>
