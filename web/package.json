@@ -8,7 +8,8 @@
     "build": "next build",
     "check:seo": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-seo.mts",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "check:seo-html": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-seo-html.mts"
   },
   "dependencies": {
     "@netlify/blobs": "^11.1.12",
@@ -33,6 +34,7 @@
     "@types/sanitize-html": "^2.16.2",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "htmlparser2": "^12.0.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }

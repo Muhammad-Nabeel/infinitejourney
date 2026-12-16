@@ -21,6 +21,15 @@
   --font-urdu: var(--font-nastaliq), var(--font-poppins), serif;
 
   --radius-card: 1.25rem;
+
+  /* Redesign (docs/FRONTEND_REDESIGN_PLAN.md §1): night bands and the horizon gradient from the original site.
+     Contrast (WCAG AA, checked): horizon-to on night 9.3:1, horizon-from on night 5.7:1, night text on either
+     gradient stop ≥ 5.7:1. White text on the gradient is only 3.2:1, so gradient buttons use night text.
+     accent on sand is 4.07:1 (fails), so text on sand uses brand-dark (5.2:1). */
+  --color-night: #00142a;
+  --color-horizon-from: #1e90ff;
+  --color-horizon-to: #00c6ff;
+  --shadow-lift: 0 12px 32px -12px rgb(0 31 63 / 0.35);
 }
 
 html {
@@ -69,10 +78,10 @@ html[lang="ur"] :where(h1, h2, h3) {
   .btn-arrow {
     @apply transition-transform duration-200;
   }
-  :where(.btn-primary, .btn-accent, .btn-wa, .btn-outline, .link-arrow):hover .btn-arrow {
+  :where(.btn-primary, .btn-accent, .btn-wa, .btn-outline, .btn-horizon, .link-arrow, .link-all):hover .btn-arrow {
     transform: translateX(4px);
   }
-  [dir="rtl"] :where(.btn-primary, .btn-accent, .btn-wa, .btn-outline, .link-arrow):hover .btn-arrow {
+  [dir="rtl"] :where(.btn-primary, .btn-accent, .btn-wa, .btn-outline, .btn-horizon, .link-arrow, .link-all):hover .btn-arrow {
     transform: translateX(-4px) rotate(180deg);
   }
   [dir="rtl"] .btn-arrow {
@@ -170,6 +179,175 @@ html[lang="ur"] :where(h1, h2, h3) {
   }
   .prose-ij pre {
     @apply mb-4 overflow-x-auto p-4;
+  }
+
+  /* ---------- Redesign building blocks (src/components/ij/) ---------- */
+
+  /* Bands: sections alternate night, sand and white. Each sets its own text colours. */
+  .band-night {
+    @apply bg-night text-white;
+  }
+  .band-sand {
+    @apply bg-sand text-navy-900;
+  }
+  .band-white {
+    @apply bg-white text-navy-900;
+  }
+  /* A soft curved top edge that rises into the band above. Absolutely positioned, so it never moves layout (CLS). */
+  .band-curve {
+    @apply relative;
+  }
+  .band-curve::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: -1.5rem;
+    height: 3rem;
+    background: inherit;
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    pointer-events: none;
+  }
+
+  /* Eyebrow above a section's h2: a <p>, never a heading (plan §7 rule 3). */
+  .eyebrow {
+    @apply text-xs font-semibold tracking-[0.18em] text-brand-dark uppercase;
+  }
+  .band-night .eyebrow {
+    @apply text-horizon-to;
+  }
+  .section-sub {
+    @apply mt-2 max-w-2xl text-slate-600;
+  }
+  .band-night .section-sub {
+    @apply text-white/75;
+  }
+  /* Secondary text that stays readable on every band (slate-600 on sand 6.9:1; white/75 on night). */
+  .muted {
+    @apply text-slate-600;
+  }
+  .band-night .muted {
+    @apply text-white/75;
+  }
+  /* "All Umrah packages →": descriptive text, never a bare "View all" (rule 12). */
+  .link-all {
+    @apply inline-flex items-center gap-1.5 font-semibold text-brand-dark underline-offset-4 hover:underline;
+  }
+  .band-night .link-all {
+    @apply text-horizon-to;
+  }
+
+  /* One link per card: the title link covers the whole card (rule 13). The card needs `relative`. */
+  .stretched-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+  }
+  .stretched-link:focus-visible {
+    outline: none;
+  }
+  .stretched-link:focus-visible::after {
+    @apply outline-2 outline-offset-2 outline-brand;
+  }
+
+  /* Photo card: text sits on the photo over a navy scrim. */
+  .card-photo {
+    @apply relative isolate flex flex-col justify-end overflow-hidden rounded-[var(--radius-card)] bg-navy-900 text-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-lift)];
+  }
+  .card-photo:focus-within {
+    @apply -translate-y-1 shadow-[var(--shadow-lift)];
+  }
+
+  /* Boarding-pass card for flight routes: main part, dashed tear line with notches, stub. */
+  .card-pass {
+    @apply relative grid grid-cols-[1fr_auto] overflow-hidden rounded-[var(--radius-card)] border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-brand hover:shadow-[var(--shadow-lift)];
+  }
+  .card-pass-stub {
+    @apply relative flex min-w-24 flex-col items-center justify-center gap-0.5 border-s-2 border-dashed border-slate-300 bg-accent-soft px-4 py-4 text-center;
+  }
+  .card-pass-stub::before,
+  .card-pass-stub::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: calc(-0.6rem - 1px);
+    width: 1.2rem;
+    height: 1.2rem;
+    border-radius: 999px;
+    @apply border border-slate-200 bg-sand;
+  }
+  .card-pass-stub::before {
+    top: -0.6rem;
+  }
+  .card-pass-stub::after {
+    bottom: -0.6rem;
+  }
+  .band-white .card-pass-stub::before,
+  .band-white .card-pass-stub::after {
+    @apply bg-white;
+  }
+
+  /* Icon inside an outlined ring: one colour, never pastel tiles. */
+  .icon-ring {
+    @apply inline-flex size-12 shrink-0 items-center justify-center rounded-full border-2 border-brand/30 text-brand-dark;
+  }
+  .band-night .icon-ring {
+    @apply border-white/25 text-horizon-to;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3 py-1 text-sm font-medium text-navy-900;
+  }
+  .band-night .chip {
+    @apply border-white/20 bg-white/10 text-white;
+  }
+
+  /* Frosted panel for the hero search. Solid navy where backdrop-filter is not supported. */
+  .glass-panel {
+    @apply rounded-[var(--radius-card)] border border-white/15 bg-white/10 shadow-[var(--shadow-lift)] backdrop-blur-md;
+  }
+  @supports not (backdrop-filter: blur(1px)) {
+    .glass-panel {
+      background: rgb(0 20 42 / 0.92);
+    }
+  }
+
+  /* Gradient button: night text, because white on the gradient fails contrast. */
+  .btn-horizon {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-horizon-from to-horizon-to px-5 py-3 font-semibold text-night shadow-sm transition duration-200 hover:shadow-md hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
+  }
+
+  /* Card list: a swipeable row on phones, a grid from sm up. Every card is in the HTML (no carousel JS). */
+  .snap-row {
+    @apply -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:snap-none sm:overflow-visible sm:px-0 sm:pb-0;
+    scrollbar-width: thin;
+    scroll-padding-inline: 1rem;
+  }
+  .snap-row > li {
+    @apply w-[80%] shrink-0 snap-start sm:w-auto;
+  }
+}
+
+/* Urdu: letter spacing and capitals break Nastaliq joining. */
+html[lang="ur"] .eyebrow {
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* Flight arc: drawn once when its section is revealed (RevealObserver). Static for reduced motion. */
+.flight-arc {
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal="pending"] .flight-arc {
+    clip-path: inset(0 100% 0 0);
+  }
+  [data-reveal="shown"] .flight-arc {
+    clip-path: inset(0 0 0 0);
+    transition: clip-path 1.2s ease-out 0.2s;
+  }
+  [dir="rtl"] [data-reveal="pending"] .flight-arc {
+    clip-path: inset(0 0 0 100%);
   }
 }
 
