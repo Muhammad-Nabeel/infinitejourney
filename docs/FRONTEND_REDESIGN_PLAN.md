@@ -1,6 +1,6 @@
 # Front-End Redesign Plan: EasyTrip's sections, Infinite Journey's own look
 
-Dec 16, 2026 · @Nabeel · **Status: approved. Phases 0 and 1 done on `redesign/frontend`.**
+Dec 16, 2026 · @Nabeel · **Status: approved. Phases 0, 1 and 2 done on `redesign/frontend`.**
 
 ## Goal
 
@@ -297,6 +297,22 @@ Every phase must also pass `npm run check:seo-html` (§7.4), and its link diff m
   - English contact data (hours, address) on Urdu pages is `dir="auto"`.
   - `PhotoCard` uses `lcp` (eager + `fetchPriority="high"`) instead of `priority`, which Next 16 deprecates.
 - **Not changed (content):** `/flights` still has a "Travel insurance" block with a WhatsApp quote box (page-guide block `insurance-quote`). The `insurance` link card in `src/lib/page-guides.ts` still points to `/flights#insurance`. Both are page content for the content team to remove if insurance is not offered.
+
+### Phase 2 results (Dec 16, 2026)
+
+- **Built:** `web/src/app/[lang]/page.tsx` and `web/src/components/home/HomeSections.tsx`. The homepage's old sections in `sections.tsx` stay as they are, because the hubs and About still use them until Phases 3 and 5.
+- **Order and bands:** night hero → Why book (white) → Reviews (night) → Destinations (white) → Promo (shown only while a deal is live) → Umrah & Hajj (sand) → Airlines (white) → Travel guides (sand) → Popular routes (white) → How to book (night) → FAQ (sand). The band colours differ from the §3 table, so that dark and light still alternate.
+- **Decisions made while building:**
+  - **Hero search** (decided Dec 16): the white card with the flights search only. There is no glass panel, no segmented tabs and no service pills, because the header already links to every service.
+  - **Destinations:** International shows the 9 tours with photos as a bento grid, and Pakistan shows the 6 northern tours. The 6 Pakistan tours have no photos yet and show a navy placeholder. Flight destination hubs were not used, because only 4 of them are indexed. Tours are linked here, so the Umrah slot (§3 #6) holds the 3 Umrah tiers as a rising "ladder", plus a Hajj card.
+  - **Eyebrows** are numbered with a CSS counter (`.eyebrow-count`), so a hidden section (no reviews, no deal) leaves no gap. Urdu uses Urdu digits.
+  - **Airlines** shows only the 13 airlines that have routes, because the other airline pages are `noindex`.
+  - **Bento** works with any multiple of 3 cards (the 9 tours fill 4 rows).
+- **SEO:** one `<h1>`, then `h2 → h3 → h4` with no skipped levels. FAQ schema is unchanged (same flight FAQs). `check:seo-html`: no new issues, no lost internal links. The homepage's 8 "View all" links (EN + UR) are fixed, so 46 known issues remain. The homepage gained 21 internal links: 13 airlines, `/hajj-packages`, `/tours/pakistan` and the 6 Pakistan tours.
+- **Performance (Lighthouse mobile, `next start` on localhost, 3 runs each):** before 85–88 (LCP 3.7–3.9 s), after 90–91 (LCP 3.4–3.5 s). CLS 0, SEO 100.
+  - The LCP is the Admin hero banner. It was served full size from Supabase Storage (`unoptimized`, 129 KB WebP). Uploads now go through next/image's optimizer (`web/src/lib/storage/upload-hosts.ts`, shared with `next.config.ts`), and phones get a 19 KB AVIF. With the Cloudflare loader on (`NEXT_PUBLIC_CF_IMAGES=1`), uploads stay unoptimized, because a full URL would need Cloudflare's "any origin" setting.
+  - Still open: LCP is 3.4 s, over the 2.5 s budget. Most of it is render delay (about 2.5 s after the image arrives), probably client JavaScript. The search placeholder text fails contrast (`slate-400` on white, 2.6:1; accessibility 97). Neither is new in Phase 2. Re-measure on the Netlify preview before acting.
+- **Content (not code):** the current hero banner has words baked into the photo ("Flights", "Book your perfect flight"). Rule 7 asks for text as HTML, so a banner without text would be better. Reviews render only when `GOOGLE_PLACES_API_KEY` + `GOOGLE_PLACE_ID` or `NEXT_PUBLIC_GOOGLE_REVIEWS_URL` are set.
 
 ## 10. Questions to answer before coding
 
