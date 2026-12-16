@@ -2,7 +2,7 @@ import { Children, isValidElement } from "react";
 
 /**
  * A list of cards: a swipeable row on phones, a grid from sm up, optionally "bento" (first card 2×2 on large
- * screens; give its cards ratio="bento"; use 3 or 6 cards, other counts leave an empty cell). Every card is in the server HTML: there is no carousel script
+ * screens; give its cards ratio="bento"; use a multiple of 3 cards: other counts leave an empty cell). Every card is in the server HTML: there is no carousel script
  * (rules 5–6, 22 in docs/FRONTEND_REDESIGN_PLAN.md §7). Each child becomes an <li> of one <ul>.
  */
 

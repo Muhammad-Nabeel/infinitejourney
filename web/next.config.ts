@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { STORAGE_BUCKET } from "./src/lib/storage/bucket";
+import { uploadBases } from "./src/lib/storage/upload-hosts";
 
 /**
  * 301/308 redirects from the old HTML site, so Google rankings carry over.
@@ -25,18 +25,6 @@ const old: [string, string][] = [
   ["/ur/umrah-packages/hajj-package", "/ur/hajj-packages"],
 ];
 
-/** Public base URL of uploaded images in Supabase Storage (see src/lib/storage/supabase.ts). */
-function uploadHosts(): string[] {
-  const e = process.env;
-  const sb = (e.SUPABASE_STORAGE_URL || e.SUPABASE_URL)?.replace(/\/+$/, "");
-  return [
-    e.SUPABASE_STORAGE_PUBLIC_URL,
-    sb ? `${sb}/storage/v1/object/public/${STORAGE_BUCKET}` : "",
-  ]
-    .filter((u): u is string => Boolean(u))
-    .map((u) => u.replace(/\/+$/, ""));
-}
-
 const nextConfig: NextConfig = {
   // Tailwind CSS v4 through its Turbopack loader (set up by create-next-app).
   turbopack: {
@@ -58,7 +46,7 @@ const nextConfig: NextConfig = {
     ...(process.env.NEXT_PUBLIC_CF_IMAGES === "1"
       ? { loader: "custom" as const, loaderFile: "./src/lib/cloudflare-image-loader.ts" }
       : { formats: ["image/avif" as const, "image/webp" as const] }),
-    remotePatterns: uploadHosts().map((base) => new URL(`${base}/**`)),
+    remotePatterns: uploadBases().map((base) => new URL(`${base}/**`)),
   },
   // /admin/media uploads go through a server action. Netlify functions take about 6 MB per request.
   experimental: {

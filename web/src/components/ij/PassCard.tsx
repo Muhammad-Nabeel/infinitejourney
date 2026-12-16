@@ -51,7 +51,7 @@ export function PassCard({
         </H>
         {detail ? <p dir="auto" className="mt-0.5 text-sm text-slate-600">{detail}</p> : null}
       </div>
-      <div className="card-pass-stub">
+      <div className={`card-pass-stub ${price ? "min-w-24 px-4" : ""}`}>
         {price ? (
           <>
             {priceLabel ? <p className="text-xs text-slate-600 uppercase">{priceLabel}</p> : null}

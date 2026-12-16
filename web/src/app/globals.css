@@ -257,7 +257,7 @@ html[lang="ur"] :where(h1, h2, h3) {
     @apply relative grid grid-cols-[1fr_auto] overflow-hidden rounded-[var(--radius-card)] border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-brand hover:shadow-[var(--shadow-lift)];
   }
   .card-pass-stub {
-    @apply relative flex min-w-24 flex-col items-center justify-center gap-0.5 border-s-2 border-dashed border-slate-300 bg-accent-soft px-4 py-4 text-center;
+    @apply relative flex min-w-14 flex-col items-center justify-center gap-0.5 border-s-2 border-dashed border-slate-300 bg-accent-soft px-3 py-4 text-center;
   }
   .card-pass-stub::before,
   .card-pass-stub::after {
@@ -314,6 +314,30 @@ html[lang="ur"] :where(h1, h2, h3) {
   .snap-row > li {
     @apply w-[80%] shrink-0 snap-start sm:w-auto;
   }
+
+  /* Horizon glow along the bottom edge of a night hero. Decorative; absolutely positioned (no layout shift). */
+  .horizon-glow {
+    @apply pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-horizon-to to-transparent;
+    box-shadow: 0 0 24px 4px rgb(0 198 255 / 0.45);
+  }
+
+  /* Promo banner: the horizon gradient with night text (5.7:1 or better on both stops). */
+  .panel-horizon {
+    @apply relative isolate overflow-hidden rounded-[2rem] bg-gradient-to-r from-horizon-from to-horizon-to text-night shadow-[var(--shadow-lift)] rtl:bg-gradient-to-l;
+  }
+}
+
+/* Numbered eyebrows ("01 · Umrah") on pages that opt in with .eyebrow-count. A CSS counter numbers only the sections
+   that are rendered, so a hidden section (no deals, no reviews) never leaves a gap. The number is decoration, not text. */
+.eyebrow-count {
+  counter-reset: ij-section;
+}
+.eyebrow-count .eyebrow::before {
+  counter-increment: ij-section;
+  content: counter(ij-section, decimal-leading-zero) " · ";
+}
+html[lang="ur"] .eyebrow-count .eyebrow::before {
+  content: counter(ij-section, urdu) " · ";
 }
 
 /* Urdu: letter spacing and capitals break Nastaliq joining. */
