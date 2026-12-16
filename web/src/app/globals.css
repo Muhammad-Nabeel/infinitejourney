@@ -16,6 +16,8 @@
   --color-accent: #0f7cc0;
   --color-accent-bright: #1a88cc;
   --color-accent-soft: #e8f4fc;
+  /* The logo's navy (its "INFINITE JOURNEY" lettering): selected trip type and the active header service. */
+  --color-logo-navy: #003a6c;
 
   --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
   --font-urdu: var(--font-nastaliq), var(--font-poppins), serif;

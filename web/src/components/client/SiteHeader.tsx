@@ -8,8 +8,8 @@ import { Menu, X } from "lucide-react";
 /**
  * Client parts of the site header (src/components/Chrome.tsx). The links themselves are server-rendered
  * children and appear in the HTML once (docs/FRONTEND_REDESIGN_PLAN.md §7.2): on large screens the panel is
- * `display: contents`, so its service list sits in the bar as a pill rail and the rest opens as a dropdown;
- * on phones the same panel opens as a bottom sheet.
+ * `display: contents`, so its service list sits in the bar as a pill rail and there is no Menu button; on phones
+ * the same panel opens as a bottom sheet.
  *
  * The header has no backdrop-filter or transform: either would trap the fixed sheet inside the header box.
  */
@@ -19,7 +19,7 @@ const NavContext = createContext<{ open: boolean; setOpen: (v: boolean) => void 
 export const NAV_PANEL_ID = "site-nav";
 const TOGGLE_ID = "site-nav-toggle";
 
-/** Sticky header: solid and more compact once scrolled; owns the menu's open state. */
+/** Sticky header: solid and more compact once scrolled; owns the phone menu's open state. */
 export function HeaderShell({ children }: { children: React.ReactNode }) {
   const ref = useRef<HTMLElement>(null);
   const pathname = usePathname();
@@ -40,10 +40,10 @@ export function HeaderShell({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("scroll", on);
   }, []);
 
+  // The menu exists on phones only (a bottom sheet). While it is open the page does not scroll.
   useEffect(() => {
     if (!open) return;
     const header = ref.current;
-    const sheet = !window.matchMedia("(min-width: 1024px)").matches;
     const close = () => setOpen(false);
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
@@ -57,18 +57,18 @@ export function HeaderShell({ children }: { children: React.ReactNode }) {
     const onFocusOut = (e: FocusEvent) => {
       if (e.relatedTarget && header && !header.contains(e.relatedTarget as Node)) close();
     };
-    // Dropdown (large screens) closes on page scroll; the phone sheet locks the page instead.
-    const onScroll = () => close();
+    // Widening the window to the desktop layout (no Menu button) closes it.
+    const wide = window.matchMedia("(min-width: 1024px)");
     document.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onPointer);
     header?.addEventListener("focusout", onFocusOut);
-    if (sheet) document.documentElement.style.overflow = "hidden";
-    else window.addEventListener("scroll", onScroll, { passive: true });
+    wide.addEventListener("change", close);
+    document.documentElement.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onPointer);
       header?.removeEventListener("focusout", onFocusOut);
-      window.removeEventListener("scroll", onScroll);
+      wide.removeEventListener("change", close);
       document.documentElement.style.overflow = "";
     };
   }, [open]);
@@ -86,7 +86,7 @@ export function HeaderShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** "Menu" button: opens the sheet on phones and the "more" dropdown on large screens. */
+/** "Menu" button (phones only): opens the bottom sheet. */
 export function NavToggle({ label, className = "" }: { label: string; className?: string }) {
   const { open, setOpen } = useContext(NavContext);
   return (

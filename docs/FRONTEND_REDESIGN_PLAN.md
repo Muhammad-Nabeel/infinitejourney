@@ -134,8 +134,8 @@ These sections and pages would only "match EasyTrip" if Infinite Journey actuall
 | EasyTrip page | Recommendation |
 | --- | --- |
 | `/activities` (Things to do) | **Skip.** IJ does not sell activities. The home slot goes to Umrah + Tours (§3 #6). |
-| `/travel-insurance` | **Not built** (decided Dec 16: IJ does not sell insurance). The menu item is removed in Phase 1. |
-| `/transportation` | **Not built** (decided Dec 16: IJ does not sell transport). The menu item is removed in Phase 1. |
+| `/travel-insurance` | **Not built** (decided Dec 16: IJ does not sell insurance). The header item stays and links to `/flights#insurance`. |
+| `/transportation` | **Not built** (decided Dec 16: IJ does not sell transport). The header item stays and links to `/umrah-packages#transport`. |
 | `/destinations/[slug]` | **Skip for now.** Destination cards link to existing tour/route pages. |
 | `/faq` | **Skip.** FAQs already sit on each page with schema. A central page would duplicate them. |
 | `/careers`, `/arrange-a-call` | Skip unless management asks. "Arrange a call" can be a WhatsApp link. |
@@ -280,9 +280,10 @@ Every phase must also pass `npm run check:seo-html` (§7.4), and its link diff m
 
 - **Header** (`web/src/components/Chrome.tsx` + `web/src/components/client/SiteHeader.tsx`, which replaces `ScrollHeader` and `HeaderMenu`):
   - Night top bar with call, WhatsApp, opening hours (large screens), currency and language.
-  - White bar: logo · service pill rail (Flights · Umrah · Tours · Hotels · Visa · Consultancy) · "Plan my trip" (links to `/contact`; shown from `xl` up) · Menu. The current service is highlighted, including on its sub-pages (`aria-current="page"` on the exact page).
-  - Menu opens a dropdown on large screens (Deals, Free tools, Blog, About us, Contact). On phones it opens a bottom sheet: service tiles, Plan my trip, the same links, and Call/WhatsApp. Escape, a tap outside, choosing a link or leaving the page closes it, and focus goes back to the Menu button.
-  - **Every header link is in the HTML once.** Before, the 7 services were rendered twice. Insurance and Transport are removed.
+  - White bar: logo · service rail (each icon in a soft chip above its label, about the size of EasyTrip's service icons; the current page gets a navy chip and an underline; the phone menu uses the same chips), the same seven services as the live site, in its order (Flights · Umrah · Hotels · Visa · Tours · Insurance → `/flights#insurance` · Transport → `/umrah-packages#transport`) · "Plan my trip" (links to `/contact`). No Menu button on large screens. The current service is highlighted, including on its sub-pages (`aria-current="page"` on the exact page).
+  - **Only the services are in the header** (decided Dec 16). Deals, Free tools, Blog, About us, Contact and Consultancy are footer links only.
+  - On phones, Menu opens a bottom sheet: service tiles, Plan my trip, and Call/WhatsApp. Escape, a tap outside, choosing a link, leaving the page or widening to the desktop layout closes it, and focus goes back to the Menu button.
+  - **Every header link is in the HTML once.** Before, the 7 services were rendered twice.
 - **Footer:**
   - Horizon line and glow, then the newsletter.
   - Brand block: address, phone, WhatsApp, email, hours and socials.
@@ -299,7 +300,7 @@ Every phase must also pass `npm run check:seo-html` (§7.4), and its link diff m
 ## 10. Questions to answer before coding
 
 1. ~~**Section parity**~~ **Decided:** keep IJ's extra SEO sections (approved with the plan).
-2. ~~**§6**~~ **Decided Dec 16:** IJ sells neither travel insurance nor transport. Those menu items are removed and the pages are not built.
+2. ~~**§6**~~ **Decided Dec 16:** IJ sells neither travel insurance nor transport, so the pages are not built. The Insurance and Transport header items stay, as on the live site (decided later on Dec 16), and link to sections of `/flights` and `/umrah-packages`.
 3. ~~**Design direction**~~ **Decided:** the §1 look (approved with the plan).
 4. ~~**Branch**~~ **Decided:** `redesign/frontend`.
 5. **Existing review schema (found while writing §7, not caused by the redesign):** `localBusinessSchema` in `src/lib/seo.ts` adds an `aggregateRating` built from Google reviews. Google's guidelines don't allow review markup a business puts on its own Organization/LocalBusiness ("self-serving"), or ratings taken from another site. At best the stars are ignored; at worst it gets a structured-data manual action. *Recommended: remove it in a separate small SEO PR, not inside the redesign.* Your call.

@@ -16,6 +16,8 @@ const ur: Dictionary = {
     hotels: "ہوٹلز",
     visa: "ویزا",
     tours: "ٹورز",
+    insurance: "انشورنس",
+    transport: "ٹرانسپورٹ",
     deals: "ڈیلز",
     tools: "مفت ٹولز",
     blog: "بلاگ",

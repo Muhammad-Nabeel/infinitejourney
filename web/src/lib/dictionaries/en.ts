@@ -12,6 +12,8 @@ const en = {
     hotels: "Hotels",
     visa: "Visa",
     tours: "Tours",
+    insurance: "Insurance",
+    transport: "Transport",
     deals: "Deals",
     tools: "Free tools",
     blog: "Blog",

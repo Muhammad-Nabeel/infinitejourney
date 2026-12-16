@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, BedDouble, Briefcase, Clock, Landmark, LockKeyhole, Mail, Map, MapPin, Phone, Plane, Stamp } from "lucide-react";
+import { ArrowRight, BadgeCheck, BedDouble, Bus, Clock, Landmark, LockKeyhole, Mail, Map, MapPin, Phone, Plane, ShieldCheck, Stamp } from "lucide-react";
 import type { Dictionary } from "@/lib/dictionaries/en";
 import { href, type Locale } from "@/lib/i18n";
 import { site } from "@/lib/site";
@@ -45,31 +45,26 @@ export function TopBar({ t, locale, contact }: { t: Dictionary; locale: Locale; 
 
 /**
  * Header (docs/FRONTEND_REDESIGN_PLAN.md §2). Every link is in the HTML once:
- * - large screens: logo · service pill rail · "Plan my trip" · Menu (opens the "more" dropdown);
- * - phones: logo · Menu (opens a bottom sheet with the services, the more links and call/WhatsApp).
- * Insurance and Transport were removed (Dec 16, 2026: Infinite Journey sells neither).
+ * - large screens: logo · service pill rail · "Plan my trip". No Menu button;
+ * - phones: logo · Menu (opens a bottom sheet with the services, "Plan my trip" and call/WhatsApp).
+ * Only the services are in the header, the same seven as the live site (Dec 16, 2026); Insurance and Transport link to
+ * sections of /flights and /umrah-packages. Deals, Free tools, Blog, About us, Contact and Consultancy are footer links.
  */
 export function Header({ t, locale, brand, contact }: { t: Dictionary; locale: Locale; brand: Brand; contact: Contact }) {
   const L = (p: string) => href(locale, p);
   const services = [
     { label: t.nav.flights, path: "/flights", Icon: Plane },
     { label: t.nav.umrah, path: "/umrah-packages", Icon: Landmark },
-    { label: t.nav.tours, path: "/tours", Icon: Map },
     { label: t.nav.hotels, path: "/hotels", Icon: BedDouble },
     { label: t.nav.visa, path: "/visa", Icon: Stamp },
-    { label: t.nav.consultancy, path: "/consultancy", Icon: Briefcase },
-  ];
-  const more = [
-    { label: t.nav.deals, path: "/deals" },
-    { label: t.nav.tools, path: "/tools" },
-    { label: t.nav.blog, path: "/blog" },
-    { label: t.nav.about, path: "/about-us" },
-    { label: t.nav.contact, path: "/contact" },
+    { label: t.nav.tours, path: "/tours", Icon: Map },
+    { label: t.nav.insurance, path: "/flights#insurance", Icon: ShieldCheck },
+    { label: t.nav.transport, path: "/umrah-packages#transport", Icon: Bus },
   ];
 
   return (
     <HeaderShell>
-      <div className="container-page relative flex items-center gap-3 py-2.5 transition-[padding] duration-300 group-data-[scrolled=true]/header:py-1.5">
+      <div className="container-page flex items-center gap-3 py-2.5 transition-[padding] duration-300 group-data-[scrolled=true]/header:py-1.5">
         <Link href={L("/")} className="shrink-0" aria-label={`${site.name} home`}>
           <Image src={brand.logo} unoptimized={isRemote(brand.logo)} alt={`${site.name} logo`} width={266} height={158} loading="eager" className="h-12 w-auto transition-[height] duration-300 sm:h-14 group-data-[scrolled=true]/header:h-10 sm:group-data-[scrolled=true]/header:h-11" />
         </Link>
@@ -84,14 +79,17 @@ export function Header({ t, locale, brand, contact }: { t: Dictionary; locale: L
           </div>
 
           <nav aria-label={t.footer.services} className="lg:order-2 lg:flex-1">
-            <ul className="grid grid-cols-3 gap-2 lg:flex lg:items-center lg:justify-center lg:gap-1">
+            <ul className="grid grid-cols-3 gap-1 sm:grid-cols-4 lg:flex lg:items-center lg:justify-center lg:gap-0.5 xl:gap-1">
               {services.map(({ label, path, Icon }) => (
                 <li key={path}>
                   <NavLink
                     href={L(path)}
-                    className="flex h-full flex-col items-center gap-1.5 rounded-2xl border border-slate-200 px-2 py-3 text-center text-sm font-semibold text-navy-900 hover:border-brand data-[active=true]:border-night data-[active=true]:bg-night data-[active=true]:text-white lg:flex-row lg:gap-1.5 lg:rounded-full lg:border-transparent lg:px-3.5 lg:py-2 lg:hover:border-slate-200 lg:hover:bg-accent-soft lg:data-[active=true]:hover:bg-night"
+                    className="group/svc relative flex h-full flex-col items-center gap-1 px-1 py-1.5 text-center text-sm font-semibold text-navy-900 hover:text-brand-dark data-[active=true]:text-logo-navy after:absolute after:inset-x-6 after:bottom-0 after:h-0.5 after:rounded-full after:bg-brand after:opacity-0 data-[active=true]:after:opacity-100 lg:gap-0.5 lg:px-2.5 lg:py-0.5 xl:px-3.5 lg:after:inset-x-3 lg:after:-bottom-0.5"
                   >
-                    <Icon className="size-5 shrink-0 text-brand-dark in-data-[active=true]:text-horizon-to lg:size-4" aria-hidden />
+                    {/* The icon sits in a soft chip above the label (44px on phones, 40px on desktop, 36px in the scrolled desktop header); the page you are on gets a navy chip and an underline. Same in the phone menu. */}
+                    <span className="grid size-11 place-items-center lg:size-10 rounded-xl bg-accent-soft transition-[background-color,width,height] duration-300 group-hover/svc:in-data-[active=false]:bg-brand/15 in-data-[active=true]:bg-logo-navy lg:group-data-[scrolled=true]/header:size-9">
+                      <Icon className="size-6 shrink-0 text-brand-dark in-data-[active=true]:text-white lg:group-data-[scrolled=true]/header:size-5" aria-hidden />
+                    </span>
                     {label}
                   </NavLink>
                 </li>
@@ -99,36 +97,23 @@ export function Header({ t, locale, brand, contact }: { t: Dictionary; locale: L
             </ul>
           </nav>
 
-          <NavLink href={L("/contact")} className="btn-horizon mt-4 w-full lg:order-3 lg:mt-0 lg:hidden lg:w-auto xl:inline-flex">
+          <NavLink href={L("/contact")} className="btn-horizon mt-4 w-full lg:order-3 lg:mt-0 lg:w-auto">
             {t.nav.planTrip} <ArrowRight className="btn-arrow size-4" aria-hidden />
           </NavLink>
 
-          <div className="mt-5 border-t border-slate-200 pt-4 lg:absolute lg:top-full lg:z-50 lg:mt-2 lg:hidden lg:w-64 lg:rounded-2xl lg:border lg:bg-white lg:p-2 lg:shadow-xl lg:end-8 group-data-[open=true]/header:lg:block">
-            <nav aria-label={t.nav.menu}>
-              <ul className="grid grid-cols-2 gap-1 lg:grid-cols-1 lg:gap-0.5">
-                {more.map((m) => (
-                  <li key={m.path}>
-                    <NavLink href={L(m.path)} className="block rounded-xl px-3 py-2.5 font-medium hover:bg-accent-soft data-[active=true]:text-brand-dark">
-                      {m.label}
-                    </NavLink>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-            <div className="mt-4 grid grid-cols-2 gap-2 lg:hidden">
-              <a href={`tel:${contact.phoneE164}`} className="flex items-center justify-center gap-2 rounded-full border border-navy-900 py-2.5 font-semibold">
-                <Phone className="size-5" aria-hidden /> {t.top.call}
-              </a>
-              <a href={waLink(contact.whatsapp, waHello(locale))} target="_blank" rel="noopener" className="btn-wa py-2.5">
-                <WhatsAppIcon className="size-5" /> WhatsApp
-              </a>
-            </div>
+          <div className="mt-5 grid grid-cols-2 gap-2 border-t border-slate-200 pt-4 lg:hidden">
+            <a href={`tel:${contact.phoneE164}`} className="btn-primary px-3 py-2.5">
+              <Phone className="size-5 shrink-0" aria-hidden /> {t.top.call}
+            </a>
+            <a href={waLink(contact.whatsapp, waHello(locale))} target="_blank" rel="noopener" className="btn-wa px-3 py-2.5">
+              <WhatsAppIcon className="size-5 shrink-0" /> WhatsApp
+            </a>
           </div>
         </NavPanel>
 
         <NavToggle
           label={t.nav.menu}
-          className="ms-auto flex items-center gap-1.5 rounded-full border border-slate-300 px-3 py-2 text-sm font-semibold hover:border-brand aria-expanded:border-night lg:order-4 lg:ms-0"
+          className="ms-auto flex items-center gap-1.5 rounded-full border border-slate-300 px-3 py-2 text-sm font-semibold hover:border-brand aria-expanded:border-logo-navy lg:hidden"
         />
       </div>
       <HorizonLine className="opacity-0 transition-opacity duration-300 group-data-[scrolled=true]/header:opacity-100" />
