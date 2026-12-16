@@ -184,6 +184,10 @@ export async function Footer({ t, locale, contact, brand }: { t: Dictionary; loc
             Developed by{" "}
             <a href="https://masif.tech/" target="_blank" rel="noopener" className="font-semibold text-white/85 underline-offset-2 hover:text-white hover:underline">ASIF RANA</a>
           </p>
+          <p className="w-full sm:w-auto">
+            Powered by{" "}
+            <a href="https://aimdigitallimited.co.uk/" target="_blank" rel="noopener" className="font-semibold text-white/85 underline-offset-2 hover:text-white hover:underline">AIM Digital UK Limited</a>
+          </p>
         </div>
       </div>
     </footer>
