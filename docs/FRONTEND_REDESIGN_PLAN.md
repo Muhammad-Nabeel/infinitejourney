@@ -1,6 +1,6 @@
 # Front-End Redesign Plan: EasyTrip's sections, Infinite Journey's own look
 
-Dec 16, 2026 · @Nabeel · **Status: approved. Phases 0, 1 and 2 done on `redesign/frontend`.**
+Dec 16, 2026 · @Nabeel · **Status: approved. Phases 0, 1 and 2 done, merged into `develop-nabeel`.**
 
 ## Goal
 
@@ -319,5 +319,5 @@ Every phase must also pass `npm run check:seo-html` (§7.4), and its link diff m
 1. ~~**Section parity**~~ **Decided:** keep IJ's extra SEO sections (approved with the plan).
 2. ~~**§6**~~ **Decided Dec 16:** IJ sells neither travel insurance nor transport, so the pages are not built. The Insurance and Transport header items stay, as on the live site (decided later on Dec 16), and link to sections of `/flights` and `/umrah-packages`.
 3. ~~**Design direction**~~ **Decided:** the §1 look (approved with the plan).
-4. ~~**Branch**~~ **Decided:** `redesign/frontend`.
+4. ~~**Branch**~~ **Decided:** `redesign/frontend` for Phases 0–2; merged into `develop-nabeel` and deleted on Dec 16, 2026. Later phases are built on `develop-nabeel`.
 5. **Existing review schema (found while writing §7, not caused by the redesign):** `localBusinessSchema` in `src/lib/seo.ts` adds an `aggregateRating` built from Google reviews. Google's guidelines don't allow review markup a business puts on its own Organization/LocalBusiness ("self-serving"), or ratings taken from another site. At best the stars are ignored; at worst it gets a structured-data manual action. *Recommended: remove it in a separate small SEO PR, not inside the redesign.* Your call.
