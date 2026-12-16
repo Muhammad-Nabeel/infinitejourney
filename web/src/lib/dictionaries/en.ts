@@ -128,7 +128,7 @@ const en = {
     emptyCta: "Go to the homepage",
   },
   trust: {
-    years: "years in business",
+    founded: "founded in",
     travellers: "travellers served",
     rating: "Google rating",
     licence: "Licence",

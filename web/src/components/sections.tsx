@@ -24,7 +24,7 @@ import { getReplyPromise } from "@/lib/site-pages";
 export async function TrustStrip({ t }: { t: Dictionary }) {
   const [g, { stats, licences }] = await Promise.all([getGoogleReviews(), getBusiness()]);
   const items: { value: React.ReactNode; label: string }[] = [];
-  if (stats.yearsInBusiness) items.push({ value: `${stats.yearsInBusiness}+`, label: t.trust.years });
+  if (stats.foundedYear) items.push({ value: String(stats.foundedYear), label: t.trust.founded });
   if (stats.travellersServed) items.push({ value: `${stats.travellersServed.toLocaleString("en-PK")}+`, label: t.trust.travellers });
   if (g) items.push({ value: <span className="inline-flex items-center gap-2">{g.rating.toFixed(1)} <Stars value={g.rating} /></span>, label: `${t.trust.rating} · ${g.count}` });
   for (const l of licences) items.push({ value: l.number, label: `${l.name}` });

@@ -40,7 +40,7 @@ export async function WhyBook({ t, locale }: Props) {
   const [contact, g, { stats, licences }] = await Promise.all([getContact(), getGoogleReviews(), getBusiness()]);
   // Numbers appear only once management has confirmed them in Admin (plan §7.2): nothing is made up.
   const proof: { value: React.ReactNode; label: string }[] = [];
-  if (stats.yearsInBusiness) proof.push({ value: `${stats.yearsInBusiness}+`, label: t.trust.years });
+  if (stats.foundedYear) proof.push({ value: String(stats.foundedYear), label: t.trust.founded });
   if (stats.travellersServed) proof.push({ value: `${stats.travellersServed.toLocaleString("en-PK")}+`, label: t.trust.travellers });
   if (g) proof.push({ value: g.rating.toFixed(1), label: `${t.trust.rating} · ${g.count}` });
   for (const l of licences) proof.push({ value: l.number, label: l.name });

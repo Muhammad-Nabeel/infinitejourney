@@ -132,7 +132,7 @@ const ur: Dictionary = {
     emptyCta: "ہوم پیج پر جائیں",
   },
   trust: {
-    years: "سال کا تجربہ",
+    founded: "سالِ قیام",
     travellers: "مسافروں کی خدمت",
     rating: "گوگل ریٹنگ",
     licence: "لائسنس",

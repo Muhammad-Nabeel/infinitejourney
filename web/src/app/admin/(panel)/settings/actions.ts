@@ -284,7 +284,7 @@ export async function saveBusinessDetails(fd: FormData) {
   const saved = await getBusiness({ fresh: true });
 
   const stats = {
-    yearsInBusiness: wholeNumber(fd, "yearsInBusiness", "Years in business", 200),
+    foundedYear: wholeNumber(fd, "foundedYear", "Year founded", new Date().getFullYear()),
     travellersServed: wholeNumber(fd, "travellersServed", "Travellers served"),
     toursPlanned: wholeNumber(fd, "toursPlanned", "Tours planned"),
     visaSuccessPercent: wholeNumber(fd, "visaSuccessPercent", "Visa success rate", 100),

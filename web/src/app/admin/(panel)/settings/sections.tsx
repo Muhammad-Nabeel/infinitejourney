@@ -390,7 +390,7 @@ async function Business() {
           <legend className="text-sm font-semibold text-navy-900">Trust numbers</legend>
           <p className="mt-1 text-xs text-slate-500">Only numbers you can prove. Shown in the trust strip on the homepage and About page.</p>
           <div className="mt-3"><Grid>
-            <Field label="Years in business"><Input name="yearsInBusiness" inputMode="numeric" defaultValue={num(b.stats.yearsInBusiness)} /></Field>
+            <Field label="Year founded"><Input name="foundedYear" inputMode="numeric" placeholder="2025" defaultValue={num(b.stats.foundedYear)} /></Field>
             <Field label="Travellers served"><Input name="travellersServed" inputMode="numeric" defaultValue={num(b.stats.travellersServed)} /></Field>
             <Field label="Tours planned"><Input name="toursPlanned" inputMode="numeric" defaultValue={num(b.stats.toursPlanned)} /></Field>
             <Field label="Visa success rate (%)"><Input name="visaSuccessPercent" inputMode="numeric" defaultValue={num(b.stats.visaSuccessPercent)} /></Field>

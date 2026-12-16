@@ -58,7 +58,7 @@ export const site = {
    * counters. Confirm each one before launch, or set it to null to hide it.
    */
   stats: {
-    yearsInBusiness: 1 as number | null, // founded May 2025
+    foundedYear: null as number | null, // founded May 2025; hidden: it does not fit the "Talk to an adviser" box
     travellersServed: null as number | null, // hidden until management confirms a real count
     toursPlanned: null as number | null, // hidden until confirmed
     visaSuccessPercent: null as number | null, // hidden until confirmed
