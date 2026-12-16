@@ -12,8 +12,6 @@ const en = {
     hotels: "Hotels",
     visa: "Visa",
     tours: "Tours",
-    insurance: "Insurance",
-    transport: "Transport",
     deals: "Deals",
     tools: "Free tools",
     blog: "Blog",
@@ -23,6 +21,7 @@ const en = {
     reviews: "Reviews",
     menu: "Menu",
     close: "Close",
+    planTrip: "Plan my trip",
   },
   hero: {
     h1: "Umrah Packages, Air Tickets & Visas from Pakistan",
@@ -219,6 +218,8 @@ const en = {
     cookies: "Cookie policy",
     umrahTerms: "Umrah terms",
     staffLogin: "Staff login",
+    nav: "Footer",
+    licences: "Licences and registrations",
   },
 };
 

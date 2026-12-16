@@ -1,6 +1,6 @@
 # Front-End Redesign Plan: EasyTrip's sections, Infinite Journey's own look
 
-Dec 16, 2026 · @Nabeel · **Status: draft, waiting for approval. No code has been changed.**
+Dec 16, 2026 · @Nabeel · **Status: approved. Phases 0 and 1 done on `redesign/frontend`.**
 
 ## Goal
 
@@ -275,6 +275,26 @@ Every phase must also pass `npm run check:seo-html` (§7.4), and its link diff m
   - Card data text is `dir="auto"`, so English package data on Urdu pages keeps its own order: the preview showed "nights / 8 days7" without it.
   - A bento `SnapGrid` needs 3 or 6 cards: other counts leave an empty cell.
   - The Urdu eyebrow has no capitals or letter spacing, because they break Nastaliq.
+
+### Phase 1 results (Dec 16, 2026)
+
+- **Header** (`web/src/components/Chrome.tsx` + `web/src/components/client/SiteHeader.tsx`, which replaces `ScrollHeader` and `HeaderMenu`):
+  - Night top bar with call, WhatsApp, opening hours (large screens), currency and language.
+  - White bar: logo · service pill rail (Flights · Umrah · Tours · Hotels · Visa · Consultancy) · "Plan my trip" (links to `/contact`; shown from `xl` up) · Menu. The current service is highlighted, including on its sub-pages (`aria-current="page"` on the exact page).
+  - Menu opens a dropdown on large screens (Deals, Free tools, Blog, About us, Contact). On phones it opens a bottom sheet: service tiles, Plan my trip, the same links, and Call/WhatsApp. Escape, a tap outside, choosing a link or leaving the page closes it, and focus goes back to the Menu button.
+  - **Every header link is in the HTML once.** Before, the 7 services were rendered twice. Insurance and Transport are removed.
+- **Footer:**
+  - Horizon line and glow, then the newsletter.
+  - Brand block: address, phone, WhatsApp, email, hours and socials.
+  - Columns: Services · Company · Help · Policies. Their titles are `<p>`: the footer had 4 `<h2>`s on every page and now has none.
+  - A licences badge row, hidden until licences are entered.
+  - The bottom bar keeps both credits and the nofollow staff login. Every footer link from before is kept.
+- **Checks:** typecheck, lint and build pass. `check:seo-html`: no new issues, no lost internal links. Screenshots checked at 1366, 1100 and 390 px, closed and open, in English and Urdu. Escape closing was tested in a browser.
+- **Fixed while testing:**
+  - On large screens the open menu showed as a bottom sheet, because the open state overrode `lg:contents`. Sheet styles now apply below `lg` only.
+  - English contact data (hours, address) on Urdu pages is `dir="auto"`.
+  - `PhotoCard` uses `lcp` (eager + `fetchPriority="high"`) instead of `priority`, which Next 16 deprecates.
+- **Not changed (content):** `/flights` still has a "Travel insurance" block with a WhatsApp quote box (page-guide block `insurance-quote`). The `insurance` link card in `src/lib/page-guides.ts` still points to `/flights#insurance`. Both are page content for the content team to remove if insurance is not offered.
 
 ## 10. Questions to answer before coding
 

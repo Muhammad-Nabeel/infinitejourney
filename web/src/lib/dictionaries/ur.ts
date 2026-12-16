@@ -16,8 +16,6 @@ const ur: Dictionary = {
     hotels: "ہوٹلز",
     visa: "ویزا",
     tours: "ٹورز",
-    insurance: "انشورنس",
-    transport: "ٹرانسپورٹ",
     deals: "ڈیلز",
     tools: "مفت ٹولز",
     blog: "بلاگ",
@@ -27,6 +25,7 @@ const ur: Dictionary = {
     reviews: "ریویوز",
     menu: "مینو",
     close: "بند کریں",
+    planTrip: "سفر کی منصوبہ بندی کریں",
   },
   hero: {
     h1: "پاکستان سے عمرہ پیکجز، ہوائی ٹکٹ اور ویزے",
@@ -223,6 +222,8 @@ const ur: Dictionary = {
     cookies: "کوکی پالیسی",
     umrahTerms: "عمرہ کی شرائط",
     staffLogin: "اسٹاف لاگ اِن",
+    nav: "فوٹر",
+    licences: "لائسنس اور رجسٹریشن",
   },
 };
 
