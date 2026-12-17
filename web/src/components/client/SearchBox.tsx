@@ -1,14 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { ArrowRight, BedDouble, CalendarDays, Landmark, Map, MapPin, Moon, Plane, Stamp, Star, Users } from "lucide-react";
 import type { Dictionary } from "@/lib/dictionaries/en";
 import { track } from "@/lib/client";
 import { FlightSearchForm } from "../search/FlightSearchForm";
-import { HotelSearchForm } from "../search/HotelSearchForm";
 import { useGoToEnquiry } from "../search/enquiry";
 import { InputBox, searchButton, SelectBox } from "../search/styles";
+
+// Only /hotels shows the hotel form (server-rendered there); the flight pages never load its code
+const HotelSearchForm = dynamic(() => import("../search/HotelSearchForm").then((m) => m.HotelSearchForm));
 
 type Tab = "flights" | "umrah" | "hotels" | "visa" | "tours";
 type Opt = { value: string; label: string };
