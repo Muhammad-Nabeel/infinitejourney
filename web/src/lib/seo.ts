@@ -121,8 +121,10 @@ export async function seoMeta(key: SeoKey, extra: { image?: string; noindex?: bo
 /**
  * TravelAgency JSON-LD from Admin → SEO → Business profile. Each empty profile field falls back to
  * Contact Details; fields with neither (postal code, map link, price range) are left out.
+ * No aggregateRating: Google treats ratings a business puts on its own Organization/LocalBusiness
+ * (or copies from Google reviews) as self-serving review markup. The visible reviews widget stays.
  */
-export function travelAgencySchema(contact: Contact, org: SeoSettings["organization"], rating?: { value: number; count: number } | null) {
+export function travelAgencySchema(contact: Contact, org: SeoSettings["organization"]) {
   const telephone = org.telephone || contact.phoneE164;
   const hours = org.openingHours.length
     ? org.openingHours.map(parseOpeningHours)
@@ -156,7 +158,6 @@ export function travelAgencySchema(contact: Contact, org: SeoSettings["organizat
     ...(org.priceRange ? { priceRange: org.priceRange } : {}),
     sameAs: [...new Set([...Object.values(contact.social), ...org.sameAs].filter(Boolean))],
     contactPoint: { "@type": "ContactPoint", telephone, contactType: "customer service", availableLanguage: ["English", "Urdu"] },
-    ...(rating ? { aggregateRating: { "@type": "AggregateRating", ratingValue: rating.value, reviewCount: rating.count } } : {}),
     description: `Travel agency in ${[address.streetAddress, address.addressLocality].filter(Boolean).join(", ")}: Umrah packages, air tickets, visit visas, hotels and tours.`,
   };
 }
