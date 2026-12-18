@@ -32,7 +32,7 @@ export function PassCard({
   price?: React.ReactNode;
   /** e.g. "From". */
   priceLabel?: string;
-  heading?: "h2" | "h3";
+  heading?: "h2" | "h3" | "h4";
 }) {
   return (
     <article className="card-pass group h-full">

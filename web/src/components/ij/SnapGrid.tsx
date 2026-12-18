@@ -12,11 +12,11 @@ const COLS = {
   4: "sm:grid-cols-2 lg:grid-cols-4",
 } as const;
 
-export function SnapGrid({ children, cols = 3, bento = false, className = "" }: { children: React.ReactNode; cols?: keyof typeof COLS; bento?: boolean; className?: string }) {
+export function SnapGrid({ children, cols = 3, bento = false, stack = false, className = "" }: { children: React.ReactNode; cols?: keyof typeof COLS; bento?: boolean; /** A page's main listing: stacked on phones instead of a swipeable row. */ stack?: boolean; className?: string }) {
   const items = Children.toArray(children);
   if (!items.length) return null;
   return (
-    <ul className={`snap-row lg:gap-6 ${COLS[cols]} ${bento ? "lg:auto-rows-[15rem] lg:[&>li:first-child]:col-span-2 lg:[&>li:first-child]:row-span-2" : ""} ${className}`}>
+    <ul className={`${stack ? "grid gap-4" : "snap-row"} lg:gap-6 ${COLS[cols]} ${bento ? "lg:auto-rows-[15rem] lg:[&>li:first-child]:col-span-2 lg:[&>li:first-child]:row-span-2" : ""} ${className}`}>
       {items.map((child, i) => (
         <li key={isValidElement(child) && child.key != null ? child.key : i}>{child}</li>
       ))}

@@ -18,8 +18,8 @@ export const guidePages = [
 export type GuideKey = (typeof guidePages)[number]["key"];
 
 /**
- * What each automatic block shows. full = renders its own full-width section (coloured background or
- * its own layout); the others sit with neighbouring blocks in one page-width section.
+ * What each automatic block shows. full = drew its own full-width section before the redesign; since Phase 3
+ * (docs/FRONTEND_REDESIGN_PLAN.md) every block is a band of its own, so it no longer changes the layout.
  * heading = the heading shown when the block's title is left empty ("" = none). translated = the section
  * has its own translated heading (Urdu pages), used instead of heading when the title is empty.
  * uses = which of the block's own fields the page shows (both = title and text).
@@ -28,7 +28,7 @@ export const autoSources = {
   "umrah-tiers": { label: "Umrah packages by hotel level (from the Umrah tiers)", full: true, heading: "Umrah packages", translated: true, uses: "both" },
   "umrah-hajj-heritage": { label: "Hajj package and Islamic heritage tours", full: false, heading: "Hajj and Islamic heritage tours", uses: "both" },
   "umrah-finder": { label: "Links to the Umrah pages by length, month and departure city", full: false, heading: "Find your Umrah package", uses: "both" },
-  "umrah-quote": { label: "Umrah quote form", full: true, heading: "", uses: "none" },
+  "umrah-quote": { label: "Umrah quote form (shown in the banner at the top of the page; this block no longer shows anything where it is placed)", full: true, heading: "", uses: "none" },
   "how-to-book": { label: "How to book: four steps, reply promise and opening hours", full: true, heading: "How to book", translated: true, uses: "title" },
   "flight-routes": { label: "Flight routes, grouped (Domestic, Gulf, UK…) with their own headings", full: false, heading: "", uses: "both" },
   "flight-hubs": { label: "Links to the flights-from-city pages", full: false, heading: "Flights by departure city", uses: "both" },

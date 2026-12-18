@@ -208,6 +208,19 @@ html[lang="ur"] :where(h1, h2, h3) {
     pointer-events: none;
   }
 
+  /* Two neighbouring bands of the same tone (a section between them was hidden or is empty): a hairline keeps the edge. */
+  .band-white + .band-white,
+  .band-sand + .band-sand {
+    @apply border-t border-slate-200;
+  }
+  /* Staff text (Admin → Page Content) on a night band. */
+  .band-night .prose-ij :where(p, ul) {
+    @apply text-white/80;
+  }
+  .band-night .prose-ij a {
+    @apply text-horizon-to;
+  }
+
   /* Eyebrow above a section's h2: a <p>, never a heading (plan §7 rule 3). */
   .eyebrow {
     @apply text-xs font-semibold tracking-[0.18em] text-brand-dark uppercase;

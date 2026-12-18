@@ -17,7 +17,7 @@ import { routes, routeSlug } from "@/data/routes";
 import { airlines } from "@/data/airlines";
 import { activeDeals } from "@/data/deals";
 import { testimonials } from "@/data/testimonials";
-import { FlightArc, IconFeature, PassCard, PhotoCard, Section, SnapGrid } from "../ij";
+import { FlightArc, IconFeature, PassCard, PhotoCard, Section, SnapGrid, type Tone } from "../ij";
 import { Price } from "../client/switchers";
 import { WhatsAppIcon } from "../brand-icons";
 import { getGoogleReviews, Stars } from "../Reviews";
@@ -29,6 +29,9 @@ import { getGoogleReviews, Stars } from "../Reviews";
  */
 
 type Props = { t: Dictionary; locale: Locale };
+/** Hub pages reuse a few homepage sections under their own id, title and band (no numbered eyebrow there). */
+type Reuse = { id?: string; title?: string; sub?: string; eyebrow?: string | null; tone?: Tone };
+const eyebrowOf = (r: Reuse, fallback: string) => (r.eyebrow === null ? undefined : (r.eyebrow ?? fallback));
 
 const fill = (s: string, vars: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
 const waHello = (locale: Locale) => (locale === "ur" ? "السلام علیکم، مجھے معلومات چاہییں۔" : "Assalam o Alaikum, I have a travel enquiry.");
@@ -270,12 +273,12 @@ export function UmrahLadder({ t, locale }: Props) {
 }
 
 /* ---------- 7. Airlines: a logo wall. Only airlines with routes, whose pages are indexed. ---------- */
-export function AirlineWall({ t, locale }: Props) {
-  const served = airlines.filter((a) => a.logo && routes.some((r) => r.airlines.includes(a.iata)));
+export function AirlineWall({ t, locale, all = false, ...r }: Props & Reuse & { /** Every airline with a logo, not only those with routes (the /flights hub links to them all). */ all?: boolean }) {
+  const served = airlines.filter((a) => a.logo && (all || routes.some((x) => x.airlines.includes(a.iata))));
   if (!served.length) return null;
 
   return (
-    <Section id="airlines" eyebrow={t.home.eyebrow.airlines} title={t.home.airlinesTitle} sub={t.home.airlinesSub}>
+    <Section id={r.id ?? "airlines"} tone={r.tone} eyebrow={eyebrowOf(r, t.home.eyebrow.airlines)} title={r.title || t.home.airlinesTitle} sub={r.sub ?? t.home.airlinesSub}>
       {/* Wrapped and centred, so an uneven last row sits in the middle: 2 a row on phones, 4 on tablets, 7 on desktops. */}
       <ul className="flex flex-wrap justify-center gap-3">
         {served.map((a) => (
@@ -292,12 +295,12 @@ export function AirlineWall({ t, locale }: Props) {
 }
 
 /* ---------- 8. Blog: latest guides from Admin → Blog. Hidden when there are none or they cannot be read. ---------- */
-export async function LatestGuides({ t, locale }: Props) {
+export async function LatestGuides({ t, locale, ...r }: Props & Reuse) {
   const posts = (await getPublishedPostsOrNone()).slice(0, 4);
   if (!posts.length) return null;
 
   return (
-    <Section id="guides" tone="sand" eyebrow={t.home.eyebrow.blog} title={t.home.blogTitle} all={{ href: href(locale, "/blog"), label: t.home.blogAll }}>
+    <Section id={r.id ?? "guides"} tone={r.tone ?? "sand"} eyebrow={eyebrowOf(r, t.home.eyebrow.blog)} title={r.title || t.home.blogTitle} sub={r.sub} all={{ href: href(locale, "/blog"), label: t.home.blogAll }}>
       <SnapGrid cols={posts.length === 3 ? 3 : 2}>
         {posts.map((p) => (
           <PhotoCard
@@ -351,11 +354,11 @@ export function RoutePasses({ t, locale }: Props) {
 }
 
 /* ---------- + How to book: four steps joined by a flight arc ---------- */
-export async function HowToBookSteps({ t }: Props) {
+export async function HowToBookSteps({ t, ...r }: Props & Reuse) {
   const [{ hours }, replyPromise] = await Promise.all([getContact(), getReplyPromise()]);
 
   return (
-    <Section id="how-to-book" tone="night" eyebrow={t.home.eyebrow.how} title={t.home.howTitle}>
+    <Section id={r.id ?? "how-to-book"} tone={r.tone ?? "night"} eyebrow={eyebrowOf(r, t.home.eyebrow.how)} title={r.title || t.home.howTitle}>
       <div className="relative" data-reveal>
         <FlightArc className="absolute inset-x-[6%] top-0 hidden h-14 w-[88%] md:block" />
         <ol className="relative grid gap-8 md:grid-cols-4 md:pt-16">

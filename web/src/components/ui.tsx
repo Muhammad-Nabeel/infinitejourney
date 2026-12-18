@@ -4,6 +4,7 @@ import { ChevronRight } from "lucide-react";
 import { breadcrumbSchema, faqSchema } from "@/lib/seo";
 import { href, type Locale } from "@/lib/i18n";
 import { isRemoteImage } from "@/lib/image-ref";
+import { canOptimizeUpload } from "@/lib/storage/upload-hosts";
 
 export function JsonLd({ data }: { data: object | object[] }) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
@@ -28,18 +29,37 @@ export function Photo({ src, alt, className = "", sizes = "(max-width: 768px) 10
   );
 }
 
-/** Page banner. Main pages pass their admin-edited banner: <PageHero {...await getBanner("visa")} />. */
-export function PageHero({ title, sub, image, alt = "", children }: { title: string; sub?: string; image?: string; alt?: string; children?: React.ReactNode }) {
+/**
+ * Page banner: the night-sky hero of the redesign (docs/FRONTEND_REDESIGN_PLAN.md §1). Main pages pass their
+ * admin-edited banner: <PageHero {...await getBanner("visa")} />. The photo is the page's one high-priority image
+ * (rule 19): preloaded (Next 16's `preload`, which replaces `priority`) and resized for the screen even when it is an Admin upload. `children` (a search box, filters) sits under
+ * the text; `side` (a form) sits beside it on large screens and under it on phones.
+ */
+export function PageHero({ title, sub, image, alt = "", children, side }: { title: string; sub?: string; image?: string; alt?: string; children?: React.ReactNode; side?: React.ReactNode }) {
+  const text = (
+    <div>
+      <h1 className="max-w-3xl text-3xl font-bold tracking-tight sm:text-5xl">{title}</h1>
+      {sub ? <p className="mt-4 max-w-2xl text-lg text-white/85">{sub}</p> : null}
+    </div>
+  );
   return (
     // overflow-x-clip (not overflow-hidden) and z-10 so the airport dropdown can hang below the hero
-    <section className="relative isolate z-10 overflow-x-clip bg-navy-900 text-white">
-      {image ? <Image src={image} alt={alt} unoptimized={isRemoteImage(image)} fill priority sizes="100vw" className="-z-10 object-cover opacity-35" /> : null}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-navy-950/90 to-navy-900/40" />
-      <div className="container-page py-14 sm:py-20">
-        <h1 className="max-w-3xl text-3xl font-bold tracking-tight sm:text-5xl">{title}</h1>
-        {sub ? <p className="mt-4 max-w-2xl text-lg text-white/85">{sub}</p> : null}
+    <section className="relative isolate z-10 overflow-x-clip bg-night text-white">
+      {image ? <Image src={image} alt={alt} unoptimized={isRemoteImage(image) && !canOptimizeUpload(image)} fill preload fetchPriority="high" sizes="100vw" className="-z-10 object-cover opacity-40" /> : null}
+      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-night/75 via-night/55 to-night" />
+      <div className="absolute inset-x-0 bottom-0 -z-10 h-2/3 bg-[radial-gradient(ellipse_at_bottom,rgb(0_198_255/0.22),transparent_65%)]" aria-hidden />
+      <div className="container-page py-12 sm:py-20">
+        {side ? (
+          <div className="grid gap-8 lg:grid-cols-[1fr_minmax(0,30rem)] lg:items-center lg:gap-12">
+            {text}
+            <div className="text-navy-900">{side}</div>
+          </div>
+        ) : (
+          text
+        )}
         {children ? <div className="mt-8">{children}</div> : null}
       </div>
+      <span className="horizon-glow" aria-hidden />
     </section>
   );
 }

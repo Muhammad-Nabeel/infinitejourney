@@ -37,6 +37,21 @@ export function SectionHeader({ headingId, title, eyebrow, sub, all }: { heading
   );
 }
 
+/** Staff-written English text on an Urdu page: marked so screen readers read it as English. */
+export type LangAttrs = { lang?: string; dir?: "ltr" | "rtl" };
+
+/**
+ * A band with no heading of its own, for content that brings its own headings (e.g. cards that are each an h2).
+ * A <div>, not a <section>: a section without a heading is what rule 2 forbids.
+ */
+export function Band({ id, tone = "white", className = "", children, ...lang }: { id?: string; tone?: Tone; className?: string; children: React.ReactNode } & LangAttrs) {
+  return (
+    <div id={id} {...lang} className={`section scroll-mt-24 ${BAND[tone]} ${className}`}>
+      <div className="container-page">{children}</div>
+    </div>
+  );
+}
+
 export function Section({
   id,
   title,
@@ -47,6 +62,7 @@ export function Section({
   curve = false,
   className = "",
   children,
+  ...lang
 }: {
   /** Unique on the page; the heading gets `${id}-title`. Also the #anchor for in-page links. */
   id: string;
@@ -61,10 +77,10 @@ export function Section({
   curve?: boolean;
   className?: string;
   children: React.ReactNode;
-}) {
+} & LangAttrs) {
   const headingId = `${id}-title`;
   return (
-    <section id={id} aria-labelledby={headingId} className={`section scroll-mt-24 ${BAND[tone]} ${curve ? "band-curve" : ""} ${className}`}>
+    <section id={id} aria-labelledby={headingId} {...lang} className={`section scroll-mt-24 ${BAND[tone]} ${curve ? "band-curve" : ""} ${className}`}>
       <div className="container-page">
         <SectionHeader headingId={headingId} title={title} eyebrow={eyebrow} sub={sub} all={all} />
         {children}
