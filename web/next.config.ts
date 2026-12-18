@@ -48,8 +48,12 @@ const nextConfig: NextConfig = {
       : { formats: ["image/avif" as const, "image/webp" as const] }),
     remotePatterns: uploadBases().map((base) => new URL(`${base}/**`)),
   },
-  // /admin/media uploads go through a server action. Netlify functions take about 6 MB per request.
   experimental: {
+    // CSS in a <style> tag instead of a render-blocking <link>: on a throttled phone the hero photo waited ~0.8 s
+    // for the stylesheet (LCP 2.6 -> 1.6 s with this on). Cost: the first HTML carries the CSS twice (<style> and
+    // RSC payload), about +24 KB Brotli on the homepage. See docs/FRONTEND_REDESIGN_PLAN.md (Phase 3 results).
+    inlineCss: true,
+    // /admin/media uploads go through a server action. Netlify functions take about 6 MB per request.
     serverActions: { bodySizeLimit: "6mb" },
   },
 };
