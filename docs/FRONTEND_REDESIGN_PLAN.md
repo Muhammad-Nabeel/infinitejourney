@@ -330,7 +330,7 @@ Every phase must also pass `npm run check:seo-html` (§7.4), and its link diff m
   - **Visa finder:** the browser's `<datalist>` suggestions and a "Show visa" button that opens the first match. It gives no custom combobox ARIA to get wrong, and a miss is announced.
   - **Airlines on `/flights`:** every airline with a logo, as before, so no link is lost. The homepage still shows only airlines with routes.
   - **Main listings stack on phones** (`SnapGrid stack`); cross-sell rows stay swipeable.
-  - **Hero photo preloaded** with Next 16's `preload` (+ `fetchPriority="high"`). With `loading="eager"` alone, as on the homepage, LCP was 0.2–0.4 s slower than before Phase 3, because nothing preloaded the photo.
+  - **Hero photo:** `preload` + `fetchPriority="high"` (Next 16's `preload` replaces the deprecated `priority`); the homepage hero now uses the same since Dec 18. *Corrected Dec 18:* this does not load the photo sooner. React 19 already emits the same `<link rel="preload" as="image" fetchPriority="high">` for any `<img fetchPriority="high">`. A homepage build with and without `preload` differs only in the `loading="eager"` attribute. The 0.2–0.4 s LCP gap first measured on the hubs was run-to-run noise, not a missing preload.
   - **Old sections removed:** `DealsStrip`, `ToursGrid`, `PopularRoutes`, `HowToBook`, `AirlineLogos` and `LatestPosts` had no users left in `sections.tsx`.
 - **SEO:**
   - **Rule 25:** `CollectionPage` + `ItemList` added on `/flights` (routes), `/umrah-packages` (tiers and finder pages), `/tours`, `/tours/pakistan` and `/visa`. It is left out when the listing block is hidden. `/deals` has no item pages, so it gets none.

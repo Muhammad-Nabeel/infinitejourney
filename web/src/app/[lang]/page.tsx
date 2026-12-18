@@ -29,9 +29,10 @@ export default async function Home() {
   return (
     <>
       {/* Night-sky hero: one photo, no loader or video (LCP under 2.5 s on 4G); the photo is the page's only high-priority image.
-          An Admin upload is resized for the screen too: served full size, it was the LCP on phones (4.2 s). */}
+          It is preloaded (Next 16's `preload`, which replaces `priority`), and an Admin upload is resized for the screen too:
+          served full size, it was the LCP on phones (4.2 s). */}
       <section className="relative isolate z-10 overflow-x-clip bg-night text-white">
-        {banner.image ? <Image src={banner.image} alt={banner.alt} unoptimized={isRemoteImage(banner.image) && !canOptimizeUpload(banner.image)} fill loading="eager" fetchPriority="high" sizes="100vw" className="-z-10 object-cover opacity-40" /> : null}
+        {banner.image ? <Image src={banner.image} alt={banner.alt} unoptimized={isRemoteImage(banner.image) && !canOptimizeUpload(banner.image)} fill preload fetchPriority="high" sizes="100vw" className="-z-10 object-cover opacity-40" /> : null}
         <div className="absolute inset-0 -z-10 bg-gradient-to-b from-night/75 via-night/55 to-night" />
         <div className="absolute inset-x-0 bottom-0 -z-10 h-2/3 bg-[radial-gradient(ellipse_at_bottom,rgb(0_198_255/0.22),transparent_65%)]" aria-hidden />
         <div className="container-page pt-10 pb-12 sm:pt-20 sm:pb-20">
