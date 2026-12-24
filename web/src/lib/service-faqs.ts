@@ -20,6 +20,7 @@ export const faqGroups = [
   { key: "visa", label: "Visa", shownOn: "/visa (each country page also has its own FAQs)" },
   { key: "tours", label: "Tours", shownOn: "/tours (each tour also has its own FAQs)" },
   { key: "consultancy", label: "Visa consultancy", shownOn: "/consultancy" },
+  { key: "insurance", label: "Travel insurance", shownOn: "/travel-insurance" },
   { key: "general", label: "General (booking, payment, office)", shownOn: "Contact page" },
 ] as const;
 
@@ -81,6 +82,14 @@ export const defaultFaqs: Record<FaqKey, FaqItem[]> = {
     { q: "How much does visa consultancy cost?", a: "It depends on the country and how much help you need. Your adviser tells you the consultancy fee and the embassy fee separately before you start." },
     { q: "How long before travel should I apply?", a: "For UK, Schengen, Canada, Australia and Japan visas, start at least two to three months before travel. Appointment slots and processing times change with the season." },
     { q: "Do you book visa appointments?", a: "Yes. We fill in the online form and book your appointment at the visa application centre where one is needed." },
+  ],
+  insurance: [
+    { q: "Is travel insurance required for a Schengen visa?", a: "Yes. Schengen embassies ask for travel medical insurance with at least EUR 30,000 of cover, valid in every Schengen country for your whole stay. We arrange a policy that meets this rule and give you the policy letter for your visa file." },
+    { q: "Which trips can you insure?", a: "Visit visas, holidays and family visits, business trips, Umrah and Hajj, and longer stays for students abroad. Tell us where you are going and for how long, and we suggest a plan that fits." },
+    { q: "What information do you need for a quote?", a: "Your destination, your travel dates or how long you will be away, and the number and ages of the travellers. Use the form at the top of this page to see plans and prices, then send your request." },
+    { q: "What do I need to buy a policy?", a: "A copy of each traveller's passport, your travel dates and destination. For a family plan, the passports of everyone on the plan." },
+    { q: "How do I pay and get my policy?", a: "Pay at our DHA Lahore office or by bank transfer to the company account. The insurer issues the policy and we send it to you by email and WhatsApp." },
+    { q: "Can I buy insurance if my visa is not approved yet?", a: "Most embassies want the policy in your file before they decide. Ask your adviser about the insurer's rules for a refund or a date change if the visa is refused." },
   ],
   general: [
     { q: "What services does {brand} offer?", a: "Umrah packages, domestic and international air tickets, visit visas, visa consultancy, hotel bookings in Makkah, Madinah, Dubai and Istanbul, and tour packages. One adviser handles your booking from quote to return." },

@@ -32,7 +32,7 @@ const go = {
   visa: { href: "/visa", title: "Visit visas", text: "Documents and steps by country for Pakistani passport holders." },
   consultancy: { href: "/consultancy", title: "Visa consultancy", text: "A full file review for UK, Canada, Schengen, Australia and Japan." },
   tours: { href: "/tours", title: "Tour packages", text: "Day-by-day tours abroad and in northern Pakistan." },
-  insurance: { href: "/flights#insurance", title: "Travel insurance", text: "Medical cover for the exact dates of your trip." },
+  insurance: { href: "/travel-insurance", title: "Travel insurance", text: "Medical cover for the exact dates of your trip." },
   deals: { href: "/deals", title: "Deals and group departures", text: "Group Umrah dates and seasonal fares with seats left." },
 } satisfies Record<string, Link>;
 
@@ -311,6 +311,48 @@ export const defaultGuides: Record<GuideKey, PageGuide> = {
         "Your planned dates and the purpose of your trip",
       ]),
       related(go.visa, { href: "/visa/uk-visit-visa", title: "UK visit visa", text: "Documents and steps for the UK Standard Visitor visa." }, { href: "/visa/schengen-visa", title: "Schengen visa", text: "Documents and steps for a Schengen visit visa." }, { href: "/visa/canada-visit-visa", title: "Canada visit visa", text: "Documents and steps for a Canada visitor visa." }, go.flights, go.insurance),
+    ],
+  },
+  insurance: {
+    blocks: [
+      intro(
+        "Travel insurance from Pakistan with {brand}",
+        "{brand} arranges travel medical insurance for travellers from Pakistan: Schengen and other visit visas, holidays and family visits, business trips, Umrah and Hajj, and longer stays for students. The policy covers the exact dates of your trip, and we give you the policy letter your embassy asks for.",
+        "Choose where you are going, how long you will be away and who is travelling to compare plans and prices, then send your request here on the website. Your adviser in {city} contacts you to confirm it and sends the policy on WhatsApp. You can add insurance to a flight, visa or Umrah booking with us, or buy it on its own.",
+      ),
+      auto("plans", "insurance-plans", "Our travel insurance plans", "Every plan is from {brand}'s insurance partner, with cover from USD 10,000 to USD 100,000. Prices are per person for individual plans, or one price for a family of a husband, wife and up to 3 children under 18."),
+      auto("prices", "insurance-prices", "Travel insurance prices from Pakistan", "The cheapest individual plan for each region and trip length. Search your trip above to see every plan and the exact price for your travellers."),
+      cards("cover", "What travel insurance covers", "Cover depends on the plan you choose. Your adviser tells you the limits and what is excluded before you pay.", 3, [
+        ["Medical emergencies", "Hospital stays, doctors and emergency treatment abroad, up to the plan's limit."],
+        ["Evacuation and repatriation", "Transport to a suitable hospital, or home to Pakistan, when a doctor says it is needed."],
+        ["24/7 emergency helpline", "An assistance number you can call from anywhere during your trip."],
+        ["Trip delay and cancellation", "Costs from a delayed or cancelled trip, for the reasons the plan lists (most plans)."],
+        ["Baggage and passport loss", "Lost or delayed checked baggage and help replacing a lost passport (most plans)."],
+        ["Personal liability", "Claims if you accidentally injure someone or damage their property (most plans)."],
+      ]),
+      prose(
+        "schengen",
+        "Schengen visa travel insurance",
+        "Schengen embassies ask for travel medical insurance with at least EUR 30,000 of cover, valid in every Schengen country for your whole stay, including emergency treatment and repatriation. We arrange a policy that meets this rule for the dates on your visa application and give you the policy letter for your file.",
+        "Insurance is one part of a complete visa file. Our Schengen visa guide lists the other documents, and our visa consultancy can review your whole application before you apply.",
+      ),
+      auto("schengen-countries", "insurance-schengen", "Schengen visa insurance by country", "Each page shows the plans and prices that meet the visa rule for that country."),
+      auto("popular", "insurance-destinations", "Popular destinations"),
+      cards("who", "Insurance for every kind of trip", "", 4, [
+        ["Visit visas", "Cover that meets the embassy's rules, with a policy letter for your visa file."],
+        ["Umrah and Hajj", "Medical cover for pilgrims travelling to Saudi Arabia, for individuals and families."],
+        ["Holidays and business", "Single-trip cover for holidays, family visits and business travel worldwide."],
+        ["Students abroad", "Longer-stay plans for students going to study overseas."],
+      ]),
+      checklist("documents", "What we need to arrange your policy", "Send your request on the website first. Your adviser then asks for these on WhatsApp, or you can bring them to our office in {city}. {replyPromise}", [
+        "A copy of each traveller's passport",
+        "Your destination, or every country you will visit",
+        "Your travel dates, or how long you will be away",
+        "The ages of the travellers",
+        "For a family plan, everyone who should be on the policy",
+      ]),
+      auto("countries", "insurance-countries", "Travel insurance by country"),
+      related(go.visa, { href: "/visa/schengen-visa", title: "Schengen visa", text: "Documents and steps for a Schengen visit visa." }, go.consultancy, go.flights, go.umrah, go.hotels),
     ],
   },
   deals: {

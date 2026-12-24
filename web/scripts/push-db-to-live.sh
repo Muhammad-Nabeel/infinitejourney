@@ -11,6 +11,7 @@
 #   - users: every local admin account replaces the live one with the same username (password hash and role).
 #   - blog_posts: local posts are added; a post on both replaces the live copy only if the local one was saved later
 #     (updated_at), so a post edited in the live admin is never overwritten by an older local copy.
+#   - insurance_plans (by id) and insurance_countries (by code): the same rule as blog_posts, newer updated_at wins.
 # All data goes in one transaction: if anything fails, live is left as it was.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -62,11 +63,34 @@ echo "2/3 Data: local → live"
        where excluded.updated_at > public.blog_posts.updated_at;',
       row_to_json(b))
     from public.blog_posts b order by created_at"
+  local_psql -At -c "
+    select format(
+      'insert into public.insurance_plans select * from json_populate_record(null::public.insurance_plans, %L)
+       on conflict (id) do update set
+         insurer = excluded.insurer, name = excluded.name, regions = excluded.regions, coverage = excluded.coverage,
+         currency = excluded.currency, prices = excluded.prices, features = excluded.features,
+         age_loadings = excluded.age_loadings, discount_percent = excluded.discount_percent,
+         insurer_logo = excluded.insurer_logo, insurer_logo_alt = excluded.insurer_logo_alt, note = excluded.note,
+         is_active = excluded.is_active, sort_order = excluded.sort_order, updated_at = excluded.updated_at
+       where excluded.updated_at > public.insurance_plans.updated_at;',
+      row_to_json(p))
+    from public.insurance_plans p order by created_at"
+  local_psql -At -c "
+    select format(
+      'insert into public.insurance_countries select * from json_populate_record(null::public.insurance_countries, %L)
+       on conflict (code) do update set
+         name = excluded.name, slug = excluded.slug, region = excluded.region, is_active = excluded.is_active,
+         indexable = excluded.indexable, is_popular = excluded.is_popular, seo_title = excluded.seo_title,
+         seo_description = excluded.seo_description, intro = excluded.intro, requirements = excluded.requirements,
+         details = excluded.details, faqs = excluded.faqs, revised_at = excluded.revised_at, updated_at = excluded.updated_at
+       where excluded.updated_at > public.insurance_countries.updated_at;',
+      row_to_json(c))
+    from public.insurance_countries c order by code"
   echo "commit;"
 } | live_psql -q
 
 echo "3/3 Check"
-count_sql="select (select count(*) from public.site_settings) || ' site_settings, ' || (select count(*) from public.leads) || ' leads, ' || (select count(*) from public.users) || ' users, ' || (select count(*) from public.blog_posts) || ' blog_posts'"
+count_sql="select (select count(*) from public.site_settings) || ' site_settings, ' || (select count(*) from public.leads) || ' leads, ' || (select count(*) from public.users) || ' users, ' || (select count(*) from public.blog_posts) || ' blog_posts, ' || (select count(*) from public.insurance_plans) || ' insurance_plans, ' || (select count(*) from public.insurance_countries) || ' insurance_countries'"
 echo "  local: $(local_psql -At -c "$count_sql")"
 echo "  live:  $(live_psql -At -c "$count_sql")"
 mismatch="$(local_psql -At -c "select key || '=' || md5(value::text) from public.site_settings order by key" \

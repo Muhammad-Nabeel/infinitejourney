@@ -1,13 +1,13 @@
 import Link from "next/link";
-import { ArrowLeft, BedDouble, CircleHelp, Landmark, Map, Plane, Tag } from "lucide-react";
+import { ArrowLeft, BedDouble, CircleHelp, Landmark, Map, Plane, ShieldCheck, Tag } from "lucide-react";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { enquiryKinds, type EnquiryKind } from "@/lib/enquiry";
 import { href } from "@/lib/i18n";
 import { pageMeta } from "@/lib/seo";
 import { EnquiryForm } from "@/components/client/EnquiryForm";
 
-const icons: Record<EnquiryKind, typeof Plane> = { flights: Plane, hotels: BedDouble, umrah: Landmark, hajj: Landmark, tours: Map, deals: Tag, question: CircleHelp };
-const servicePath: Record<EnquiryKind, string> = { flights: "/flights", hotels: "/hotels", umrah: "/umrah-packages", hajj: "/hajj-packages", tours: "/tours", deals: "/deals", question: "/contact" };
+const icons: Record<EnquiryKind, typeof Plane> = { flights: Plane, hotels: BedDouble, umrah: Landmark, hajj: Landmark, tours: Map, insurance: ShieldCheck, deals: Tag, question: CircleHelp };
+const servicePath: Record<EnquiryKind, string> = { flights: "/flights", hotels: "/hotels", umrah: "/umrah-packages", hajj: "/hajj-packages", tours: "/tours", insurance: "/travel-insurance", deals: "/deals", question: "/contact" };
 const reserved = new Set(["kind", "src"]);
 
 // One URL per search, never worth indexing: noindex (crawlable, so Google sees the tag) and not in the sitemap.
@@ -46,7 +46,7 @@ export default async function EnquiryPage({ searchParams }: PageProps<"/[lang]/e
   const src = /^\/(?!\/)[\w\-/]*(\?[\w\-.~%&=+]*)?$/.test(rawSrc) ? rawSrc : href(locale, servicePath[kind]);
   const Icon = icons[kind];
   const kindLabel = t.enquiry.kinds[kind];
-  const text = kind === "question" ? { ...t.enquiry, ...t.enquiry.question } : t.enquiry;
+  const text = kind === "insurance" || kind === "question" ? { ...t.enquiry, ...t.enquiry[kind] } : t.enquiry;
 
   return (
     <section className="bg-slate-50 py-10 sm:py-14">

@@ -74,6 +74,60 @@ create index if not exists blog_posts_status_published_idx on public.blog_posts 
 
 alter table public.blog_posts enable row level security;
 
+-- Travel insurance plans, edited in /admin/insurance-plans (src/lib/insurance.ts, insurance-data.ts). Shown on
+-- /travel-insurance, its search and the country pages while is_active. regions: the price regions the plan covers
+-- (schengen = Schengen countries & Turkey, world = rest of the world, usa = USA, Canada & Australia).
+-- prices: [{ "duration": "7D", "individual": 3105, "family": 4830 }]; a missing or empty price = not sold.
+-- age_loadings: percent added per person on individual plans, { "66-75": 50, "76-80": 75, "81-85": 100 }; null = not sold.
+create table if not exists public.insurance_plans (
+  id uuid primary key default gen_random_uuid(),
+  insurer text not null,
+  name text not null,
+  regions text[] not null default '{}' check (regions <@ array['schengen', 'world', 'usa']::text[]),
+  coverage text not null default '',
+  currency text not null default 'PKR',
+  prices jsonb not null default '[]'::jsonb,
+  features jsonb not null default '[]'::jsonb,
+  age_loadings jsonb not null default '{"66-75": 50, "76-80": 75, "81-85": 100}'::jsonb,
+  discount_percent integer not null default 0 check (discount_percent between 0 and 90),
+  insurer_logo text not null default '',
+  insurer_logo_alt text not null default '',
+  note text not null default '',
+  is_active boolean not null default true,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.insurance_plans enable row level security;
+
+-- Countries we sell travel insurance for, edited in /admin/insurance-countries. Each active country has a page at
+-- /travel-insurance/<slug>; it is in Google and the sitemap only while indexable. region decides which plans it gets.
+-- intro / requirements / details: plain text format (## heading, - item); empty intro and requirements are
+-- generated from the country (src/lib/insurance-country-content.ts). faqs: [{ "q": "...", "a": "..." }].
+-- revised_at: shown as "Last updated" and used as the sitemap date; moves only when the page's own text changes.
+-- updated_at: any save, for admin and the push to live.
+create table if not exists public.insurance_countries (
+  code text primary key check (code ~ '^[A-Z]{2}$'),
+  name text not null,
+  slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  region text not null check (region in ('schengen', 'world', 'usa')),
+  is_active boolean not null default true,
+  indexable boolean not null default false,
+  is_popular boolean not null default false,
+  seo_title text not null default '',
+  seo_description text not null default '',
+  intro text not null default '',
+  requirements text not null default '',
+  details text not null default '',
+  faqs jsonb not null default '[]'::jsonb,
+  revised_at timestamptz not null default now(),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.insurance_countries enable row level security;
+
 -- The site reads and writes these tables through the REST API with the service_role key. Tables created
 -- over a direct psql connection (scripts/push-db-to-live.sh) do not get Supabase's usual grants, and the
 -- API then answers "permission denied" for every settings read and lead.

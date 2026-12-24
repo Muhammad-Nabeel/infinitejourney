@@ -12,6 +12,7 @@ export const guidePages = [
   { key: "visa", label: "Visa", path: "/visa", auto: ["visa-countries"] },
   { key: "tours", label: "Tours", path: "/tours", auto: ["tours-international", "tours-pakistan"] },
   { key: "consultancy", label: "Visa consultancy", path: "/consultancy", auto: ["consultancy-form", "consultancy-countries"] },
+  { key: "insurance", label: "Travel insurance", path: "/travel-insurance", auto: ["insurance-plans", "insurance-prices", "insurance-schengen", "insurance-destinations", "insurance-countries"] },
   { key: "deals", label: "Deals", path: "/deals", auto: ["deals"] },
 ] as const;
 
@@ -32,8 +33,13 @@ export const autoSources = {
   "how-to-book": { label: "How to book: four steps, reply promise and opening hours", full: true, heading: "How to book", translated: true, uses: "title" },
   "flight-routes": { label: "Flight routes, grouped (Domestic, Gulf, UK…) with their own headings", full: false, heading: "", uses: "both" },
   "flight-hubs": { label: "Links to the flights-from-city pages", full: false, heading: "Flights by departure city", uses: "both" },
-  "insurance-quote": { label: "Travel insurance text with a WhatsApp quote box (menu link: /flights#insurance)", full: true, heading: "Travel insurance", uses: "both" },
+  "insurance-quote": { label: "Travel insurance text with a link to the travel insurance page and a WhatsApp quote box (linked as /flights#insurance)", full: true, heading: "Travel insurance", uses: "both" },
   "airline-logos": { label: "Airline logos linking to each airline page", full: true, heading: "Airlines we book", translated: true, uses: "title" },
+  "insurance-plans": { label: "Travel insurance plan cards: cover, regions and starting price (Insurance Plans)", full: false, heading: "Our travel insurance plans", uses: "both" },
+  "insurance-prices": { label: "Starting prices by region and trip length, with the age rule (Insurance Plans)", full: false, heading: "Travel insurance prices", uses: "both" },
+  "insurance-schengen": { label: "Links to the Schengen country insurance pages and the Schengen visa guide (Insurance Countries)", full: false, heading: "Schengen visa insurance by country", uses: "both" },
+  "insurance-destinations": { label: "Popular destinations (Insurance Countries marked popular)", full: false, heading: "Popular destinations", uses: "both" },
+  "insurance-countries": { label: "Every country, grouped by price region (Insurance Countries)", full: false, heading: "Travel insurance by country", uses: "both" },
   "visa-countries": { label: "Visa countries, grouped by region with their own headings", full: false, heading: "", uses: "both" },
   "tours-international": { label: "International tour cards", full: false, heading: "International tours", uses: "both" },
   "tours-pakistan": { label: "Northern Pakistan tour cards (linked as /tours#pakistan)", full: false, heading: "Northern Pakistan", uses: "both" },

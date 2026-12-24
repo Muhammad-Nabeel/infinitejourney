@@ -2,8 +2,6 @@ import Link from "next/link";
 import { ArrowRight, Mountain, Plane, ShieldCheck, Stamp } from "lucide-react";
 import type { Dictionary } from "@/lib/dictionaries/en";
 import { href, type Locale } from "@/lib/i18n";
-import { waLink } from "@/lib/whatsapp";
-import { getContact } from "@/lib/contact";
 import { enquiryPath } from "@/lib/enquiry";
 import { getReplyPromise } from "@/lib/site-pages";
 import { domesticTours, hajjView, internationalTours, umrahPackages, type PackageView } from "@/lib/packages";
@@ -17,7 +15,6 @@ import { Band, PassCard, PhotoCard, Section, SectionHeader, SnapGrid, type Tone 
 import { BlockSection, GuideText, type AutoBlock } from "../PageGuide";
 import { QuoteForm } from "../client/QuoteForm";
 import { Price } from "../client/switchers";
-import { WhatsAppIcon } from "../brand-icons";
 import type { TourKind } from "../search/TourSearchForm";
 
 /*
@@ -120,22 +117,29 @@ export function CityChips({ b, locale }: { b: AutoBlock; locale: Locale }) {
   );
 }
 
-/** Travel insurance: the block's text beside a WhatsApp quote card, on a night band (the menu links to #insurance). */
-export async function InsuranceBand({ b, t }: Ctx & { b: AutoBlock }) {
-  const { whatsapp } = await getContact();
+/**
+ * Travel insurance on /flights: the block's text and a link to /travel-insurance beside a card that opens its quote
+ * form, on a night band. Its id stays "insurance", so old /flights#insurance links still land here.
+ */
+export function InsuranceBand({ b, t, locale }: Ctx & { b: AutoBlock }) {
   return (
     <BlockSection block={b} tone={b.tone} noText>
       <div className="grid items-center gap-8 md:grid-cols-2 md:gap-12">
         <div className="flex gap-4">
           <span className="icon-ring"><ShieldCheck className="size-6" aria-hidden /></span>
-          {b.text ? <GuideText text={b.text} fill={(x) => x} /> : null}
+          <div>
+            {b.text ? <GuideText text={b.text} fill={(x) => x} /> : null}
+            <Link href={href(locale, "/travel-insurance")} className="mt-4 inline-flex items-center gap-2 font-semibold underline-offset-4 hover:underline">
+              {t.hub.insuranceMore} <ArrowRight className="btn-arrow size-4 rtl:rotate-180" aria-hidden />
+            </Link>
+          </div>
         </div>
         <div className="rounded-[var(--radius-card)] bg-white p-6 text-navy-900 shadow-[var(--shadow-lift)] sm:p-8">
           <p className="text-lg font-semibold">{t.hub.insuranceAsk}</p>
           <p className="mt-1 text-slate-600">{t.hub.insuranceAskText}</p>
-          <a href={waLink(whatsapp, "Assalam o Alaikum, I need travel insurance.\nDestination: \nDates: \nTravellers and ages: ")} target="_blank" rel="noopener" className="btn-wa mt-5">
-            <WhatsAppIcon /> {t.common.askWhatsapp}
-          </a>
+          <Link href={href(locale, "/travel-insurance")} className="btn-primary mt-5">
+            {t.hub.insuranceAskCta} <ArrowRight className="btn-arrow size-4 rtl:rotate-180" aria-hidden />
+          </Link>
         </div>
       </div>
     </BlockSection>

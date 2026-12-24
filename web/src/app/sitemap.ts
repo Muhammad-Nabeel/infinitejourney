@@ -12,10 +12,11 @@ import { policies } from "@/data/policies";
 import { toolList } from "@/components/sections";
 import { fromHubs, hubIndexable, toHubs } from "@/lib/route-helpers";
 import { getSitePages } from "@/lib/site-pages";
+import { getIndexableCountries, orNone } from "@/lib/insurance-data";
 
 /** Every indexable page in English, plus its Urdu version once translated, with hreflang alternates. New data rows appear automatically. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [pages, posts] = await Promise.all([getSitePages(), getPublishedPosts()]);
+  const [pages, posts, insurance] = await Promise.all([getSitePages(), getPublishedPosts(), orNone(getIndexableCountries())]);
   /** A post's date as shown on it: "Updated", else "Published". */
   const postDate = (p: (typeof posts)[number]) => p.revised_on ?? p.published_on;
   const newest = (list: typeof posts) => list.map(postDate).filter((d): d is string => Boolean(d)).sort().at(-1);
@@ -30,6 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/tours/pakistan", priority: 0.7 },
     { path: "/hotels", priority: 0.7 },
     { path: "/consultancy", priority: 0.7 },
+    { path: "/travel-insurance", priority: 0.7 },
     { path: "/deals", priority: 0.7 },
     { path: "/tools", priority: 0.6 },
     { path: "/about-us", priority: 0.5 },
@@ -54,6 +56,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .filter(({ list }) => list.length >= categoryIndexMin)
       .map(({ k, list }) => ({ path: categoryPath(k), priority: 0.5, lastModified: day(newest(list)) })),
     ...posts.map((p) => ({ path: `/blog/${p.slug}`, priority: 0.6, lastModified: day(postDate(p)), images: p.cover_image ? [absImage(p.cover_image)] : undefined })),
+    // Travel insurance country pages marked "Show in Google" in Admin → Insurance Countries; their "Last updated" date.
+    ...insurance.map((c) => ({ path: `/travel-insurance/${c.slug}`, priority: 0.6, lastModified: new Date(c.revised_at) })),
     // Policies: the "Last updated" date shown on the page (changes when admin edits the text).
     ...policies.map((p) => ({ path: `/${p.slug}`, priority: 0.2, lastModified: new Date(`${pages.policies[p.slug].updated}T00:00:00Z`) })),
   ];

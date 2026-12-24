@@ -47,8 +47,8 @@ export function TopBar({ t, locale, contact }: { t: Dictionary; locale: Locale; 
  * Header (docs/FRONTEND_REDESIGN_PLAN.md §2). Every link is in the HTML once:
  * - large screens: logo · service pill rail · "Plan my trip". No Menu button;
  * - phones: logo · Menu (opens a bottom sheet with the services, "Plan my trip" and call/WhatsApp).
- * Only the services are in the header, the same seven as the live site (Dec 16, 2026); Insurance and Transport link to
- * sections of /flights and /umrah-packages. Deals, Free tools, Blog, About us, Contact and Consultancy are footer links.
+ * Only the services are in the header, the same seven as the live site (Dec 16, 2026); Transport links to a section of
+ * /umrah-packages. Deals, Free tools, Blog, About us, Contact and Consultancy are footer links.
  */
 export function Header({ t, locale, brand, contact }: { t: Dictionary; locale: Locale; brand: Brand; contact: Contact }) {
   const L = (p: string) => href(locale, p);
@@ -58,7 +58,7 @@ export function Header({ t, locale, brand, contact }: { t: Dictionary; locale: L
     { label: t.nav.hotels, path: "/hotels", Icon: BedDouble },
     { label: t.nav.visa, path: "/visa", Icon: Stamp },
     { label: t.nav.tours, path: "/tours", Icon: Map },
-    { label: t.nav.insurance, path: "/flights#insurance", Icon: ShieldCheck },
+    { label: t.nav.insurance, path: "/travel-insurance", Icon: ShieldCheck },
     { label: t.nav.transport, path: "/umrah-packages#transport", Icon: Bus },
   ];
 
@@ -134,7 +134,7 @@ export async function Footer({ t, locale, contact, brand }: { t: Dictionary; loc
     { url: contact.social.linkedin, label: "LinkedIn", Icon: LinkedinIcon },
   ].filter((x) => x.url);
   const cols: { title: string; links: [string, string][] }[] = [
-    { title: t.footer.services, links: [[t.nav.flights, "/flights"], [t.nav.umrah, "/umrah-packages"], [t.nav.tours, "/tours"], [t.nav.hotels, "/hotels"], [t.nav.visa, "/visa"], [t.nav.consultancy, "/consultancy"], [t.nav.deals, "/deals"]] },
+    { title: t.footer.services, links: [[t.nav.flights, "/flights"], [t.nav.umrah, "/umrah-packages"], [t.nav.tours, "/tours"], [t.nav.hotels, "/hotels"], [t.nav.visa, "/visa"], [t.nav.insurance, "/travel-insurance"], [t.nav.consultancy, "/consultancy"], [t.nav.deals, "/deals"]] },
     { title: t.footer.company, links: [[t.nav.about, "/about-us"], [t.nav.reviews, "/about-us#reviews"], [t.nav.blog, "/blog"]] },
     { title: t.footer.help, links: [[t.nav.contact, "/contact"], [t.nav.tools, "/tools"]] },
     { title: t.footer.policies, links: [[t.footer.terms, "/terms-and-conditions"], [t.footer.privacy, "/privacy-policy"], [t.footer.refund, "/refund-policy"], [t.footer.cookies, "/cookie-policy"], [t.footer.umrahTerms, "/umrah-terms"]] },

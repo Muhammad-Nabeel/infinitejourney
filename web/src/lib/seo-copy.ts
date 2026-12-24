@@ -79,6 +79,13 @@ export const seoPages = [
     description: "Visa consultancy from DHA Lahore: file review, document checklists and application support for UK, Canada, Schengen, Australia, Japan and Turkey visit visas.",
   },
   {
+    key: "insurance",
+    label: "Travel insurance",
+    path: "/travel-insurance",
+    title: "Travel Insurance from Pakistan: Schengen, Umrah & More",
+    description: "Travel medical insurance from Pakistan for Schengen and other visit visas, Umrah, holidays and study abroad. Compare plans, see prices and request yours online.",
+  },
+  {
     key: "deals",
     label: "Deals",
     path: "/deals",
