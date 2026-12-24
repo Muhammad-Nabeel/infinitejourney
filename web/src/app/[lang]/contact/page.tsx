@@ -51,11 +51,9 @@ export default async function ContactPage() {
         </div>
         <QuoteForm
           kind="contact"
-          mode="direct"
           title="Send us a message"
-          intro=""
           submitLabel={t.common.send}
-          labels={{ sending: t.common.sending, thanks: t.common.thanks, error: t.common.error }}
+          labels={{ sending: t.common.sending, thanks: t.common.thanks, error: t.common.error, ref: t.enquiry.ref }}
           fields={[
             { name: "name", label: t.common.name, required: true },
             { name: "phone", label: t.common.phone, type: "tel", required: true },

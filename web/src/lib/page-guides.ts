@@ -197,7 +197,7 @@ export const defaultGuides: Record<GuideKey, PageGuide> = {
         "In Makkah, the hotels around the Clock Tower and on Ibrahim Al Khalil Street are a few minutes' walk from the Masjid al-Haram, while hotels further out, such as in Aziziyah, cost less and usually run a shuttle. In Madinah, hotels in the central area around Masjid an-Nabawi are walking distance from the Prophet's Mosque.",
         "We book Makkah and Madinah hotels on their own or as part of an Umrah package with your visa, flights and transport. Your quote names the hotel, the room type and its distance from the Haram, so you can compare before you pay.",
       ),
-      checklist("quote", "What to tell us for a hotel quote", "Send these on WhatsApp and your adviser replies with hotel options and rates. {replyPromise}", [
+      checklist("quote", "What to tell us for a hotel quote", "Send these with the search form on this page and your adviser replies with hotel options and rates. {replyPromise}", [
         "City, and the area you prefer if you have one",
         "Check-in and check-out dates",
         "Number of rooms, adults and children (with ages)",
@@ -320,7 +320,7 @@ export const defaultGuides: Record<GuideKey, PageGuide> = {
         "how-deals-work",
         "How our group departures and deals work",
         "Each deal shows the travel dates, the price per person and the seats left. Prices are for the room sharing stated on the deal, and seats are held only once your deposit is paid at our office or by bank transfer.",
-        "Group Umrah departures travel together with the same flights and hotels, which keeps the price lower than a private package. Don't see your dates? Tell us your month and number of travellers on WhatsApp and we build a package for you.",
+        "Group Umrah departures travel together with the same flights and hotels, which keeps the price lower than a private package. Don't see your dates? Send us your month and number of travellers and we build a package for you.",
       ),
       related(go.umrah, go.flights, go.tours, go.hotels, go.visa, go.consultancy),
     ],

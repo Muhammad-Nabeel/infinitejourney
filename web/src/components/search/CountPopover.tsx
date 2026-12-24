@@ -3,7 +3,7 @@
 import { lazy, Suspense } from "react";
 import { ChevronDown, Minus, Plus } from "lucide-react";
 import { useLazyPopover } from "./lazy-popover";
-import { boxBorder, boxClass, boxLabel } from "./styles";
+import { boxBorder, boxClass, boxLabel, pillTrigger } from "./styles";
 
 // Radix Popover loads when the picker is first reached for
 const loadPopover = () => import("./popover");
@@ -34,9 +34,7 @@ type Props = {
 export function CountPopover({ id, label, summary, icon, rows, labels, variant = "box" }: Props) {
   const { setOpen, armed, trigger: triggerProps, panel } = useLazyPopover(loadPopover);
   const trigger =
-    variant === "pill"
-      ? "inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-navy-900 hover:border-slate-400"
-      : `${boxClass} ${boxBorder()}`;
+    variant === "pill" ? pillTrigger : `${boxClass} ${boxBorder()}`;
 
   return (
     <>

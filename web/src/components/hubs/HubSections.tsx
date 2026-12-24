@@ -4,6 +4,7 @@ import type { Dictionary } from "@/lib/dictionaries/en";
 import { href, type Locale } from "@/lib/i18n";
 import { waLink } from "@/lib/whatsapp";
 import { getContact } from "@/lib/contact";
+import { enquiryPath } from "@/lib/enquiry";
 import { getReplyPromise } from "@/lib/site-pages";
 import { domesticTours, hajjView, internationalTours, umrahPackages, type PackageView } from "@/lib/packages";
 import { fromHubs, routePath, routeView } from "@/lib/route-helpers";
@@ -17,6 +18,7 @@ import { BlockSection, GuideText, type AutoBlock } from "../PageGuide";
 import { QuoteForm } from "../client/QuoteForm";
 import { Price } from "../client/switchers";
 import { WhatsAppIcon } from "../brand-icons";
+import type { TourKind } from "../search/TourSearchForm";
 
 /*
  * Sections of the hub pages (docs/FRONTEND_REDESIGN_PLAN.md §4a), drawn for the automatic blocks of
@@ -151,8 +153,8 @@ const priceMeta = (p: PackageView, t: Dictionary) =>
     t.common.askPrice
   );
 
-/** The three Umrah hotel levels as a rising ladder (Economy → Premium), as on the homepage. */
-export function UmrahTierCards({ b, t, locale }: Ctx & { b: AutoBlock }) {
+/** The three Umrah hotel levels as a rising ladder (Economy → Premium), as on the homepage. Also on the Umrah topic pages. */
+export function UmrahTierCards({ b, t, locale }: Ctx & { b: Pick<AutoBlock, "id" | "title" | "text" | "tone"> }) {
   const tiers = umrahPackages();
   return (
     <Section id={b.id} tone={b.tone} title={b.title || t.home.umrahTitle} sub={b.text || t.home.umrahSub}>
@@ -212,19 +214,13 @@ export function UmrahFinder({ b, t, locale }: Ctx & { b: AutoBlock }) {
 
 /* ---------- /tours ---------- */
 
-/** Tags the tour filter chips match (TourFilter): trip type and length. */
-const tourTags = (p: PackageView) =>
-  [
-    `type:${p.badge === "Islamic heritage" ? "islamic" : p.badge === "Northern Pakistan" ? "pakistan" : "abroad"}`,
-    `length:${p.nights <= 5 ? "short" : p.nights <= 7 ? "mid" : "long"}`,
-  ].join(" ");
+/** A tour's trip type, as the tour search's choices name it. */
+export const tourKind = (p: PackageView): TourKind => (p.badge === "Islamic heritage" ? "islamic" : p.badge === "Northern Pakistan" ? "pakistan" : "abroad");
 
-export const tourFilterGroups = (t: Dictionary) => [
-  { key: "type", label: t.hub.filterType, options: [{ value: "islamic", label: t.hub.islamic }, { value: "abroad", label: t.hub.international }, { value: "pakistan", label: t.hub.pakistan }] },
-  { key: "length", label: t.hub.filterLength, options: [{ value: "short", label: t.hub.short }, { value: "mid", label: t.hub.mid }, { value: "long", label: t.hub.long }] },
-];
+/** Tags the tour search narrows the cards by (TourSearchForm): trip type and length. */
+const tourTags = (p: PackageView) => [`type:${tourKind(p)}`, `length:${p.nights <= 5 ? "short" : p.nights <= 7 ? "mid" : "long"}`].join(" ");
 
-/** A grid of tour cards that the hero's filter chips can narrow down. */
+/** A grid of tour cards that the hero's tour search can narrow down. */
 export function TourCards({ b, items, locale }: { b: GuideBlock & { tone: Tone }; items: PackageView[]; locale: Locale }) {
   if (!items.length) return null;
   return (
@@ -298,13 +294,14 @@ export async function ConsultancyForm({ b, t }: Ctx & { b: AutoBlock }) {
           <QuoteForm
             kind="consultancy"
             title="Book a consultation"
-            intro="Assalam o Alaikum, I would like visa consultancy."
-            submitLabel={t.common.askWhatsapp}
+            submitLabel={t.enquiry.submit}
+            labels={{ sending: t.common.sending, thanks: t.common.thanks, error: t.common.error, ref: t.enquiry.ref }}
             note={note}
             fields={[
               { name: "country", label: t.search.country, type: "select", options: ["UK", "Canada", "Schengen (Europe)", "Australia", "Japan", "Turkey", "Other"] },
               { name: "month", label: "Planned travel month", type: "month" },
-              { name: "name", label: t.common.name, full: true },
+              { name: "name", label: t.common.name, required: true },
+              { name: "phone", label: t.common.phone, type: "tel", required: true },
             ]}
           />
         </div>
@@ -315,10 +312,9 @@ export async function ConsultancyForm({ b, t }: Ctx & { b: AutoBlock }) {
 
 /* ---------- /deals ---------- */
 
-/** Live deals; with none, a WhatsApp ask and links to the packages, so the page is never a dead end. */
-export async function DealsSection({ b, t, locale }: Ctx & { b: AutoBlock }) {
+/** Live deals; with none, a request button and links to the packages, so the page is never a dead end. */
+export function DealsSection({ b, t, locale }: Ctx & { b: AutoBlock }) {
   const deals = activeDeals();
-  const { whatsapp } = await getContact();
   return (
     <Section id={b.id} tone={b.tone} title={b.title || t.home.dealsTitle} sub={b.text || undefined}>
       {deals.length ? (
@@ -332,9 +328,9 @@ export async function DealsSection({ b, t, locale }: Ctx & { b: AutoBlock }) {
               <p className="mt-3 text-lg font-bold">{t.common.from} <Price pkr={d.priceFromPKR} /></p>
               <p className="text-xs text-slate-600">{t.common.perPerson}{d.sharing ? `, ${d.sharing} sharing` : ""}</p>
               <p className={`mt-2 text-sm font-semibold ${d.seatsLeft <= 5 ? "text-red-700" : "text-wa-dark"}`}>{fill(t.home.seatsLeft, { count: d.seatsLeft })}</p>
-              <a href={waLink(whatsapp, `Assalam o Alaikum, I want to book: ${d.title}, ${d.route}, ${d.date}.`)} target="_blank" rel="noopener" className="btn-wa mt-4 text-sm">
-                <WhatsAppIcon className="size-4" /> {t.common.getQuote}
-              </a>
+              <Link rel="nofollow" href={href(locale, enquiryPath("deals", href(locale, "/deals"), { Deal: d.title, Route: d.route, Airline: d.airline, Date: d.date }))} aria-label={`${t.common.getQuote}: ${d.title}`} className="btn-primary mt-4 text-sm">
+                {t.common.getQuote}
+              </Link>
             </li>
           ))}
         </ul>
@@ -348,9 +344,9 @@ export async function DealsSection({ b, t, locale }: Ctx & { b: AutoBlock }) {
               <li><Link href={href(locale, "/tours")} className="link-all">{t.home.allTours} <ArrowRight className="btn-arrow size-4" aria-hidden /></Link></li>
             </ul>
           </div>
-          <a href={waLink(whatsapp, "Assalam o Alaikum, please send this week's group seats and deals.")} target="_blank" rel="noopener" className="btn-wa">
-            <WhatsAppIcon /> {t.common.askWhatsapp}
-          </a>
+          <Link rel="nofollow" href={href(locale, enquiryPath("deals", href(locale, "/deals"), { Request: "This week's group seats and deals" }))} className="btn-primary">
+            {t.common.getQuote} <ArrowRight className="btn-arrow size-4 rtl:rotate-180" aria-hidden />
+          </Link>
         </div>
       )}
     </Section>

@@ -1,7 +1,7 @@
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { seoMeta } from "@/lib/seo";
-import { searchOptions } from "@/lib/search-props";
-import { SearchBox } from "@/components/client/SearchBox";
+import { HotelSearchForm } from "@/components/search/HotelSearchForm";
+import { SearchCard } from "@/components/search/styles";
 import { Breadcrumbs, PageHero } from "@/components/ui";
 import { FaqSection } from "@/components/ij";
 import { LatestGuides } from "@/components/home/HomeSections";
@@ -26,7 +26,9 @@ export default async function HotelsPage() {
     <>
       <Breadcrumbs locale={locale} items={[{ name: t.common.home, path: "/" }, { name: t.nav.hotels, path: "/hotels" }]} />
       <PageHero {...banner}>
-        <SearchBox t={t.search} locale={locale} {...searchOptions} tabs={["hotels"]} initialTab="hotels" />
+        <SearchCard>
+          <HotelSearchForm t={t.search} s={t.hotelSearch} locale={locale} />
+        </SearchCard>
       </PageHero>
       <PageGuideBlocks
         guide={guide}

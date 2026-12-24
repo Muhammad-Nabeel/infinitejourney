@@ -2,7 +2,8 @@ import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { href } from "@/lib/i18n";
 import { collectionSchema, seoMeta, tripSchema } from "@/lib/seo";
 import { umrahPages, umrahTiers } from "@/data/umrah";
-import { UmrahQuote } from "@/components/UmrahQuote";
+import { SearchCard } from "@/components/search/styles";
+import { UmrahSearchForm } from "@/components/search/UmrahSearchForm";
 import { Breadcrumbs, JsonLd, PageHero } from "@/components/ui";
 import { FaqSection } from "@/components/ij";
 import { HowToBookSteps } from "@/components/home/HomeSections";
@@ -16,8 +17,8 @@ export async function generateMetadata() {
   return seoMeta("umrah", { image: "/images/umrah.jpg" });
 }
 
-// Hub layout (docs/FRONTEND_REDESIGN_PLAN.md §4a): the Umrah planner (quote form) beside the hero text → the page's
-// sections from Admin → Page Content (hotel levels, Hajj and heritage tours, finder, how to book, guide) → FAQ.
+// Hub layout (docs/FRONTEND_REDESIGN_PLAN.md §4a): the Umrah search in the hero → the page's sections from
+// Admin → Page Content (hotel levels, Hajj and heritage tours, finder, how to book, guide) → FAQ.
 export default async function UmrahPage() {
   const t = await getDictionary();
   const locale = await getLocale();
@@ -35,15 +36,12 @@ export default async function UmrahPage() {
       <JsonLd data={umrahTiers.map((tier) => tripSchema({ name: `${tier.name} Umrah package (${tier.stars}-star, ${tier.nights} nights)`, description: `${tier.distance}. Includes ${tier.includes.join(", ")}.`, image: "/images/umrah.jpg", path: `/umrah-packages/${tier.slug}`, pricePKR: tier.fromPKR }))} />
       {listed.length ? <JsonLd data={collectionSchema({ name: banner.title, description: banner.sub, path: href(locale, "/umrah-packages"), items: listed })} /> : null}
       <Breadcrumbs locale={locale} items={[{ name: t.common.home, path: "/" }, { name: t.nav.umrah, path: "/umrah-packages" }]} />
-      {/* The planner is the page's tool, so it sits in the hero (EasyTrip's Umrah configurator). #quote still lands on it. */}
-      <PageHero
-        {...banner}
-        side={
-          <div id="quote" className="scroll-mt-28">
-            <UmrahQuote t={t} />
-          </div>
-        }
-      />
+      {/* The Umrah search is the page's tool, under the hero text as on /flights (EasyTrip's Umrah configurator). #quote still lands on it. */}
+      <PageHero {...banner}>
+        <SearchCard id="quote">
+          <UmrahSearchForm t={t.search} s={t.umrahSearch} locale={locale} />
+        </SearchCard>
+      </PageHero>
 
       <PageGuideBlocks
         guide={guide}
@@ -52,7 +50,7 @@ export default async function UmrahPage() {
           "umrah-tiers": (b) => <UmrahTierCards b={b} {...props} />,
           "umrah-hajj-heritage": (b) => <HajjHeritage b={b} {...props} />,
           "umrah-finder": (b) => <UmrahFinder b={b} {...props} />,
-          // The quote form is in the hero now; this block keeps its place in Admin but shows nothing here.
+          // The Umrah search in the hero takes the quote; this block keeps its place in Admin but shows nothing here.
           "umrah-quote": () => null,
           "how-to-book": (b) => <HowToBookSteps {...props} id={b.id} title={b.title} eyebrow={null} tone={b.tone} />,
         }}

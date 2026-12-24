@@ -27,12 +27,12 @@ export type FaqKey = (typeof faqGroups)[number]["key"];
 
 export const defaultFaqs: Record<FaqKey, FaqItem[]> = {
   flights: [
-    { q: "How do I get a flight fare?", a: "Search on our website or message us on WhatsApp with your route, dates and number of travellers. We compare airlines and send you options with the fare per person." },
+    { q: "How do I get a flight fare?", a: "Search on our website with your route, dates and number of travellers, then send your request. We compare airlines and send you options with the fare per person." },
     { q: "Can I book a ticket online on this website?", a: "No. We send your options on WhatsApp, and you confirm and pay at our office or by bank transfer. We never take card details on the website." },
     { q: "Is baggage included in the fare?", a: "It depends on the airline and the fare. Your adviser confirms the checked and hand baggage allowance in writing before you pay." },
     { q: "Can I change or cancel my ticket?", a: "Yes, according to the airline's fare rules. We tell you the change and cancellation rules in writing before you pay." },
     { q: "When is the best time to book cheap flights from Pakistan?", a: "Fares rise as seats sell, especially around Eid, Ramadan, the summer holidays and December. Booking a few weeks ahead usually gives the best choice; for Umrah and peak dates, book earlier." },
-    { q: "Can you book multi-city and group tickets?", a: "Yes. We book multi-city and open-jaw trips, and group fares for families, Umrah groups and events. Send us the route, dates and number of travellers on WhatsApp." },
+    { q: "Can you book multi-city and group tickets?", a: "Yes. We book multi-city and open-jaw trips, and group fares for families, Umrah groups and events. Send us the route, dates and number of travellers in a request on this website." },
     { q: "What do I need for a domestic flight in Pakistan?", a: "Your original CNIC, or a B-Form for children, and your e-ticket. Reach the airport at least 90 minutes before departure." },
     { q: "How early should I reach the airport for an international flight?", a: "At least 3 hours before departure. Check-in usually closes 60 minutes before, and immigration queues at Lahore, Karachi and Islamabad can be long at peak times." },
   ],
@@ -70,11 +70,11 @@ export const defaultFaqs: Record<FaqKey, FaqItem[]> = {
     { q: "Are tour prices per person?", a: "Yes. Every price is per person and states the room sharing." },
     { q: "What is the best time to visit Hunza and Skardu?", a: "May to October, when the roads are open and the valleys are green. April brings blossom in Hunza and October autumn colours. We confirm road conditions before you travel." },
     { q: "Do you offer honeymoon and family tours?", a: "Yes. Any tour can be booked privately for a couple, family or group, with the hotels and pace changed to suit you." },
-    { q: "How do I book a tour?", a: "Open a tour and ask on WhatsApp with your dates and number of travellers. Your adviser sends a written quote, and the tour is confirmed once your deposit is paid at our office or by bank transfer." },
+    { q: "How do I book a tour?", a: "Open a tour and request a quote with your dates and number of travellers. Your adviser sends a written quote, and the tour is confirmed once your deposit is paid at our office or by bank transfer." },
   ],
   consultancy: [
     { q: "What does visa consultancy include?", a: "A review of your situation, a personal document checklist, and help with the cover letter, travel plan, online form, appointment and matching flight and hotel reservations, then a final check of the whole file before you submit." },
-    { q: "Which countries do you advise on?", a: "UK, Canada, Schengen, Australia, Japan and Turkey visit visas. Ask us on WhatsApp about any other country." },
+    { q: "Which countries do you advise on?", a: "UK, Canada, Schengen, Australia, Japan and Turkey visit visas. Send us a request about any other country." },
     { q: "Can you guarantee a visa?", a: "No. The embassy decides, and no honest consultant can promise an approval. We make sure your application is complete, honest and well presented." },
     { q: "I was refused before. Can you help?", a: "Yes. Share your refusal letter with your adviser, and we look at the reasons given and what needs to change before you apply again." },
     { q: "Do I need to come to your office?", a: "No. The first review can be on WhatsApp. You're also welcome at our DHA Lahore office during office hours: {hours}." },
@@ -84,7 +84,7 @@ export const defaultFaqs: Record<FaqKey, FaqItem[]> = {
   ],
   general: [
     { q: "What services does {brand} offer?", a: "Umrah packages, domestic and international air tickets, visit visas, visa consultancy, hotel bookings in Makkah, Madinah, Dubai and Istanbul, and tour packages. One adviser handles your booking from quote to return." },
-    { q: "How do I book with {brand}?", a: "Use the search box or the WhatsApp button on any package. Your adviser sends a written quote with the price per person and what is included. When you're happy, you pay and we send your tickets, vouchers and visa." },
+    { q: "How do I book with {brand}?", a: "Use the search box, or ask for a quote on any package page. Your adviser sends a written quote with the price per person and what is included. When you're happy, you pay and we send your tickets, vouchers and visa." },
     { q: "How do I pay?", a: "At our DHA Lahore office or by bank transfer to the company account. We don't take card payments on the website, and we never ask you to pay into a personal account." },
     { q: "How quickly will you reply?", a: "{replyPromise}" },
     { q: "What are your office hours?", a: "{hours}" },

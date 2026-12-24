@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/visa/[slug
     locale: await getLocale(),
     path: `/visa/${v.slug}`,
     title: `${v.titleName} Visa for Pakistanis: Fee & Documents`,
-    description: `${v.label} from Pakistan: documents checklist, step-by-step process and how Infinite Journey helps. Ask for the current fee on WhatsApp.`,
+    description: `${v.label} from Pakistan: documents checklist, step-by-step process and how Infinite Journey helps. Request the current fee online.`,
     image: v.image || undefined,
   });
 }
@@ -64,14 +64,15 @@ export default async function VisaPage({ params }: PageProps<"/[lang]/visa/[slug
           <QuoteForm
             kind="visa"
             title={`Apply for a ${v.label}`}
-            intro={`Assalam o Alaikum, I need help with a ${v.label}.`}
-            submitLabel={t.common.askWhatsapp}
+            submitLabel={t.enquiry.submit}
+            labels={{ sending: t.common.sending, thanks: t.common.thanks, error: t.common.error, ref: t.enquiry.ref }}
             note={await getReplyPromise()}
             fields={[
               { name: "travel", label: "Planned travel month", type: "month" },
               { name: "travellers", label: t.search.travellers, type: "number", defaultValue: "1" },
               { name: "purpose", label: "Purpose", type: "select", options: ["Tourism", "Visiting family", "Business", "Other"] },
-              { name: "name", label: t.common.name },
+              { name: "name", label: t.common.name, required: true },
+              { name: "phone", label: t.common.phone, type: "tel", required: true, full: true },
             ]}
           />
         </div>

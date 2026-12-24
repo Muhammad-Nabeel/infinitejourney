@@ -1,19 +1,18 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CalendarClock, Plane } from "lucide-react";
+import { ArrowRight, CalendarClock, Plane } from "lucide-react";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { href } from "@/lib/i18n";
 import { fitDescription, pageMeta } from "@/lib/seo";
-import { searchOptions } from "@/lib/search-props";
-import { waLink } from "@/lib/whatsapp";
+import { enquiryPath } from "@/lib/enquiry";
 import { routes, routeBySlug, routeSlug, routesFrom, routesTo } from "@/data/routes";
 import { cityBySlug } from "@/data/places";
 import { routeName, routePath, routeView, fromHubs, toHubs, hubIndexable } from "@/lib/route-helpers";
-import { SearchBox } from "@/components/client/SearchBox";
+import { FlightSearchForm } from "@/components/search/FlightSearchForm";
+import { SearchCard } from "@/components/search/styles";
 import { Price } from "@/components/client/switchers";
 import { Breadcrumbs, Faq, PageHero, RelatedLinks } from "@/components/ui";
 import { RouteList } from "@/components/RouteList";
-import { WhatsAppIcon } from "@/components/brand-icons";
 import { getContact } from "@/lib/contact";
 
 export const dynamicParams = false;
@@ -83,7 +82,7 @@ export default async function FlightPage({ params }: PageProps<"/[lang]/flights/
   const route = r.route;
   const v = routeView(route);
   const name = routeName(route);
-  const waMsg = `Assalam o Alaikum, I want a ${name} fare for [date].`;
+  const src = href(locale, `/flights/${slug}`);
 
   const related = [
     v.reverse && { label: `${routeName(v.reverse)} flights`, href: href(locale, routePath(v.reverse)) },
@@ -99,7 +98,9 @@ export default async function FlightPage({ params }: PageProps<"/[lang]/flights/
     <>
       <Breadcrumbs locale={locale} items={[{ name: t.common.home, path: "/" }, { name: t.nav.flights, path: "/flights" }, { name: `${name} flights`, path: `/flights/${slug}` }]} />
       <PageHero title={`${v.from.name} to ${v.to.name} Flights: Fares, Airlines & Flight Time`} image={v.to.image}>
-        <SearchBox t={t.search} locale={locale} {...searchOptions} tabs={["flights"]} presetFrom={`${v.from.name} (${v.from.airport})`} presetTo={`${v.to.name} (${v.to.airport})`} />
+        <SearchCard>
+          <FlightSearchForm t={t.search} locale={locale} presetFrom={`${v.from.name} (${v.from.airport})`} presetTo={`${v.to.name} (${v.to.airport})`} />
+        </SearchCard>
       </PageHero>
 
       <section className="container-page grid gap-8 py-12 lg:grid-cols-3">
@@ -133,7 +134,7 @@ export default async function FlightPage({ params }: PageProps<"/[lang]/flights/
                       <td className="py-3">
                         Depends on fare. Confirm on{" "}
                         <a href={`tel:${contact.phoneE164}`} className="text-brand-dark underline">call</a> or{" "}
-                        <a href={waLink(contact.whatsapp, `Assalam o Alaikum, what is the ${a.name.split(" (")[0]} baggage allowance on ${name}?`)} target="_blank" rel="noopener" className="text-brand-dark underline">WhatsApp</a>
+                        <Link rel="nofollow" href={href(locale, enquiryPath("question", src, { Question: "Baggage allowance", Airline: a.name, Route: name }))} aria-label={`Send a question about ${a.name} baggage`} className="text-brand-dark underline">send a question</Link>
                       </td>
                     </tr>
                   ))}
@@ -142,7 +143,7 @@ export default async function FlightPage({ params }: PageProps<"/[lang]/flights/
               <p className="mt-2 text-xs text-slate-500">Airlines that usually serve this route. Schedules change by season; we confirm current options when we quote.</p>
             </div>
           ) : (
-            <p className="text-slate-700">Options on this route change by season. WhatsApp us your date and we will tell you which airlines are flying that week.</p>
+            <p className="text-slate-700">Options on this route change by season. Send us your date and we will tell you which airlines are flying that week.</p>
           )}
 
           <h2 className="h2 mt-10 mb-4">Good to know</h2>
@@ -170,7 +171,7 @@ export default async function FlightPage({ params }: PageProps<"/[lang]/flights/
                 <p className="mt-1 text-sm text-slate-600">Fares change daily. We check all airlines for your date and reply on WhatsApp.</p>
               </>
             )}
-            <a href={waLink(contact.whatsapp, waMsg)} target="_blank" rel="noopener" className="btn-wa mt-5 w-full"><WhatsAppIcon /> {t.common.askWhatsapp}</a>
+            <Link rel="nofollow" href={href(locale, enquiryPath("flights", src, { From: `${v.from.name} (${v.from.airport})`, To: `${v.to.name} (${v.to.airport})` }))} className="btn-primary mt-5 w-full">{t.common.getQuote} <ArrowRight className="btn-arrow size-4 rtl:rotate-180" aria-hidden /></Link>
           </div>
         </aside>
       </section>

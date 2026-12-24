@@ -4,9 +4,7 @@ import type { Dictionary } from "@/lib/dictionaries/en";
 import { href, type Locale } from "@/lib/i18n";
 import { getBusiness } from "@/lib/business";
 import { getContact } from "@/lib/contact";
-import { umrahPackages } from "@/lib/packages";
 import { SectionTitle } from "./ui";
-import { PackageCard } from "./PackageCard";
 import { getGoogleReviews, Stars } from "./Reviews";
 
 /* ---------------- Trust strip: proof, not claims ---------------- */
@@ -29,31 +27,6 @@ export async function TrustStrip({ t }: { t: Dictionary }) {
         ))}
       </ul>
     </section>
-  );
-}
-
-/* ---------------- Umrah tiers: cards link to each tier's package page ---------------- */
-/** title and sub replace the translated defaults; viewAll = false on the Umrah page itself. */
-export function UmrahTiers({ t, locale, title, sub, viewAll = true }: { t: Dictionary; locale: Locale; title?: string; sub?: string; viewAll?: boolean }) {
-  return (
-    <section className="section bg-sand">
-      <div className="container-page">
-        <SectionTitle title={title || t.home.umrahTitle} sub={sub || t.home.umrahSub} action={viewAll ? <ViewAll href={href(locale, "/umrah-packages")} label={t.common.viewAll} /> : undefined} />
-        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {umrahPackages().map((p) => (
-            <li key={p.key} data-reveal><PackageCard p={p} locale={locale} cta="View package" /></li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
-
-function ViewAll({ href: to, label }: { href: string; label: string }) {
-  return (
-    <Link href={to} className="link-arrow inline-flex items-center gap-1 font-semibold text-brand-dark">
-      {label} <ArrowRight className="btn-arrow size-4" aria-hidden />
-    </Link>
   );
 }
 

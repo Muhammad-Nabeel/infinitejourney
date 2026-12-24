@@ -1,10 +1,10 @@
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { href } from "@/lib/i18n";
 import { collectionSchema, seoMeta } from "@/lib/seo";
-import { searchOptions } from "@/lib/search-props";
 import { routes } from "@/data/routes";
 import { routePath, routeView } from "@/lib/route-helpers";
-import { SearchBox } from "@/components/client/SearchBox";
+import { FlightSearchForm } from "@/components/search/FlightSearchForm";
+import { SearchCard } from "@/components/search/styles";
 import { Breadcrumbs, JsonLd, PageHero } from "@/components/ui";
 import { FaqSection } from "@/components/ij";
 import { AirlineWall, LatestGuides } from "@/components/home/HomeSections";
@@ -45,7 +45,9 @@ export default async function FlightsPage() {
       ) : null}
       <Breadcrumbs locale={locale} items={[{ name: t.common.home, path: "/" }, { name: t.nav.flights, path: "/flights" }]} />
       <PageHero {...banner}>
-        <SearchBox t={t.search} locale={locale} {...searchOptions} tabs={["flights"]} />
+        <SearchCard>
+          <FlightSearchForm t={t.search} locale={locale} />
+        </SearchCard>
       </PageHero>
 
       <PageGuideBlocks

@@ -44,7 +44,7 @@ export function routeView(r: Route) {
       q: `Which airlines fly from ${from.name} to ${to.name}?`,
       a: airlineRows.length
         ? `Airlines that usually serve this route include ${airlineRows.map((a) => a.name).join(", ")}. Schedules change by season, so we confirm the airlines flying on your date when we quote.`
-        : `Options change by season. Send us your date on WhatsApp and we will tell you which airlines are flying ${from.name} to ${to.name} that week.`,
+        : `Options change by season. Send us your date and we will tell you which airlines are flying ${from.name} to ${to.name} that week.`,
     },
     {
       q: `How long is the flight from ${from.name} to ${to.name}?`,
@@ -60,7 +60,7 @@ export function routeView(r: Route) {
     domestic
       ? { q: "What ID do I need for a domestic flight?", a: "Your original CNIC. Children need a B-Form, and foreign nationals need their passport." }
       : { q: `Do Pakistani passport holders need a visa for ${to.country}?`, a: `Yes. You need a valid ${to.country} visa before you fly.${visaSlug ? " See our visa page for documents, or ask us to apply for you." : ""}` },
-    { q: "How do I book and pay?", a: "Send us your date on WhatsApp or use the search box. We reply with options and prices, and you pay at our DHA Lahore office or by bank transfer. We then send your e-ticket on WhatsApp and email." },
+    { q: "How do I book and pay?", a: "Send us your date with the search box. We reply with options and prices, and you pay at our DHA Lahore office or by bank transfer. We then send your e-ticket on WhatsApp and email." },
     ...(r.extraFaqs ?? []),
   ];
 

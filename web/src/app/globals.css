@@ -425,3 +425,8 @@ html[lang="ur"] .eyebrow {
     padding-bottom: calc(4.25rem + env(safe-area-inset-bottom, 0px));
   }
 }
+
+/* Package pages bring their own booking bar (price + Call + Get a quote) in place of the site-wide one. */
+body:has([data-booking-bar]) [data-action-bar] {
+  display: none;
+}

@@ -1,13 +1,15 @@
 import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { pageMeta } from "@/lib/seo";
-import { waLink } from "@/lib/whatsapp";
+import { enquiryPath } from "@/lib/enquiry";
+import { href } from "@/lib/i18n";
 import { airlines, airlineBySlug } from "@/data/airlines";
 import { routes } from "@/data/routes";
 import { RouteList } from "@/components/RouteList";
 import { Breadcrumbs } from "@/components/ui";
-import { WhatsAppIcon } from "@/components/brand-icons";
 import { getContact } from "@/lib/contact";
 
 export const dynamicParams = false;
@@ -49,7 +51,7 @@ export default async function AirlinePage({ params }: PageProps<"/[lang]/airline
           We book {a.name} on the routes below and on many more. Send us your route and date: we compare {a.name} with other airlines on price, timing and baggage, and reply on WhatsApp.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <a href={waLink(contact.whatsapp, `Assalam o Alaikum, I want a ${a.name} fare.\nFrom: \nTo: \nDate: `)} target="_blank" rel="noopener" className="btn-wa"><WhatsAppIcon /> {t.common.askWhatsapp}</a>
+          <Link rel="nofollow" href={href(locale, enquiryPath("flights", href(locale, `/airlines/${a.slug}`), { Airline: a.name }))} className="btn-primary">{t.common.getQuote} <ArrowRight className="btn-arrow size-4 rtl:rotate-180" aria-hidden /></Link>
           <a href={`tel:${contact.phoneE164}`} className="btn-outline">Confirm baggage on call: {contact.phoneDisplay}</a>
         </div>
       </section>

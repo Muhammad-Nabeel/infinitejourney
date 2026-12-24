@@ -34,7 +34,7 @@ export const seoPages = [
     label: "Hajj packages",
     path: "/hajj-packages",
     title: "Hajj Packages {year} from Pakistan: Private Scheme",
-    description: "Private Hajj packages from Pakistan through Ministry-approved operators: Hajj training, Makkah and Madinah hotels, Mina and Arafat services. Ask on WhatsApp.",
+    description: "Private Hajj packages from Pakistan through Ministry-approved operators: Hajj training, Makkah and Madinah hotels, Mina and Arafat services. Get a quote.",
   },
   {
     key: "flights",
@@ -83,7 +83,7 @@ export const seoPages = [
     label: "Deals",
     path: "/deals",
     title: "Travel Deals & Group Departures from Pakistan",
-    description: "Group Umrah departures with seats left per date, plus seasonal flight offers from Lahore, Karachi and Islamabad. Prices per person; book on WhatsApp.",
+    description: "Group Umrah departures with seats left per date, plus seasonal flight offers from Lahore, Karachi and Islamabad. Prices per person; ask for a quote online.",
   },
   {
     key: "about",

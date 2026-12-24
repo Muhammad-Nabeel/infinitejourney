@@ -4,7 +4,8 @@ import { collectionSchema, seoMeta } from "@/lib/seo";
 import { visas } from "@/data/visas";
 import { Breadcrumbs, JsonLd, PageHero } from "@/components/ui";
 import { FaqSection } from "@/components/ij";
-import { VisaFinder } from "@/components/client/VisaFinder";
+import { SearchCard } from "@/components/search/styles";
+import { VisaSearchForm } from "@/components/search/VisaSearchForm";
 import { VisaRegions } from "@/components/hubs/HubSections";
 import { getBanner } from "@/lib/page-banners";
 import { getFaqs } from "@/lib/service-faqs";
@@ -15,23 +16,34 @@ export async function generateMetadata() {
   return seoMeta("visa", { image: "/images/visa.jpg" });
 }
 
-// Hub layout (docs/FRONTEND_REDESIGN_PLAN.md §4a): country search in the hero → the page's sections from
+// The visas offered as one-click choices in the search, with the short name shown on the pill
+const popular: [slug: string, name: string][] = [
+  ["dubai-visit-visa", "Dubai"],
+  ["saudi-visit-visa", "Saudi Arabia"],
+  ["uk-visit-visa", "UK"],
+  ["schengen-visa", "Schengen"],
+  ["turkey-visit-visa", "Turkey"],
+];
+
+// Hub layout (docs/FRONTEND_REDESIGN_PLAN.md §4a): the visa search in the hero → the page's sections from
 // Admin → Page Content (country cards by region, guide) → FAQ.
 export default async function VisaIndex() {
   const t = await getDictionary();
   const locale = await getLocale();
   const [banner, guide, faqs] = await Promise.all([getBanner("visa"), getPageGuide("visa"), getFaqs("visa")]);
   const listed = guide.blocks.some((b) => b.type === "auto" && b.source === "visa-countries" && !b.hidden);
+  const path = (slug: string) => href(locale, `/visa/${slug}`);
+  const choices = visas.map((v) => ({ value: path(v.slug), label: v.label, hint: v.country }));
+  const popularChoices = popular.filter(([slug]) => visas.some((v) => v.slug === slug)).map(([slug, name]) => ({ value: path(slug), label: name }));
 
   return (
     <>
       {listed ? <JsonLd data={collectionSchema({ name: banner.title, description: banner.sub, path: href(locale, "/visa"), items: visas.map((v) => ({ name: v.label, path: href(locale, `/visa/${v.slug}`) })) })} /> : null}
       <Breadcrumbs locale={locale} items={[{ name: t.common.home, path: "/" }, { name: t.nav.visa, path: "/visa" }]} />
       <PageHero {...banner}>
-        <VisaFinder
-          items={visas.map((v) => ({ label: v.label, keywords: `${v.label} ${v.country} ${v.titleName}`.toLowerCase(), href: href(locale, `/visa/${v.slug}`) }))}
-          labels={{ find: t.hub.visaFind, placeholder: t.hub.visaPlaceholder, go: t.hub.visaGo, none: t.hub.visaNone }}
-        />
+        <SearchCard>
+          <VisaSearchForm s={t.visaSearch} visas={choices} popular={popularChoices} />
+        </SearchCard>
       </PageHero>
       <PageGuideBlocks
         guide={guide}

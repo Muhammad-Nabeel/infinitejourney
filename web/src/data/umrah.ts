@@ -73,7 +73,7 @@ export const umrahItinerary: Day[] = [
 export const umrahTierFaqs = [
   { q: "What does the room sharing mean for the price?", a: "Prices are per person. Quad means four people share a room, triple three and double two. The fewer people per room, the higher the price per person." },
   { q: "Can I choose a different number of nights?", a: "Yes. The plan shows 14 nights, but we arrange 7, 21 and 28-night packages, or any length the visa allows." },
-  { q: "Can I mix hotel levels?", a: "Yes. Many families choose a closer hotel in Makkah and a more economical one in Madinah. Tell us in the WhatsApp message." },
+  { q: "Can I mix hotel levels?", a: "Yes. Many families choose a closer hotel in Makkah and a more economical one in Madinah. Tell us when you send your request." },
 ];
 
 /** Hajj: /hajj-packages (until Dec 2026 /umrah-packages/hajj-package, now redirected in next.config.ts) */
@@ -185,7 +185,7 @@ export const umrahPages: UmrahPage[] = [
   ]),
   cityPage("multan", "Multan", [
     "Travelling from South Punjab? We arrange Umrah packages departing from Multan, with flights that avoid the drive to Lahore where available.",
-    "Send us your dates and family size on WhatsApp and we will compare flights from Multan and Lahore so you can choose.",
+    "Send us your dates and family size and we will compare flights from Multan and Lahore so you can choose.",
   ]),
   cityPage("faisalabad", "Faisalabad", [
     "From Faisalabad, we compare flights from Faisalabad and Lahore airports to find the best timings and fares for your Umrah.",

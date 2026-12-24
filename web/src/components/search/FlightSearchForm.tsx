@@ -1,13 +1,13 @@
 "use client";
 
 import { useId, useState } from "react";
-import { ArrowLeftRight, ArrowRight, ChevronDown, PlaneLanding, PlaneTakeoff, Plus, Users, X } from "lucide-react";
+import { ArrowLeftRight, ArrowRight, PlaneLanding, PlaneTakeoff, Plus, Users, X } from "lucide-react";
 import type { Dictionary } from "@/lib/dictionaries/en";
 import { AirportField } from "./AirportField";
 import { CountPopover } from "./CountPopover";
 import { DateField, formatDate, startOfToday } from "./DateField";
 import { useGoToEnquiry } from "./enquiry";
-import { searchButton } from "./styles";
+import { CheckToggle, ChoicePills, controlsEnd, controlsRow, paxText, pillGroup, PillSelect, searchButton, searchForm, travellersText } from "./styles";
 
 type Trip = "oneway" | "return" | "multi";
 type Leg = { from: string; to: string; date?: Date };
@@ -117,9 +117,8 @@ export function FlightSearchForm({ t, locale, presetFrom = "", presetTo = "" }: 
       return;
     }
 
-    const pax = [`${adults} adult(s)`, children ? `${children} child(ren)` : "", infants ? `${infants} infant(s)` : ""].filter(Boolean).join(", ");
     const extras = {
-      Passengers: pax,
+      Passengers: paxText(adults, children, infants),
       Cabin: cabin,
       "Direct only": direct ? "Yes" : "",
       "Flexible dates": flexible ? "Yes (±3 days)" : "",
@@ -170,7 +169,6 @@ export function FlightSearchForm({ t, locale, presetFrom = "", presetTo = "" }: 
     </div>
   );
 
-  const travellers = adults + children + infants;
   const submitButton = (
     <button type="submit" className={searchButton}>
       {t.submitFlights} <ArrowRight className="btn-arrow size-5" aria-hidden />
@@ -178,45 +176,29 @@ export function FlightSearchForm({ t, locale, presetFrom = "", presetTo = "" }: 
   );
 
   return (
-    <form onSubmit={submit} noValidate className="grid gap-4 p-4 sm:p-6">
-      {/* Controls row, as on EasyTrip: trip type on the left; direct, flexible, travellers and cabin on the right */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <fieldset className="flex flex-wrap gap-2">
-          <legend className="sr-only">{t.tripType}</legend>
-          {([["oneway", t.oneWay], ["return", t.return], ["multi", t.multiCity]] as const).map(([v, l]) => (
-            <label
-              key={v}
-              className="cursor-pointer rounded-full border border-slate-300 px-4 py-1.5 text-sm font-semibold text-slate-700 transition-colors hover:border-logo-navy has-[:checked]:border-logo-navy has-[:checked]:bg-logo-navy has-[:checked]:text-white has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand/40"
-            >
-              <input type="radio" name="trip" value={v} checked={trip === v} onChange={() => chooseTrip(v)} className="sr-only" /> {l}
-            </label>
-          ))}
-        </fieldset>
+    <form onSubmit={submit} noValidate className={searchForm}>
+      {/* Controls row, as on EasyTrip: trip type at the start; direct, flexible, travellers and cabin at the end */}
+      <div className={controlsRow}>
+        <ChoicePills legend={t.tripType} name="trip" value={trip} onChange={chooseTrip} options={[["oneway", t.oneWay], ["return", t.return], ["multi", t.multiCity]] as const} />
 
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-          <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={direct} onChange={(e) => setDirect(e.target.checked)} className="size-4 accent-navy-900" /> {t.directOnly}</label>
-          <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={flexible} onChange={(e) => setFlexible(e.target.checked)} className="size-4 accent-navy-900" /> {t.flexible}</label>
-          <div className="flex items-center gap-2">
-          <CountPopover
-            id={fid("pax")}
-            variant="pill"
-            summary={`${travellers} ${travellers === 1 ? t.traveller : t.travellers}`}
-            icon={<Users className="size-4" />}
-            labels={{ increase: t.increase, decrease: t.decrease, done: t.done }}
-            rows={[
-              { key: "adults", label: t.adults, hint: t.adultsHint, value: adults, min: 1, max: 9, onChange: (n) => { setAdults(n); setInfants((x) => Math.min(x, n)); } },
-              { key: "children", label: t.children, hint: t.childrenHint, value: children, min: 0, max: 9, onChange: setChildren },
-              // One infant per adult: each sits on an adult's lap
-              { key: "infants", label: t.infants, hint: t.infantsHint, value: infants, min: 0, max: adults, onChange: setInfants },
-            ]}
-          />
-          <label className="relative inline-flex items-center rounded-full border border-slate-300 bg-white hover:border-slate-400 focus-within:ring-2 focus-within:ring-brand/30">
-            <span className="sr-only">{t.cabin}</span>
-            <select value={cabin} onChange={(e) => setCabin(e.target.value as (typeof CABINS)[number])} className="cursor-pointer appearance-none rounded-full bg-transparent py-1.5 ps-3.5 pe-8 text-sm font-medium text-navy-900 outline-none">
-              {CABINS.map((c, i) => <option key={c} value={c}>{[t.economy, t.premiumEconomy, t.business, t.first][i]}</option>)}
-            </select>
-            <ChevronDown className="pointer-events-none absolute end-3 size-3.5 text-slate-500" aria-hidden />
-          </label>
+        <div className={controlsEnd}>
+          <CheckToggle label={t.directOnly} checked={direct} onChange={setDirect} />
+          <CheckToggle label={t.flexible} checked={flexible} onChange={setFlexible} />
+          <div className={pillGroup}>
+            <CountPopover
+              id={fid("pax")}
+              variant="pill"
+              summary={travellersText(adults + children + infants, t)}
+              icon={<Users className="size-4" />}
+              labels={{ increase: t.increase, decrease: t.decrease, done: t.done }}
+              rows={[
+                { key: "adults", label: t.adults, hint: t.adultsHint, value: adults, min: 1, max: 9, onChange: (n) => { setAdults(n); setInfants((x) => Math.min(x, n)); } },
+                { key: "children", label: t.children, hint: t.childrenHint, value: children, min: 0, max: 9, onChange: setChildren },
+                // One infant per adult: each sits on an adult's lap
+                { key: "infants", label: t.infants, hint: t.infantsHint, value: infants, min: 0, max: adults, onChange: setInfants },
+              ]}
+            />
+            <PillSelect label={t.cabin} value={cabin} onChange={(v) => setCabin(v as (typeof CABINS)[number])} options={CABINS.map((c, i) => ({ value: c, label: [t.economy, t.premiumEconomy, t.business, t.first][i] }))} />
           </div>
         </div>
       </div>

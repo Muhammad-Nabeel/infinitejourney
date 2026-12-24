@@ -23,6 +23,9 @@ export type PackageView = {
   departures: string[];
   faqs: { q: string; a: string }[];
   bestTime?: string;
+  /** Umrah: hotel star level and walk to the Haram, for the detail page's fact grid. */
+  stars?: number;
+  distance?: string;
   visaSlug?: string;
   /** Breadcrumb pages between Home and this package; they match the URL path. */
   parents: { name: string; path: string }[];
@@ -78,6 +81,8 @@ export function umrahPackage(t: UmrahTier): PackageView {
     itinerary: umrahItinerary,
     departures: t.departures,
     faqs: umrahTierFaqs, // + the Umrah FAQs from admin, added by the page
+    stars: t.stars,
+    distance: t.distance,
     visaSlug: "saudi-visit-visa",
     parents: [{ name: "Umrah", path: "/umrah-packages" }],
   };

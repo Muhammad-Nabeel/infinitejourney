@@ -1,18 +1,18 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { ArrowRight } from "lucide-react";
 import type { calculatorRates as Rates } from "@/data/umrah";
-import { enquireOnWhatsApp } from "@/lib/client";
-import { waMessage } from "@/lib/whatsapp";
-import { useWaLink } from "@/components/client/ContactProvider";
-import { WhatsAppIcon } from "../brand-icons";
+import { enquiryPath } from "@/lib/enquiry";
+import { href, type Locale } from "@/lib/i18n";
 import { Price } from "./switchers";
 
 type Stars = 3 | 4 | 5;
 const sharingSize = { double: 2, triple: 3, quad: 4 } as const;
 
-export function UmrahCalculator({ rates }: { rates: typeof Rates }) {
-  const waLink = useWaLink();
+export function UmrahCalculator({ rates, locale }: { rates: typeof Rates; locale: Locale }) {
+  const router = useRouter();
   const [travellers, setTravellers] = useState(4);
   const [makkahNights, setMakkahNights] = useState(7);
   const [madinahNights, setMadinahNights] = useState(7);
@@ -71,10 +71,10 @@ export function UmrahCalculator({ rates }: { rates: typeof Rates }) {
         )}
         <button
           type="button"
-          className="btn-wa mt-auto"
-          onClick={() => enquireOnWhatsApp({ kind: "umrah-calculator", details }, waLink(waMessage("Assalam o Alaikum, I used your Umrah calculator and would like an exact quote.", details, location.pathname)))}
+          className="btn-primary mt-auto"
+          onClick={() => router.push(href(locale, enquiryPath("umrah", location.pathname, details)))}
         >
-          <WhatsAppIcon /> Get my exact quote
+          Get my exact quote <ArrowRight className="btn-arrow size-4 rtl:rotate-180" aria-hidden />
         </button>
       </div>
     </div>

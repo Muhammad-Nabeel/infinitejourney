@@ -1,12 +1,12 @@
 import Image from "next/image";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { seoMeta } from "@/lib/seo";
-import { searchOptions } from "@/lib/search-props";
 import { getBanner } from "@/lib/page-banners";
 import { isRemoteImage } from "@/lib/image-ref";
 import { canOptimizeUpload } from "@/lib/storage/upload-hosts";
 import { getFaqs } from "@/lib/service-faqs";
-import { SearchBox } from "@/components/client/SearchBox";
+import { FlightSearchForm } from "@/components/search/FlightSearchForm";
+import { SearchCard } from "@/components/search/styles";
 import { FaqSection } from "@/components/ij";
 import { AirlineWall, Destinations, HowToBookSteps, LatestGuides, PromoBanner, ReviewsBand, RoutePasses, UmrahLadder, WhyBook } from "@/components/home/HomeSections";
 
@@ -39,7 +39,9 @@ export default async function Home() {
           <h1 className="max-w-3xl text-3xl font-bold tracking-tight sm:text-5xl">{heroTitle}</h1>
           {heroSub ? <p className="mt-4 max-w-2xl text-lg text-white/85">{heroSub}</p> : null}
           <div className="mt-8">
-            <SearchBox t={t.search} locale={locale} {...searchOptions} tabs={["flights"]} />
+            <SearchCard>
+              <FlightSearchForm t={t.search} locale={locale} />
+            </SearchCard>
           </div>
         </div>
         <span className="horizon-glow" aria-hidden />
