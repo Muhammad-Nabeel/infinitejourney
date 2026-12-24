@@ -6,7 +6,8 @@ import type { UmrahPackageRow } from "./umrah-packages";
 /*
  * Umrah and Hajj packages: Supabase table `umrah_packages` (supabase/schema.sql), edited in Admin → Umrah Packages.
  *
- * Public reads go through the data cache with the tag `umrahPackagesTag`; every admin save clears it. A read that
+ * Public reads go through the data cache with the tag `umrahPackagesTag`; every admin save clears it. Rows changed
+ * outside admin (SQL, seed file, push-db-to-live.sh) clear nothing, so the cache also expires after an hour. A read that
  * fails throws UmrahPackagesUnavailableError instead of returning "no packages", as in visas-data.ts: the build
  * stops, a live page keeps its last good version, and a package is only reported missing (404) when the database
  * answered and it is not there. Without SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY there are simply no packages.
@@ -28,7 +29,7 @@ export class UmrahPackagesUnavailableError extends Error {
 export const getActivePackages = cache(async (): Promise<UmrahPackageRow[]> => {
   if (!supabaseConfigured) return [];
   try {
-    return await rest<UmrahPackageRow[]>("umrah_packages?is_active=eq.true&select=*&order=sort_order.asc,created_at.asc", { cache: "force-cache", next: { tags: [umrahPackagesTag] } });
+    return await rest<UmrahPackageRow[]>("umrah_packages?is_active=eq.true&select=*&order=sort_order.asc,created_at.asc", { cache: "force-cache", next: { tags: [umrahPackagesTag], revalidate: 3600 } });
   } catch (e) {
     throw new UmrahPackagesUnavailableError(e);
   }

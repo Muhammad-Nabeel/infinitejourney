@@ -3,7 +3,7 @@ import { BedDouble, CalendarDays, MapPin, Moon, Mountain, Phone, Plane, Footprin
 import type { Dictionary } from "@/lib/dictionaries/en";
 import { href, type Locale } from "@/lib/i18n";
 import { tripSchema } from "@/lib/seo";
-import type { PackageView } from "@/lib/packages";
+import { packageLabel, type PackageView } from "@/lib/packages";
 import { getContact } from "@/lib/contact";
 import { formatDay } from "@/lib/dates";
 import { getReplyPromise } from "@/lib/site-pages";
@@ -47,7 +47,7 @@ export async function PackageDetail({ p, t, locale, related }: { p: PackageView;
 
   return (
     <>
-      <JsonLd data={tripSchema({ name: `${p.name} package`, description: p.summary, image: p.images[0], path: p.path, pricePKR: p.fromPKR, itinerary: p.itinerary })} />
+      <JsonLd data={tripSchema({ name: packageLabel(p), description: p.summary, image: p.images[0], path: p.path, pricePKR: p.fromPKR, itinerary: p.itinerary })} />
       <Breadcrumbs locale={locale} items={[{ name: t.common.home, path: "/" }, ...p.parents, { name: p.name, path: p.path }]} />
 
       <DetailTitle

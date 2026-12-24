@@ -238,6 +238,11 @@ One section at a time; commit each before starting the next.
 - [ ] Confirm whether the first transport leg (Shirka) is in the price. The pages only say it has to be booked.
 - [ ] At release, delete the three old packages in the live admin: `push-db-to-live.sh` does not delete rows.
 
+**Fixed 2026-12-24: the website still showed the deleted packages.** The package read was cached for a year and only an admin save cleared it, so rows changed outside admin (SQL, seed file, `push-db-to-live.sh`) never reached the pages.
+- **Cache:** the package read now also expires after an hour (`umrah-packages-data.ts`), so pages that show packages are rebuilt at most once an hour. Tours, visas, insurance, blog and `site_settings` still wait for an admin save or a deploy.
+- **SEO:** visa-only entries keep their own name in the structured data ("10-Day Umrah Visa", not "… package (9 nights)"); the price is in the Google description; the sitemap dates `/umrah-packages` by its newest package; each package links to the nearest lengths of stay, so the 28-day visa is linked too.
+- **Text:** SEO titles "10-Day Umrah Visa Price from Pakistan" (local rows) and a new title ("Umrah Packages {year} from Pakistan with Visa Prices") and description for `/umrah-packages` (code default and local `seo` row). The nights, city and December pages say "online" instead of "on WhatsApp".
+
 ### Step 2: Tour Packages (`tour_packages`) — built 2026-12-24, not live yet
 
 - [x] Fields as in `Tour` (`web/src/data/tours.ts`). Seed 16 tours: 10 international, 6 in Pakistan.

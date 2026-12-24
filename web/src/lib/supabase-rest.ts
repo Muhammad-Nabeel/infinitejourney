@@ -31,7 +31,7 @@ const TIMEOUT_MS = 8000;
 /** For admin: what is stored right now. */
 export const fresh = { cache: "no-store" as const };
 
-export async function rest<T>(pathAndQuery: string, init: RequestInit & { next?: { tags: string[] } } = {}): Promise<T> {
+export async function rest<T>(pathAndQuery: string, init: RequestInit & { next?: { tags: string[]; revalidate?: number } } = {}): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const call = (async () => {
     const res = await fetch(`${sbUrl}/rest/v1/${pathAndQuery}`, {

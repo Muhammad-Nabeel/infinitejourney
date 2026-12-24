@@ -131,7 +131,7 @@ export function PackagesAdmin({ initial, configured }: { initial: UmrahPackageRo
           {hajj ? (
             <p className="mt-2 text-sm text-slate-600">The Hajj page&apos;s title and description for Google are in Admin → SEO.</p>
           ) : (
-            <SeoFields d={d} set={set} title={d.title || standardTitle(parts)} titleHint="Empty = the page title;" descriptionHint="Empty = made from the summary and the number of nights." />
+            <SeoFields d={d} set={set} title={d.title || standardTitle(parts)} titleHint="Empty = the page title;" descriptionHint="Empty = made from the summary, price and number of nights." />
           )}
         </section>
       </form>

@@ -48,7 +48,9 @@ export default async function UmrahSlugPage({ params }: PageProps<"/[lang]/umrah
 
   if (r.kind === "package") {
     const [packages, hajj, tours, umrahFaqs] = await Promise.all([umrahPackages(), hajjView(), internationalTours(), getFaqs("umrah")]);
-    const related = [...packages, ...(hajj ? [hajj] : [])].filter((x) => x.key !== r.p.key);
+    // The nearest lengths of stay first: only three are shown, and every package should be linked from another.
+    const nearest = packages.filter((x) => x.key !== r.p.key).sort((a, b) => Math.abs(a.nights - r.p.nights) - Math.abs(b.nights - r.p.nights));
+    const related = [...nearest, ...(hajj ? [hajj] : [])];
     // The package's own FAQs, then the Umrah FAQs from admin.
     const p = { ...r.p, faqs: [...r.p.faqs, ...umrahFaqs] };
     return <PackageDetail p={p} t={t} locale={locale} related={[...related, ...tours.filter((x) => x.badge === "Islamic heritage")]} />;

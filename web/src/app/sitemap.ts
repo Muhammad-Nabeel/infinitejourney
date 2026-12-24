@@ -23,7 +23,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const day = (d: string | undefined | null) => (d ? new Date(`${d}T00:00:00Z`) : undefined);
   const paths: { path: string; priority: number; lastModified?: Date; images?: string[] }[] = [
     { path: "/", priority: 1 },
-    { path: "/umrah-packages", priority: 0.95 },
+    // The hub lists the packages with their prices, so it changes when one of them does.
+    { path: "/umrah-packages", priority: 0.95, lastModified: day(packages.map((p) => p.updated).filter((d): d is string => Boolean(d)).sort().at(-1)) },
     ...(hajj ? [{ path: "/hajj-packages", priority: 0.85, lastModified: day(hajj.updated) }] : []),
     { path: "/flights", priority: 0.9 },
     { path: "/visa", priority: 0.9 },

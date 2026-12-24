@@ -18,14 +18,14 @@ export type UmrahPage = {
 const nightsPage = (n: number, intro: string[]): UmrahPage => ({
   slug: `${n}-nights`, kind: "nights", title: `${n} Nights Umrah Package`,
   metaTitle: `${n} Nights Umrah Package from Pakistan`,
-  description: `${n}-night Umrah packages from Lahore, Karachi and Islamabad with 3, 4 and 5-star hotels in Makkah and Madinah. Get a quote on WhatsApp.`,
+  description: `${n}-night Umrah packages from Lahore, Karachi and Islamabad with 3, 4 and 5-star hotels in Makkah and Madinah. Get a quote online.`,
   intro, preset: { nights: `${n}` },
 });
 
 const cityPage = (slug: string, name: string, intro: string[]): UmrahPage => ({
   slug: `from-${slug}`, kind: "city", title: `Umrah Packages from ${name}`,
   metaTitle: `Umrah Packages from ${name} ${seasonYear()}`,
-  description: `Umrah packages departing from ${name}: flights, visa, hotels near the Haram and transport. Quote on WhatsApp from Infinite Journey.`,
+  description: `Umrah packages departing from ${name}: flights, visa, hotels near the Haram and transport. Get a written quote online from Infinite Journey.`,
   intro, preset: { city: name },
 });
 
@@ -57,7 +57,7 @@ export const umrahPages: UmrahPage[] = [
   },
   {
     slug: "december", kind: "month", title: "December Umrah Packages", metaTitle: "December Umrah Packages from Pakistan",
-    description: "December Umrah packages from Pakistan during the winter school holidays. Mild weather in Makkah and Madinah. Get a quote on WhatsApp.",
+    description: "December Umrah packages from Pakistan during the winter school holidays. Mild weather in Makkah and Madinah. Get a quote online.",
     intro: [
       "December is popular for family Umrah because of the winter school holidays in Pakistan, and the weather in Makkah and Madinah is mild compared with the summer months.",
       "Group departures in late December fill quickly. Send us your preferred dates early and we will hold options for your family.",
