@@ -7,7 +7,7 @@ import { domesticTours } from "@/lib/packages";
 import { Breadcrumbs, JsonLd, PageHero } from "@/components/ui";
 import { PhotoCard, Section, SnapGrid } from "@/components/ij";
 
-/** /tours/pakistan: the parent page of every /tours/pakistan/{slug} tour, built from the tour data. */
+/** /tours/pakistan: the parent page of every /tours/pakistan/{slug} tour, built from Admin → Tour Packages. */
 export async function generateMetadata() {
   return seoMeta("toursPakistan");
 }
@@ -15,10 +15,11 @@ export async function generateMetadata() {
 export default async function PakistanTours() {
   const t = await getDictionary();
   const locale = await getLocale();
-  const items = domesticTours();
+  const items = await domesticTours();
   const names = items.map((p) => p.name);
   const title = "Pakistan Tour Packages";
-  const sub = `Northern Pakistan trips with a day-by-day plan and hotels: ${names.slice(0, -1).join(", ")} and ${names.at(-1)}.`;
+  const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0];
+  const sub = `Northern Pakistan trips with a day-by-day plan and hotels${list ? `: ${list}` : ""}.`;
   const related = [
     { label: "All tour packages", href: href(locale, "/tours") },
     { label: "Islamabad to Skardu flights", href: href(locale, "/flights/islamabad-to-skardu") },
@@ -30,36 +31,40 @@ export default async function PakistanTours() {
       <Breadcrumbs locale={locale} items={[{ name: t.common.home, path: "/" }, { name: t.nav.tours, path: "/tours" }, { name: "Pakistan tours", path: "/tours/pakistan" }]} />
       <PageHero title={title} sub={sub} />
 
-      <Section id="tours" title="Northern Pakistan tours">
-        <SnapGrid cols={3} stack>
-          {items.map((p) => (
-            <PhotoCard key={p.key} ratio="landscape" href={href(locale, p.path)} title={p.name} image={p.images[0] ?? ""} alt={p.name} text={p.summary} meta={p.durationLabel} placeholderIcon={Mountain} />
-          ))}
-        </SnapGrid>
-      </Section>
-
-      <Section id="best-time" tone="sand" title="Best time to go">
-        <div className="card max-w-3xl overflow-x-auto">
-          <table className="w-full text-start text-sm">
-            <thead>
-              <tr className="border-b border-slate-200 bg-slate-50">
-                <th scope="col" className="px-5 py-3 text-start font-semibold">Tour</th>
-                <th scope="col" className="px-5 py-3 text-start font-semibold">Length</th>
-                <th scope="col" className="px-5 py-3 text-start font-semibold">Best time</th>
-              </tr>
-            </thead>
-            <tbody>
+      {items.length ? (
+        <>
+          <Section id="tours" title="Northern Pakistan tours">
+            <SnapGrid cols={3} stack>
               {items.map((p) => (
-                <tr key={p.key} className="border-b border-slate-100 last:border-0">
-                  <th scope="row" className="px-5 py-3 text-start font-semibold">{p.name}</th>
-                  <td className="px-5 py-3">{p.durationLabel}</td>
-                  <td className="px-5 py-3">{p.bestTime}</td>
-                </tr>
+                <PhotoCard key={p.key} ratio="landscape" href={href(locale, p.path)} title={p.name} image={p.images[0] ?? ""} alt={p.name} text={p.summary} meta={p.durationLabel} placeholderIcon={Mountain} />
               ))}
-            </tbody>
-          </table>
-        </div>
-      </Section>
+            </SnapGrid>
+          </Section>
+
+          <Section id="best-time" tone="sand" title="Best time to go">
+            <div className="card max-w-3xl overflow-x-auto">
+              <table className="w-full text-start text-sm">
+                <thead>
+                  <tr className="border-b border-slate-200 bg-slate-50">
+                    <th scope="col" className="px-5 py-3 text-start font-semibold">Tour</th>
+                    <th scope="col" className="px-5 py-3 text-start font-semibold">Length</th>
+                    <th scope="col" className="px-5 py-3 text-start font-semibold">Best time</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {items.map((p) => (
+                    <tr key={p.key} className="border-b border-slate-100 last:border-0">
+                      <th scope="row" className="px-5 py-3 text-start font-semibold">{p.name}</th>
+                      <td className="px-5 py-3">{p.durationLabel}</td>
+                      <td className="px-5 py-3">{p.bestTime}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Section>
+        </>
+      ) : null}
 
       <Section id="related" title={t.common.related}>
         <ul className="flex flex-wrap gap-2">

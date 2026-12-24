@@ -7,7 +7,7 @@ import { textToBlocks } from "@/lib/plain-text";
 import { fillTokens } from "@/lib/tokens";
 import { getContact } from "@/lib/contact";
 import { getReplyPromise } from "@/lib/site-pages";
-import { umrahPaths } from "@/lib/packages";
+import { tourPaths, umrahPaths } from "@/lib/packages";
 import { getVisas } from "@/lib/visas-data";
 import { Band, Section, type AllLink, type LangAttrs, type Tone } from "./ij";
 import { Photo } from "./ui";
@@ -165,10 +165,10 @@ function InlineBlock({ b, tone, fill, locale }: { b: Exclude<GuideBlock, { type:
   );
 }
 
-/** Links to a visa or an Umrah package that is hidden or deleted are left out, so they never lead to a 404. */
+/** Links to a visa, an Umrah package or a tour that is hidden or deleted are left out, so they never lead to a 404. */
 function withLiveLinks(b: GuideBlock, livePaths: Set<string>): GuideBlock {
   if (b.type !== "links") return b;
-  return { ...b, items: b.items.filter((l) => !/^\/(visa|umrah-packages)\/./.test(l.href) || livePaths.has(l.href.split(/[?#]/)[0].replace(/\/$/, ""))) };
+  return { ...b, items: b.items.filter((l) => !/^\/(visa|umrah-packages|tours)\/./.test(l.href) || livePaths.has(l.href.split(/[?#]/)[0].replace(/\/$/, ""))) };
 }
 
 /** Whether a block has anything to show (empty sections hide, plan rule 8). */
@@ -184,8 +184,8 @@ function hasContent(b: GuideBlock) {
  * one run of alternating bands. The first band is white, under the night hero.
  */
 export async function PageGuideBlocks({ guide, locale, auto, after = [] }: { guide: PageGuide; locale: Locale; auto: AutoRenderers; after?: ((tone: Tone) => ReactNode)[] }) {
-  const [contact, replyPromise, visas, umrah] = await Promise.all([getContact(), getReplyPromise(), getVisas(), umrahPaths()]);
-  const livePaths = new Set([...visas.map((v) => `/visa/${v.slug}`), ...umrah]);
+  const [contact, replyPromise, visas, umrah, tours] = await Promise.all([getContact(), getReplyPromise(), getVisas(), umrahPaths(), tourPaths()]);
+  const livePaths = new Set([...visas.map((v) => `/visa/${v.slug}`), ...umrah, ...tours]);
   const fill: Fill = (text) => fillTokens(text, contact, replyPromise);
 
   // Bands alternate white and sand; fixed-tone sections (night) sit between without breaking the run.

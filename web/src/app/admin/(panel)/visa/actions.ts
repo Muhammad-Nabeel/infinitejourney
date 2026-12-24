@@ -1,11 +1,12 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
-import { tours } from "@/data/tours";
 import { requireAdmin } from "@/lib/admin-session";
 import { slugPattern, todayPk } from "@/lib/blog-rules";
 import { isImageRef } from "@/lib/image-ref";
 import { seoLimits } from "@/lib/seo-copy";
+import type { TourRow } from "@/lib/tours";
+import { listAllTours } from "@/lib/tours-data";
 import { customerPrice, isVisaRegion, standardVisaDescription, standardVisaTitle, toPublicVisa, visaCurrencies, visaLimits, type VisaCurrency, type VisaOption, type VisaRow } from "@/lib/visas";
 import { deleteVisa, getVisaById, insertVisa, listAllVisas, updateVisa, visasTag, type VisaWrite } from "@/lib/visas-data";
 
@@ -38,7 +39,7 @@ function pageText(r: VisaWrite) {
   return JSON.stringify([v.country, v.label, v.summary, v.documents, v.steps, v.options, v.processing, v.faqs.map((f) => [f.q, f.a]), v.title, v.description]);
 }
 
-function check(v: Record<string, unknown>, existing: VisaRow | null): { value: VisaWrite } | { error: string } {
+function check(v: Record<string, unknown>, existing: VisaRow | null, tours: TourRow[]): { value: VisaWrite } | { error: string } {
   const country = line(v.country);
   const label = line(v.label);
   const title_name = line(v.title_name) || country;
@@ -101,7 +102,7 @@ function check(v: Record<string, unknown>, existing: VisaRow | null): { value: V
     ((priced || processing) && !checked_on && "Enter the date the prices and processing time were checked: it is shown next to them.") ||
     (faqs.length > L.faqs && `Keep the FAQs to ${L.faqs} or fewer.`) ||
     faqs.map((f, i) => ((!f.q || !f.a) && `FAQ ${i + 1} needs both a question and an answer.`) || tooLong(`Question ${i + 1}`, f.q.length, L.question) || tooLong(`Answer ${i + 1}`, f.a.length, L.answer)).find(Boolean) ||
-    (tour_slug && !tours.some((t) => t.slug === tour_slug && !t.domestic) && "Choose the related tour from the list.") ||
+    (tour_slug && !tours.some((t) => t.slug === tour_slug && t.kind !== "pakistan") && "Choose the related tour from the list.") ||
     tooLong("The SEO title", seo_title.length, seoLimits.title) ||
     (seo_description && badDescription(seo_description) && `The SEO description is ${seo_description.length} characters; keep it between ${min} and ${max}.`) ||
     null;
@@ -164,7 +165,7 @@ export async function saveVisa(input: unknown): Promise<VisasResult> {
   try {
     const existing = id ? await getVisaById(id) : null;
     if (id && !existing) return gone;
-    const checked = check(v, existing);
+    const checked = check(v, existing, await listAllTours());
     if ("error" in checked) return { ok: false, error: checked.error };
     const value = checked.value;
     if (existing) await updateVisa(existing.id, value);
@@ -181,7 +182,7 @@ export async function setVisaActive(id: string, active: boolean): Promise<VisasR
   try {
     const existing = await getVisaById(id);
     if (!existing) return gone;
-    const checked = check({ ...existing, is_active: active }, existing);
+    const checked = check({ ...existing, is_active: active }, existing, await listAllTours());
     if ("error" in checked) return { ok: false, error: `${existing.label}: ${checked.error}` };
     await updateVisa(id, { is_active: active, revised_on: checked.value.revised_on });
     return await done(active ? `${existing.label} is shown on the website.` : `${existing.label} is hidden: its page and the links to it are gone.`);

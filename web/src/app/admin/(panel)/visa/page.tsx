@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { tours } from "@/data/tours";
 import { supabaseConfigured } from "@/lib/supabase-rest";
+import type { TourRow } from "@/lib/tours";
+import { listAllTours } from "@/lib/tours-data";
 import type { VisaRow } from "@/lib/visas";
 import { listAllVisas } from "@/lib/visas-data";
 import { Note } from "../settings/ui";
@@ -11,9 +12,10 @@ export const metadata: Metadata = { title: "Visa Settings | Infinite Journey adm
 
 export default async function VisaAdminPage() {
   let visas: VisaRow[] = [];
+  let tours: TourRow[] = [];
   let loadError = "";
   try {
-    visas = await listAllVisas();
+    [visas, tours] = await Promise.all([listAllVisas(), listAllTours()]);
   } catch (e) {
     loadError = (e as Error).message;
   }
@@ -38,7 +40,7 @@ export default async function VisaAdminPage() {
         </Note>
       </div>
       <div className="mt-6">
-        <VisasAdmin initial={visas} configured={supabaseConfigured && !loadError} tours={tours.filter((t) => !t.domestic).map((t) => ({ slug: t.slug, name: t.name }))} />
+        <VisasAdmin initial={visas} configured={supabaseConfigured && !loadError} tours={tours.filter((t) => t.kind !== "pakistan").map((t) => ({ slug: t.slug, name: t.is_active ? t.name : `${t.name} (hidden)` }))} />
       </div>
     </div>
   );

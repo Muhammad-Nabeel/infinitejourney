@@ -3,12 +3,12 @@
 import { useId, useState } from "react";
 import { ArrowRight, CalendarDays, Clock, MapPin, Users } from "lucide-react";
 import type { Dictionary } from "@/lib/dictionaries/en";
+import type { TourKind } from "@/lib/tours";
 import { CountPopover } from "./CountPopover";
 import { useGoToEnquiry } from "./enquiry";
 import { OptionField } from "./OptionField";
 import { ChoicePills, controlsRow, paxText, pillGroup, searchButton, searchForm, travellersText, upcomingMonths } from "./styles";
 
-export type TourKind = "islamic" | "abroad" | "pakistan";
 type Kind = "all" | TourKind;
 type Length = "" | "short" | "mid" | "long";
 export type TourChoice = { name: string; kind: TourKind; nights: number };

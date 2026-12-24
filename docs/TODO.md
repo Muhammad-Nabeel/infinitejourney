@@ -226,15 +226,36 @@ One section at a time; commit each before starting the next.
 - **Checked** (production build, local DB): 306 pages compared before and after, with the same text, links, images, schema and sitemap; `check:seo` and `check:seo-html` with no new issues or lost links; 45 browser checks. The new block in `push-db-to-live.sh` was tried on the local database only. Test edits undone.
 
 **Still to do:**
-- [ ] Management: real prices, hotels and departure dates.
-- [ ] The packages heading on the homepage and hub says "Three hotel levels" (`umrahSub` in both dictionaries). Reword it when the number of packages changes.
+- [x] Reword "Three hotel levels" (`umrahSub` in both dictionaries): done with the change below.
+- [ ] Management: departure dates, and prices for full packages with hotels if we want to show them.
 - [ ] Release (Step 7): push the table to live **before** deploying, or the build stops.
 
-### Step 2: Tour Packages (`tour_packages`)
+**Changed 2026-12-24: Umrah visa prices instead of three hotel levels.** The Economy, Standard and Premium packages are deleted. In their place are five visas by length of stay (5, 10, 15, 21 and 28 days), priced per person in PKR.
+- **Prices** are only in the database, not in `umrah-seed.sql`. They were converted once from SAR, so they do not follow the exchange rate: update them in Admin → Umrah Packages.
+- **Visa only:** a new choice under Room sharing, `none`. Such a package needs no hotels, and its price says "per person".
+- **Text:** the Umrah page, its FAQs and the homepage say that flights, hotels and transport are quoted separately (code defaults and the stored rows).
+- **Old addresses** forward (308) to `/umrah-packages` (`retiredSlugs` in `web/src/lib/umrah-packages.ts`), and admin refuses to use them again.
+- [ ] Confirm whether the first transport leg (Shirka) is in the price. The pages only say it has to be booked.
+- [ ] At release, delete the three old packages in the live admin: `push-db-to-live.sh` does not delete rows.
 
-- [ ] Fields as in `Tour` (`web/src/data/tours.ts`). Seed 16 tours: 10 international, 6 in Pakistan.
-- [ ] Domestic / international decides the URL (`/tours/pakistan/<slug>` or `/tours/<slug>`), so lock it with the slug. Refuse the slug `pakistan`.
-- [ ] Used by: tour hubs and detail pages, homepage, Hajj and Umrah pages (related), visa pages, flight route pages, blog links, sitemap. A link to a hidden tour must disappear, not lead to a 404.
+### Step 2: Tour Packages (`tour_packages`) — built 2026-12-24, not live yet
+
+- [x] Fields as in `Tour` (`web/src/data/tours.ts`). Seed 16 tours: 10 international, 6 in Pakistan.
+- [x] Domestic / international decides the URL (`/tours/pakistan/<slug>` or `/tours/<slug>`), so lock it with the slug. Refuse the slug `pakistan`.
+- [x] Used by: tour hubs and detail pages, homepage, Hajj and Umrah pages (related), visa pages, flight route pages, blog links, sitemap. A link to a hidden tour must disappear, not lead to a 404.
+
+**Result (2026-12-24):** Admin → Tour Packages (`web/src/app/admin/(panel)/tour-packages/`), table `tour_packages`, `web/src/lib/tours.ts` (rules) and `tours-data.ts` (reads and writes). `web/src/data/tours.ts` is gone.
+- **Type:** abroad, Islamic heritage or northern Pakistan. It sets the label on the photo and the address (`/tours/…` or `/tours/pakistan/…`), so a tour that has been live can't move in or out of Pakistan.
+- **Prices, "Last updated", departures, locked address:** the same rules as Umrah Packages.
+- **Hidden tours:** 404, and links to them disappear from the hubs, homepage, Hajj and Umrah pages, visa pages, flight routes, blog posts and the link cards in Page Content. A tour that a visa page links to can be hidden but not deleted.
+- **Shared code:** the editor sections and checks that Umrah and tours have in common are in `package-editor.tsx` and `package-checks.ts`.
+- **Checked** (production build, separate test database): 308 pages compared before and after, with the same text, links, images, schema and sitemap; `check:seo` and `check:seo-html` with no new issues or lost links; 52 browser checks for tours, and the 45 for Umrah again. The new block in `push-db-to-live.sh` was tried on the test database only.
+
+**Still to do:**
+- [ ] Management: real prices and departure dates.
+- [ ] The 6 Pakistan tours have no hotels, inclusions, day-by-day plan, FAQs or photos, but the /tours/pakistan page and its Google description promise a day-by-day plan and hotels.
+- [ ] Baku has no photo, so it is missing from the homepage.
+- [ ] Release (Step 7): push the table to live **before** deploying, or the build stops.
 
 ### Step 3: Visa Settings (`visas`) — built 2026-12-24, not live yet
 

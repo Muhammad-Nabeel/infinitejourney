@@ -11,7 +11,7 @@
 #   - users: every local admin account replaces the live one with the same username (password hash and role).
 #   - blog_posts: local posts are added; a post on both replaces the live copy only if the local one was saved later
 #     (updated_at), so a post edited in the live admin is never overwritten by an older local copy.
-#   - insurance_plans, visas, umrah_packages (by id) and insurance_countries (by code): the same rule as blog_posts, newer updated_at wins.
+#   - insurance_plans, visas, umrah_packages, tour_packages (by id) and insurance_countries (by code): the same rule as blog_posts, newer updated_at wins.
 # All data goes in one transaction: if anything fails, live is left as it was.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -115,11 +115,27 @@ echo "2/3 Data: local → live"
        where excluded.updated_at > public.umrah_packages.updated_at;',
       row_to_json(u))
     from public.umrah_packages u order by sort_order"
+  local_psql -At -c "
+    select format(
+      'insert into public.tour_packages select * from json_populate_record(null::public.tour_packages, %L)
+       on conflict (id) do update set
+         kind = excluded.kind, slug = excluded.slug, name = excluded.name, title = excluded.title,
+         summary = excluded.summary, images = excluded.images, highlights = excluded.highlights,
+         best_time = excluded.best_time, nights = excluded.nights, hotels = excluded.hotels,
+         includes = excluded.includes, excludes = excluded.excludes, itinerary = excluded.itinerary,
+         departures = excluded.departures, price_pkr = excluded.price_pkr, sharing = excluded.sharing,
+         checked_on = excluded.checked_on, visa_slug = excluded.visa_slug, faqs = excluded.faqs,
+         is_active = excluded.is_active, was_live = excluded.was_live, sort_order = excluded.sort_order,
+         seo_title = excluded.seo_title, seo_description = excluded.seo_description,
+         revised_on = excluded.revised_on, updated_at = excluded.updated_at
+       where excluded.updated_at > public.tour_packages.updated_at;',
+      row_to_json(t))
+    from public.tour_packages t order by sort_order"
   echo "commit;"
 } | live_psql -q
 
 echo "3/3 Check"
-count_sql="select (select count(*) from public.site_settings) || ' site_settings, ' || (select count(*) from public.leads) || ' leads, ' || (select count(*) from public.users) || ' users, ' || (select count(*) from public.blog_posts) || ' blog_posts, ' || (select count(*) from public.insurance_plans) || ' insurance_plans, ' || (select count(*) from public.insurance_countries) || ' insurance_countries, ' || (select count(*) from public.visas) || ' visas, ' || (select count(*) from public.umrah_packages) || ' umrah_packages'"
+count_sql="select (select count(*) from public.site_settings) || ' site_settings, ' || (select count(*) from public.leads) || ' leads, ' || (select count(*) from public.users) || ' users, ' || (select count(*) from public.blog_posts) || ' blog_posts, ' || (select count(*) from public.insurance_plans) || ' insurance_plans, ' || (select count(*) from public.insurance_countries) || ' insurance_countries, ' || (select count(*) from public.visas) || ' visas, ' || (select count(*) from public.umrah_packages) || ' umrah_packages, ' || (select count(*) from public.tour_packages) || ' tour_packages'"
 echo "  local: $(local_psql -At -c "$count_sql")"
 echo "  live:  $(live_psql -At -c "$count_sql")"
 mismatch="$(local_psql -At -c "select key || '=' || md5(value::text) from public.site_settings order by key" \

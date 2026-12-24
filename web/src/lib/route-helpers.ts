@@ -1,14 +1,14 @@
 import { cityBySlug, type City } from "@/data/places";
 import { airlineByIata } from "@/data/airlines";
 import { routes, routeSlug, reverseRoute, type Route } from "@/data/routes";
-import { tours } from "@/data/tours";
+import type { TourRow } from "./tours";
 import type { Visa } from "./visas";
 
 /**
  * Everything a route page or card shows. `visas` (getVisas()) is only needed for visaSlug and the visa FAQ, which
- * point to the destination's visa page while it is shown on the website.
+ * point to the destination's visa page while it is shown on the website, and `tours` (getActiveTours()) for tour.
  */
-export function routeView(r: Route, visas: Pick<Visa, "slug" | "country">[] = []) {
+export function routeView(r: Route, visas: Pick<Visa, "slug" | "country">[] = [], tours: Pick<TourRow, "slug" | "name" | "kind">[] = []) {
   const from = cityBySlug(r.from)!;
   const to = cityBySlug(r.to)!;
   const domestic = from.domestic && to.domestic;

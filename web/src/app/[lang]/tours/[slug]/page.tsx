@@ -1,24 +1,27 @@
 import { notFound } from "next/navigation";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
-import { fitDescription, pageMeta } from "@/lib/seo";
-import { tourBySlug, tours } from "@/data/tours";
-import { internationalTours, tourPackage, umrahPackages } from "@/lib/packages";
+import { pageMeta } from "@/lib/seo";
+import { internationalTours, tourBySlug, umrahPackages } from "@/lib/packages";
 import { PackageDetail } from "@/components/PackageDetail";
 
-export const dynamicParams = false;
-export const generateStaticParams = () => tours.filter((t) => !t.domestic).map((t) => ({ slug: t.slug }));
+/** Rebuilt once a day, so departure dates that have passed drop off the page. */
+export const revalidate = 86400;
+
+/** Tours come from Admin → Tour Packages. One added after the deploy is built on its first visit. */
+export async function generateStaticParams() {
+  return (await internationalTours()).map((p) => ({ slug: p.path.split("/").at(-1)! }));
+}
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/tours/[slug]">) {
-  const tour = tourBySlug((await params).slug, false);
+  const tour = await tourBySlug((await params).slug, false);
   if (!tour) return {};
-  const p = tourPackage(tour);
-  return pageMeta({ locale: await getLocale(), path: p.path, title: p.h1, description: fitDescription(tour.summary, ["Day-by-day plan, hotels and what's included.", "Day-by-day plan and hotels."], "Ask for the price online."), image: p.images[0] });
+  return pageMeta({ locale: await getLocale(), path: tour.p.path, ...tour.meta, image: tour.p.images[0] });
 }
 
 export default async function TourPage({ params }: PageProps<"/[lang]/tours/[slug]">) {
-  const tour = tourBySlug((await params).slug, false);
+  const tour = await tourBySlug((await params).slug, false);
   if (!tour) notFound();
-  const p = tourPackage(tour);
-  const related = [...internationalTours().filter((x) => x.key !== p.key && (tour.islamic ? x.badge === p.badge : true)), ...(await umrahPackages())];
+  const { p } = tour;
+  const related = [...(await internationalTours()).filter((x) => x.key !== p.key && (p.badge ? x.badge === p.badge : true)), ...(await umrahPackages())];
   return <PackageDetail p={p} t={await getDictionary()} locale={await getLocale()} related={related} />;
 }

@@ -1,8 +1,8 @@
-import { tours, tourHref } from "@/data/tours";
 import { routes } from "@/data/routes";
 import { cities, cityBySlug } from "@/data/places";
 import { routeName, routePath } from "./route-helpers";
 import type { PostSummary } from "./blog";
+import { tourPath, type TourRow } from "./tours";
 import type { Visa } from "./visas";
 
 /*
@@ -14,6 +14,7 @@ import type { Visa } from "./visas";
 export type ServiceLink = { href: string; label: string };
 
 type VisaLink = Pick<Visa, "slug" | "country" | "label">;
+type TourLink = Pick<TourRow, "slug" | "name" | "kind" | "visa_slug">;
 type PostTopic = Pick<PostSummary, "title" | "excerpt" | "category" | "tags">;
 
 /** Other words that mean a country in a post's title, summary or tags (its cities are added from places.ts). */
@@ -45,17 +46,17 @@ function countriesIn(text: string, visas: VisaLink[]) {
 }
 
 /** Up to `limit` service pages for the places the post is about: one of each kind before a second of any. */
-export function serviceLinksForPost(post: PostTopic, visas: VisaLink[], limit = 4): ServiceLink[] {
+export function serviceLinksForPost(post: PostTopic, visas: VisaLink[], tours: TourLink[], limit = 4): ServiceLink[] {
   const text = normalize([post.title, post.excerpt, ...post.tags].join(" "));
   const countries = countriesIn(text, visas);
-  const visaCountry = (slug?: string) => visas.find((v) => v.slug === slug)?.country;
+  const visaCountry = (slug: string) => visas.find((v) => v.slug === slug)?.country;
 
   const groups: ServiceLink[][] = [
     post.category === "umrah" || mentions(text, "umrah") ? [{ href: "/umrah-packages", label: "Umrah packages" }] : [],
     visas.filter((v) => countries.has(v.country)).map((v) => ({ href: `/visa/${v.slug}`, label: v.label })),
     tours
-      .filter((t) => mentions(text, t.name) || countries.has(visaCountry(t.visaSlug) ?? ""))
-      .map((t) => ({ href: tourHref(t), label: `${t.name} tour package` })),
+      .filter((t) => mentions(text, t.name) || countries.has(visaCountry(t.visa_slug) ?? ""))
+      .map((t) => ({ href: tourPath(t), label: `${t.name} tour package` })),
     // Only route pages that are indexed (they have a written intro); Lahore first, where most customers fly from.
     routes
       .filter((r) => r.intro?.length && countries.has(cityBySlug(r.to)?.country ?? ""))

@@ -27,12 +27,13 @@ export const packageLimits = {
   answer: 1000,
 } as const;
 
-/** Room sharing the price is for. "quoted" = depends on the quote (Hajj). */
+/** Room sharing the price is for. "quoted" = depends on the quote (Hajj). "none" = no hotel in the price, e.g. the visa on its own. */
 export const sharings = [
   { key: "quad", label: "Quad (4 per room)", basis: "per person, quad sharing" },
   { key: "triple", label: "Triple (3 per room)", basis: "per person, triple sharing" },
   { key: "double", label: "Double (2 per room)", basis: "per person, double sharing" },
   { key: "quoted", label: "As quoted", basis: "per person, sharing as quoted" },
+  { key: "none", label: "No hotel (visa only)", basis: "per person" },
 ] as const;
 export type Sharing = (typeof sharings)[number]["key"];
 export const isSharing = (v: unknown): v is Sharing => sharings.some((s) => s.key === v);
@@ -44,7 +45,7 @@ export type UmrahPackageRow = {
   kind: "umrah" | "hajj";
   /** Umrah: /umrah-packages/{slug}. The Hajj package is always at /hajj-packages. */
   slug: string;
-  /** "Standard Umrah": breadcrumbs, cards and the enquiry. */
+  /** "10-Day Umrah Visa": breadcrumbs, cards and the enquiry. */
   name: string;
   /** The page's <h1>; empty = standardTitle(). */
   title: string;
@@ -80,8 +81,11 @@ export type UmrahPackageRow = {
 
 export const packagePath = (p: Pick<UmrahPackageRow, "kind" | "slug">) => (p.kind === "hajj" ? "/hajj-packages" : `/umrah-packages/${p.slug}`);
 
+/** Packages deleted on 2026-12-24, when the Umrah visa prices replaced them. next.config.ts forwards their addresses to /umrah-packages. */
+export const retiredSlugs = ["economy-umrah-package", "standard-umrah-package", "premium-umrah-package"];
+
 type TitleParts = Pick<UmrahPackageRow, "kind" | "name" | "nights" | "stars">;
-/** "Standard Umrah Package: 14 Nights, 4-Star Hotels" */
+/** "Family Umrah Package: 14 Nights, 4-Star Hotels" */
 export const standardTitle = (p: TitleParts) =>
   p.kind === "hajj" ? `${p.name} Package from Pakistan` : `${p.name} Package: ${p.nights} Nights${p.stars ? `, ${p.stars}-Star Hotels` : ""}`;
 

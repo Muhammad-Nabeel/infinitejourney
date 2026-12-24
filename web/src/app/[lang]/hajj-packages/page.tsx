@@ -15,6 +15,6 @@ export async function generateMetadata() {
 export default async function HajjPage() {
   const p = await hajjView();
   if (!p) notFound();
-  const related = [...(await umrahPackages()), ...internationalTours().filter((x) => x.badge === "Islamic heritage")];
+  const related = [...(await umrahPackages()), ...(await internationalTours()).filter((x) => x.badge === "Islamic heritage")];
   return <PackageDetail p={p} t={await getDictionary()} locale={await getLocale()} related={related} />;
 }

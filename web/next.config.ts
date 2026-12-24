@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { uploadBases } from "./src/lib/storage/upload-hosts";
+import { retiredSlugs } from "./src/lib/umrah-packages";
 
 /**
  * 301/308 redirects from the old HTML site, so Google rankings carry over.
@@ -23,6 +24,8 @@ const old: [string, string][] = [
   // Hajj moved out from under Umrah (Dec 2026).
   ["/umrah-packages/hajj-package", "/hajj-packages"],
   ["/ur/umrah-packages/hajj-package", "/ur/hajj-packages"],
+  // The Economy, Standard and Premium packages, replaced by Umrah visa prices (Dec 2026).
+  ...retiredSlugs.flatMap((s): [string, string][] => [[`/umrah-packages/${s}`, "/umrah-packages"], [`/ur/umrah-packages/${s}`, "/ur/umrah-packages"]]),
 ];
 
 const nextConfig: NextConfig = {

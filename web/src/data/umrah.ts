@@ -32,11 +32,11 @@ const cityPage = (slug: string, name: string, intro: string[]): UmrahPage => ({
 export const umrahPages: UmrahPage[] = [
   nightsPage(7, [
     "A 7-night Umrah suits travellers who cannot take long leave from work. A common split is four nights in Makkah and three in Madinah, which leaves time for Umrah, several prayers in the Haram and a visit to the Prophet's Mosque.",
-    "Because the trip is short, hotel location matters most: a hotel within walking distance of the Haram saves time every day. We usually recommend the Standard or Premium level for 7-night trips.",
+    "Because the trip is short, hotel location matters most: a hotel within walking distance of the Haram saves time every day. We usually recommend a 4 or 5-star hotel for 7-night trips.",
   ]),
   nightsPage(14, [
     "Fourteen nights is the most popular Umrah length for Pakistani families. It gives a relaxed pace, typically seven or eight nights in Makkah and six or seven in Madinah, with time for ziyarat in both cities.",
-    "With two weeks, an Economy hotel further from the Haram can work well if you are comfortable using the shuttle, and it keeps the total cost down for larger families.",
+    "With two weeks, a 3-star hotel further from the Haram can work well if you are comfortable using the shuttle, and it keeps the total cost down for larger families.",
   ]),
   nightsPage(21, [
     "A 21-night Umrah is a good choice for older parents and anyone who wants to spend more time in worship without rushing. Many pilgrims split the time evenly between Makkah and Madinah.",
@@ -106,10 +106,10 @@ export const calculatorRates = {
 export const umrahPageBySlug =(slug: string) => umrahPages.find((p) => p.slug === slug);
 
 export const umrahFaqs = [
-  { q: "What is included in an Umrah package?", a: "Our standard packages include the Umrah visa, return flights, hotels in Makkah and Madinah, and airport and intercity transport. Your written quote lists exactly what is included." },
-  { q: "How are prices shown?", a: "Every price is per person and states the room sharing (double, triple or quad). Quad sharing is the lowest price per person." },
+  { q: "What is included in an Umrah package?", a: "The prices on this website are for the Umrah visa only, by length of stay. We quote return flights, hotels in Makkah and Madinah, and transport for your dates, and your written quote lists exactly what is included." },
+  { q: "How are prices shown?", a: "Every price is per person. A quote with hotels also states the room sharing (double, triple or quad); quad sharing is the lowest price per person." },
   { q: "How long does the Umrah visa take?", a: "Usually a few working days once we have complete documents. We tell you the current processing time when you book." },
-  { q: "How do I travel between Makkah and Madinah?", a: "By road (included in our packages) or by the Haramain high-speed train, which we can book for you at extra cost." },
+  { q: "How do I travel between Makkah and Madinah?", a: "By road or by the Haramain high-speed train. Tell us which you prefer and we add it to your quote." },
   { q: "How do I pay?", a: "Pay a deposit at our DHA Lahore office or by bank transfer to secure your booking, and the balance before we issue tickets." },
   { q: "Can women travel without a mahram?", a: "Saudi rules have changed in recent years. We confirm the current rule for your age and group when you book." },
 ];

@@ -145,9 +145,9 @@ export async function ReviewsBand({ t }: Props) {
 }
 
 /* ---------- 4. Destinations: international tours (bento) and northern Pakistan ---------- */
-export function Destinations({ t, locale }: Props) {
-  const abroad = internationalTours().filter((p) => p.images.length);
-  const pakistan = domesticTours();
+export async function Destinations({ t, locale }: Props) {
+  const abroad = (await internationalTours()).filter((p) => p.images.length);
+  const pakistan = await domesticTours();
   if (!abroad.length && !pakistan.length) return null;
 
   return (
@@ -227,7 +227,7 @@ export function PromoBanner({ t, locale }: Props) {
   );
 }
 
-/* ---------- 6. Umrah packages, three as a rising ladder (Economy → Premium), then Hajj ---------- */
+/* ---------- 6. Umrah packages, three as a rising ladder, then Hajj ---------- */
 export async function UmrahLadder({ t, locale }: Props) {
   const [tiers, hajj] = await Promise.all([umrahPackages(), hajjView()]);
   if (!tiers.length && !hajj) return null;

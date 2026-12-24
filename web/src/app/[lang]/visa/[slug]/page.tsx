@@ -5,7 +5,7 @@ import { href } from "@/lib/i18n";
 import { pageMeta } from "@/lib/seo";
 import { lowestPrice } from "@/lib/visas";
 import { getVisa, getVisas } from "@/lib/visas-data";
-import { tours } from "@/data/tours";
+import { internationalTours } from "@/lib/packages";
 import { QuoteForm } from "@/components/client/QuoteForm";
 import { Breadcrumbs, Faq, PageHero, RelatedLinks } from "@/components/ui";
 import { getReplyPromise } from "@/lib/site-pages";
@@ -35,7 +35,7 @@ export default async function VisaPage({ params }: PageProps<"/[lang]/visa/[slug
   const t = await getDictionary();
   const locale = await getLocale();
   const from = lowestPrice(v.options);
-  const tour = v.tourSlug ? tours.find((x) => x.slug === v.tourSlug && !x.domestic) : undefined;
+  const tour = v.tourSlug ? (await internationalTours()).find((x) => x.path === `/tours/${v.tourSlug}`) : undefined;
 
   return (
     <>
@@ -118,7 +118,7 @@ export default async function VisaPage({ params }: PageProps<"/[lang]/visa/[slug
           title={t.common.related}
           links={[
             { label: "All visas", href: href(locale, "/visa") },
-            ...(tour ? [{ label: `${tour.name} tour`, href: href(locale, `/tours/${tour.slug}`) }] : []),
+            ...(tour ? [{ label: `${tour.name} tour`, href: href(locale, tour.path) }] : []),
             { label: "Visa consultancy", href: href(locale, "/consultancy") },
             { label: "Visa documents checklist", href: href(locale, "/blog/visit-visa-documents-checklist-pakistan") },
           ]}

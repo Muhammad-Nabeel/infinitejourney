@@ -235,7 +235,7 @@ const en = {
     dealsTitle: "Group departures & deals",
     dealsEmpty: "Ask us for this week's group seats and fares.",
     umrahTitle: "Umrah packages",
-    umrahSub: "Three hotel levels. Every quote shows nights, hotels, distance to the Haram and the price per person.",
+    umrahSub: "Umrah visa prices per person, by length of stay. Flights, hotels and transport are quoted separately.",
     destTitle: "Popular destinations",
     domestic: "Pakistan",
     international: "International",

@@ -53,8 +53,8 @@ export const defaultGuides: Record<GuideKey, PageGuide> = {
     blocks: [
       intro(
         "{brand}: your Umrah travel agent in Lahore",
-        "{brand} arranges Umrah packages from Pakistan for families, couples and groups, with departures from Lahore, Karachi and Islamabad. Our standard packages include the Umrah visa, return flights, hotels in Makkah and Madinah, and airport and intercity transport, and your written quote lists exactly what is included.",
-        "Choose a hotel level below, or tell us your dates, number of nights and room sharing, and your adviser in {city} builds the package for you. Every price is per person.",
+        "{brand} arranges Umrah packages from Pakistan for families, couples and groups, with departures from Lahore, Karachi and Islamabad. Book the Umrah visa on its own, or ask us to add return flights, hotels in Makkah and Madinah, and transport. Your written quote lists exactly what is included.",
+        "The prices below are per person for the Umrah visa, by length of stay. For a full package, tell us your dates, number of nights and room sharing, and your adviser in {city} builds it for you.",
       ),
       auto("packages", "umrah-tiers"),
       cards("why-us", "Why book your Umrah with {brand}", "One adviser plans your Umrah from the first quote to your return flight, so you always know who to call.", 3, [
@@ -69,9 +69,9 @@ export const defaultGuides: Record<GuideKey, PageGuide> = {
       auto("find", "umrah-finder", "Find your Umrah package"),
       checklist("documents", "Documents for an Umrah visa from Pakistan", "Share copies with your adviser on WhatsApp or bring them to our office. We confirm the current requirements when you book, as Saudi rules can change.", [
         "Passport valid for at least 6 months from your travel date",
-        "Recent passport-size photo with a white background",
+        "Recent passport-size photo with a white background; for women, a photo with hijab",
         "CNIC copy, or B-Form for children",
-        "Meningitis (ACWY) vaccination certificate",
+        "Meningitis (ACWY) vaccination certificate", "Confirmed air ticket, which is needed for visa approval",
         "Family registration or marriage certificate for families travelling together",
         "Polio vaccination certificate, which travellers leaving Pakistan may be asked for",
       ]),
@@ -91,7 +91,7 @@ export const defaultGuides: Record<GuideKey, PageGuide> = {
         hidden: false,
         columns: 2,
         items: [
-          { title: "Road transport (included)", text: "Our packages include airport transfers and the Makkah–Madinah journey by road. Private car or family van upgrades are available.", image: "", alt: "" },
+          { title: "Road transport", text: "We add airport transfers and the Makkah–Madinah journey by road to your quote. The first leg has to be booked through the Saudi Umrah company (Shirka). Private car or family van upgrades are available.", image: "", alt: "" },
           { title: "Haramain high-speed train (optional)", text: "The train links Makkah, Jeddah airport and Madinah. We can book seats for your group at extra cost.", image: "", alt: "" },
         ],
       },

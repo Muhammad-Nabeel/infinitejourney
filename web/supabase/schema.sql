@@ -171,6 +171,7 @@ alter table public.visas enable row level security;
 -- images: [{ "src": "...", "alt": "..." }], the first is the cover. hotels: [{ "city", "nights", "level" }].
 -- itinerary: [{ "title", "text" }]. includes, excludes, highlights: ["..."]. departures: ["YYYY-MM-DD"]. faqs: [{ "q", "a" }].
 -- price_pkr: per person for the stated sharing; null = "Price on request". checked_on: when it was last checked.
+-- sharing 'none': no hotel in the price, e.g. the Umrah visa on its own.
 -- was_live: the package has been on the website, so its slug no longer changes.
 -- revised_on: shown as "Last updated" and used as the sitemap date; empty until the page's own text or price changes
 -- (or a new package is first shown). updated_at: any save, for admin and the push to live.
@@ -193,7 +194,7 @@ create table if not exists public.umrah_packages (
   itinerary jsonb not null default '[]'::jsonb,
   departures jsonb not null default '[]'::jsonb,
   price_pkr integer check (price_pkr > 0),
-  sharing text not null default 'quad' check (sharing in ('double', 'triple', 'quad', 'quoted')),
+  sharing text not null default 'quad' check (sharing in ('double', 'triple', 'quad', 'quoted', 'none')),
   checked_on date,
   faqs jsonb not null default '[]'::jsonb,
   is_active boolean not null default false,
@@ -206,9 +207,51 @@ create table if not exists public.umrah_packages (
   updated_at timestamptz not null default now()
 );
 
+-- 'none' was added on 2026-12-24; a table created before that still has the old rule.
+alter table public.umrah_packages drop constraint if exists umrah_packages_sharing_check;
+alter table public.umrah_packages add constraint umrah_packages_sharing_check check (sharing in ('double', 'triple', 'quad', 'quoted', 'none'));
+
 create unique index if not exists umrah_packages_one_hajj_idx on public.umrah_packages (kind) where kind = 'hajj';
 
 alter table public.umrah_packages enable row level security;
+
+-- Tour packages, edited in /admin/tour-packages (src/lib/tours.ts, tours-data.ts). kind 'abroad' and 'islamic' (Islamic
+-- heritage): a page at /tours/<slug> while is_active; 'pakistan': at /tours/pakistan/<slug>.
+-- title: empty = made from the name. visa_slug: the visa page linked from the tour, empty = none.
+-- images, hotels, itinerary, includes, excludes, highlights, departures, faqs, price_pkr, checked_on, was_live, revised_on
+-- and updated_at: as in umrah_packages.
+create table if not exists public.tour_packages (
+  id uuid primary key default gen_random_uuid(),
+  kind text not null check (kind in ('abroad', 'islamic', 'pakistan')),
+  slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$' and slug <> 'pakistan'),
+  name text not null,
+  title text not null default '',
+  summary text not null default '',
+  images jsonb not null default '[]'::jsonb,
+  highlights jsonb not null default '[]'::jsonb,
+  best_time text not null default '',
+  nights integer not null check (nights between 1 and 90),
+  hotels jsonb not null default '[]'::jsonb,
+  includes jsonb not null default '[]'::jsonb,
+  excludes jsonb not null default '[]'::jsonb,
+  itinerary jsonb not null default '[]'::jsonb,
+  departures jsonb not null default '[]'::jsonb,
+  price_pkr integer check (price_pkr > 0),
+  sharing text not null default 'twin' check (sharing in ('twin', 'triple', 'quad')),
+  checked_on date,
+  visa_slug text not null default '',
+  faqs jsonb not null default '[]'::jsonb,
+  is_active boolean not null default false,
+  was_live boolean not null default false,
+  sort_order integer not null default 0,
+  seo_title text not null default '',
+  seo_description text not null default '',
+  revised_on date,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.tour_packages enable row level security;
 
 -- The site reads and writes these tables through the REST API with the service_role key. Tables created
 -- over a direct psql connection (scripts/push-db-to-live.sh) do not get Supabase's usual grants, and the

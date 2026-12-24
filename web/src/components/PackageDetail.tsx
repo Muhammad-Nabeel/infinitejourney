@@ -60,7 +60,7 @@ export async function PackageDetail({ p, t, locale, related }: { p: PackageView;
 
       <div className="container-page grid gap-10 py-10 sm:py-14 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="min-w-0 space-y-14">
-          {p.updated ? <p className="-mb-8 text-sm text-slate-500">Last updated: <time dateTime={p.updated}>{formatDay(p.updated)}</time></p> : null}
+          {p.updated ? <p className="mb-6 text-sm text-slate-500">Last updated: <time dateTime={p.updated}>{formatDay(p.updated)}</time></p> : null}
           <DetailSection id="facts" title={d.atGlance}>
             <FactGrid facts={facts} />
           </DetailSection>

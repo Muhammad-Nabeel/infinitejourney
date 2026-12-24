@@ -4,8 +4,9 @@ import type { Dictionary } from "@/lib/dictionaries/en";
 import { href, type Locale } from "@/lib/i18n";
 import { enquiryPath } from "@/lib/enquiry";
 import { getReplyPromise } from "@/lib/site-pages";
-import { domesticTours, hajjView, internationalTours, umrahPackages, type PackageView } from "@/lib/packages";
+import { hajjView, internationalTours, umrahPackages, type PackageView } from "@/lib/packages";
 import { fromHubs, routePath, routeView } from "@/lib/route-helpers";
+import type { TourKind } from "@/lib/tours";
 import { routes, routeSlug, type Route } from "@/data/routes";
 import { umrahPages } from "@/data/umrah";
 import type { GuideBlock } from "@/lib/page-guide-blocks";
@@ -16,7 +17,6 @@ import { Band, PassCard, PhotoCard, Section, SectionHeader, SnapGrid, type Tone 
 import { BlockSection, GuideText, type AutoBlock } from "../PageGuide";
 import { QuoteForm } from "../client/QuoteForm";
 import { Price } from "../client/switchers";
-import type { TourKind } from "../search/TourSearchForm";
 
 /*
  * Sections of the hub pages (docs/FRONTEND_REDESIGN_PLAN.md §4a), drawn for the automatic blocks of
@@ -158,7 +158,7 @@ const priceMeta = (p: PackageView, t: Dictionary) =>
     t.common.askPrice
   );
 
-/** The Umrah packages, as on the homepage. Three are a rising ladder (Economy → Premium). Also on the Umrah topic pages. */
+/** The Umrah packages, as on the homepage. Three are shown as a rising ladder. Also on the Umrah topic pages. */
 export async function UmrahTierCards({ b, t, locale }: Ctx & { b: Pick<AutoBlock, "id" | "title" | "text" | "tone"> }) {
   const tiers = await umrahPackages();
   if (!tiers.length) return null;
@@ -175,8 +175,8 @@ export async function UmrahTierCards({ b, t, locale }: Ctx & { b: Pick<AutoBlock
 
 /** The Hajj package and the Islamic heritage tours. */
 export async function HajjHeritage({ b, t, locale }: Ctx & { b: AutoBlock }) {
-  const hajj = await hajjView();
-  const list = [...(hajj ? [hajj] : []), ...internationalTours().filter((p) => p.badge === "Islamic heritage")];
+  const [hajj, tours] = await Promise.all([hajjView(), internationalTours()]);
+  const list = [...(hajj ? [hajj] : []), ...tours.filter((p) => p.badge === "Islamic heritage")];
   return (
     <BlockSection block={b} tone={b.tone}>
       <SnapGrid cols={3} stack>
@@ -244,8 +244,6 @@ export function TourCards({ b, items, locale }: { b: GuideBlock & { tone: Tone }
     </BlockSection>
   );
 }
-
-export const tourLists = { international: internationalTours, pakistan: domesticTours };
 
 /* ---------- /visa and /consultancy ---------- */
 
@@ -358,8 +356,8 @@ export function DealsSection({ b, t, locale }: Ctx & { b: AutoBlock }) {
 /* ---------- Cross-sell rows under the guide (flights, hotels) ---------- */
 
 /** Six tours abroad, as a swipeable row: holidays to go with a flight or a hotel. */
-export function DestinationsRow({ t, locale, tone }: Ctx & { tone: Tone }) {
-  const list = internationalTours().filter((p) => p.images.length).slice(0, 6);
+export async function DestinationsRow({ t, locale, tone }: Ctx & { tone: Tone }) {
+  const list = (await internationalTours()).filter((p) => p.images.length).slice(0, 6);
   if (!list.length) return null;
   return (
     <Section id="destinations" tone={tone} title={t.home.destTitle} all={{ href: href(locale, "/tours"), label: t.home.allTours }}>

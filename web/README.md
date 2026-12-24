@@ -14,10 +14,10 @@ npm run build && npm start
 |---|---|
 | `src/lib/site.ts` | **Business settings**: phone, address, hours, licences, stats, bank account, currency rates, reply promise |
 | `src/data/routes.ts` | Flight route pages: one row = one page (`/flights/lahore-to-dubai`) |
-| Admin → Umrah Packages (table `umrah_packages`) | Umrah packages (`/umrah-packages/standard-umrah-package`) and the Hajj package (`/hajj-packages`) |
+| Admin → Umrah Packages (table `umrah_packages`) | Umrah visas and packages (`/umrah-packages/10-day-umrah-visa`) and the Hajj package (`/hajj-packages`) |
 | `src/data/umrah.ts` | Umrah landing pages (`/umrah-packages/14-nights`, `/from-karachi`, `/ramadan`), FAQs, calculator rates |
 | Admin → Visa Settings (table `visas`) | Visa pages (`/visa/dubai-visit-visa`) |
-| `src/data/tours.ts` | Tours (`/tours/turkey`, `/tours/pakistan/hunza`) |
+| Admin → Tour Packages (table `tour_packages`) | Tours (`/tours/turkey`, `/tours/pakistan/hunza`) |
 | `src/data/deals.ts` | Group departures and deals (homepage strip and `/deals`) |
 | `src/data/blog.ts` | Blog posts |
 | `src/data/policies.ts` | Terms, privacy, refund, cookie and Umrah terms |
@@ -34,9 +34,9 @@ The `src/data` files have the same shape as CMS tables, so moving them into Sani
 - A route without an `intro` is live for visitors but marked **noindex** and left out of the sitemap. This follows the plan's rule against thin pages. Write a 300 to 600 word intro by hand and the page gets indexed.
 - `fareFromPKR` must be a **real** fare, with the date it was checked in `fareChecked`. While it is `null`, the page shows "Ask for today's fare".
 
-**Package pages** (`/tours/{slug}`, `/umrah-packages/{tier}-umrah-package`, `/umrah-packages/hajj-package`) are built from `tours.ts` and `umrah.ts`. Each package has `images` (the first is the cover; add real trip photos), `nights`, `hotels`, `includes`, `excludes`, `itinerary` (day by day), `departures` (real group dates, `YYYY-MM-DD`) and `faqs`. Cards link to these pages, and each page's WhatsApp button fills in the package name, date and number of travellers.
+**Package pages** (`/tours/{slug}`, `/umrah-packages/{slug}`, `/hajj-packages`) come from Admin → Tour Packages and Admin → Umrah Packages: photos (the first is the cover; add real trip photos), nights, hotels, what is included, day-by-day plan, real group dates and FAQs. Cards link to these pages, and each page's request form carries the package name, date and number of travellers.
 
-**Show prices.** Set `fromPKR`, `sharing` and `checked` on the Umrah tiers (`umrah.ts`) or on tours. Every price shows "per person" and the room sharing.
+**Show prices.** Enter the price in the package's editor, with the room sharing and the date it was checked. Every price shows "per person" and the room sharing.
 
 **Add a deal.** Add a row to `deals.ts`. Expired deals hide themselves.
 

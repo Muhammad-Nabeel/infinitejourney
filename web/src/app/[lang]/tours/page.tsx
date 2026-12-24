@@ -5,7 +5,8 @@ import { Breadcrumbs, JsonLd, PageHero } from "@/components/ui";
 import { FaqSection } from "@/components/ij";
 import { SearchCard } from "@/components/search/styles";
 import { TourSearchForm } from "@/components/search/TourSearchForm";
-import { TourCards, tourKind, tourLists } from "@/components/hubs/HubSections";
+import { TourCards, tourKind } from "@/components/hubs/HubSections";
+import { domesticTours, internationalTours } from "@/lib/packages";
 import { getBanner } from "@/lib/page-banners";
 import { getFaqs } from "@/lib/service-faqs";
 import { getPageGuide } from "@/lib/page-guides";
@@ -21,11 +22,11 @@ export async function generateMetadata() {
 export default async function ToursPage() {
   const t = await getDictionary();
   const locale = await getLocale();
-  const [banner, guide, faqs] = await Promise.all([getBanner("tours"), getPageGuide("tours"), getFaqs("tours")]);
+  const [banner, guide, faqs, abroad, pakistan] = await Promise.all([getBanner("tours"), getPageGuide("tours"), getFaqs("tours"), internationalTours(), domesticTours()]);
   const shown = (source: string) => guide.blocks.some((b) => b.type === "auto" && b.source === source && !b.hidden);
-  const listed = [...(shown("tours-international") ? tourLists.international() : []), ...(shown("tours-pakistan") ? tourLists.pakistan() : [])];
+  const listed = [...(shown("tours-international") ? abroad : []), ...(shown("tours-pakistan") ? pakistan : [])];
   // Every tour can be asked about, even when Admin hides its cards
-  const choices = [...tourLists.international(), ...tourLists.pakistan()].map((p) => ({ name: p.name, kind: tourKind(p), nights: p.nights }));
+  const choices = [...abroad, ...pakistan].map((p) => ({ name: p.name, kind: tourKind(p), nights: p.nights }));
 
   return (
     <>
@@ -40,8 +41,8 @@ export default async function ToursPage() {
         guide={guide}
         locale={locale}
         auto={{
-          "tours-international": (b) => <TourCards b={b} items={tourLists.international()} locale={locale} />,
-          "tours-pakistan": (b) => <TourCards b={b} items={tourLists.pakistan()} locale={locale} />,
+          "tours-international": (b) => <TourCards b={b} items={abroad} locale={locale} />,
+          "tours-pakistan": (b) => <TourCards b={b} items={pakistan} locale={locale} />,
         }}
         after={[(tone) => <FaqSection title={t.common.faq} faqs={faqs} tone={tone} />]}
       />

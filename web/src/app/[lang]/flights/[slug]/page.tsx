@@ -14,6 +14,8 @@ import { Price } from "@/components/client/switchers";
 import { Breadcrumbs, Faq, PageHero, RelatedLinks } from "@/components/ui";
 import { RouteList } from "@/components/RouteList";
 import { getContact } from "@/lib/contact";
+import { tourPath } from "@/lib/tours";
+import { getActiveTours } from "@/lib/tours-data";
 import { getVisas } from "@/lib/visas-data";
 
 export const dynamicParams = false;
@@ -81,7 +83,7 @@ export default async function FlightPage({ params }: PageProps<"/[lang]/flights/
   }
 
   const route = r.route;
-  const v = routeView(route, await getVisas());
+  const v = routeView(route, ...(await Promise.all([getVisas(), getActiveTours()])));
   const name = routeName(route);
   const src = href(locale, `/flights/${slug}`);
 
@@ -91,7 +93,7 @@ export default async function FlightPage({ params }: PageProps<"/[lang]/flights/
     { label: `Flights from ${v.from.name}`, href: href(locale, `/flights/from-${v.from.slug}`) },
     { label: `Flights to ${v.to.name}`, href: href(locale, `/flights/to-${v.to.slug}`) },
     v.visaSlug && { label: `${v.to.country} visa`, href: href(locale, `/visa/${v.visaSlug}`) },
-    v.tour && { label: `${v.tour.name} tour`, href: href(locale, v.tour.domestic ? `/tours/pakistan/${v.tour.slug}` : `/tours/${v.tour.slug}`) },
+    v.tour && { label: `${v.tour.name} tour`, href: href(locale, tourPath(v.tour)) },
     v.umrah && { label: "Umrah packages", href: href(locale, "/umrah-packages") },
   ].filter(Boolean) as { label: string; href: string }[];
 

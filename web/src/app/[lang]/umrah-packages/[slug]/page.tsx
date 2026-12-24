@@ -47,11 +47,11 @@ export default async function UmrahSlugPage({ params }: PageProps<"/[lang]/umrah
   const locale = await getLocale();
 
   if (r.kind === "package") {
-    const [packages, hajj, umrahFaqs] = await Promise.all([umrahPackages(), hajjView(), getFaqs("umrah")]);
+    const [packages, hajj, tours, umrahFaqs] = await Promise.all([umrahPackages(), hajjView(), internationalTours(), getFaqs("umrah")]);
     const related = [...packages, ...(hajj ? [hajj] : [])].filter((x) => x.key !== r.p.key);
     // The package's own FAQs, then the Umrah FAQs from admin.
     const p = { ...r.p, faqs: [...r.p.faqs, ...umrahFaqs] };
-    return <PackageDetail p={p} t={t} locale={locale} related={[...related, ...internationalTours().filter((x) => x.badge === "Islamic heritage")]} />;
+    return <PackageDetail p={p} t={t} locale={locale} related={[...related, ...tours.filter((x) => x.badge === "Islamic heritage")]} />;
   }
 
   const p = r.page;

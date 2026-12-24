@@ -1,6 +1,7 @@
-import { tours, tourHref, type Day, type HotelStay, type Tour } from "@/data/tours";
 import { umrahPages } from "@/data/umrah";
 import { fitDescription } from "./seo";
+import { standardTourSeoTitle, standardTourTitle, tourBadge, tourPath, tourPriceBasis, type TourRow } from "./tours";
+import { getActiveTours } from "./tours-data";
 import { packagePath, priceBasis, standardHighlights, standardTitle, starBadge, type UmrahPackageRow } from "./umrah-packages";
 import { getActivePackages } from "./umrah-packages-data";
 
@@ -8,7 +9,7 @@ import { getActivePackages } from "./umrah-packages-data";
 export type PackageView = {
   key: string;
   path: string;
-  name: string; // "Turkey", "Standard Umrah"
+  name: string; // "Turkey", "10-Day Umrah Visa"
   h1: string;
   summary: string;
   images: string[];
@@ -23,10 +24,10 @@ export type PackageView = {
   durationLabel: string; // "7 nights / 8 days"
   badge?: string;
   highlights: string[];
-  hotels: HotelStay[];
+  hotels: { city: string; nights: number; level: string }[];
   includes: string[];
   excludes: string[];
-  itinerary: Day[];
+  itinerary: { title: string; text: string }[];
   departures: string[];
   faqs: { q: string; a: string }[];
   bestTime?: string;
@@ -40,30 +41,33 @@ export type PackageView = {
 
 const duration = (n: number) => `${n} nights / ${n + 1} days`;
 
-export function tourPackage(t: Tour): PackageView {
+/** A tour from Admin → Tour Packages. */
+function toTourView(r: TourRow): PackageView {
   return {
-    key: `tour-${t.slug}`,
-    path: tourHref(t),
-    name: t.name,
-    h1: t.domestic ? `${t.name} Tour from Lahore & Islamabad` : `${t.name} Tour Package from Pakistan`,
-    summary: t.summary,
-    images: t.images,
-    fromPKR: t.fromPKR,
-    priceBasis: t.priceBasis,
-    checked: t.checked,
-    nights: t.nights,
-    durationLabel: duration(t.nights),
-    badge: t.islamic ? "Islamic heritage" : t.domestic ? "Northern Pakistan" : undefined,
-    highlights: t.highlights,
-    hotels: t.hotels ?? [],
-    includes: t.includes ?? [],
-    excludes: t.excludes ?? [],
-    itinerary: t.itinerary ?? [],
-    departures: t.departures ?? [],
-    faqs: t.faqs ?? [],
-    bestTime: t.bestTime,
-    visaSlug: t.visaSlug,
-    parents: [{ name: "Tours", path: "/tours" }, ...(t.domestic ? [{ name: "Pakistan tours", path: "/tours/pakistan" }] : [])],
+    key: `tour-${r.slug}`,
+    path: tourPath(r),
+    name: r.name,
+    h1: r.title || standardTourTitle(r),
+    summary: r.summary,
+    images: r.images.map((x) => x.src),
+    imageAlts: r.images.map((x) => x.alt),
+    fromPKR: r.price_pkr,
+    priceBasis: tourPriceBasis(r.sharing),
+    checked: r.price_pkr ? r.checked_on : null,
+    updated: r.revised_on,
+    nights: r.nights,
+    durationLabel: duration(r.nights),
+    badge: tourBadge(r.kind) || undefined,
+    highlights: r.highlights,
+    hotels: r.hotels,
+    includes: r.includes,
+    excludes: r.excludes,
+    itinerary: r.itinerary,
+    departures: r.departures,
+    faqs: r.faqs,
+    bestTime: r.best_time || undefined,
+    visaSlug: r.visa_slug || undefined,
+    parents: [{ name: "Tours", path: "/tours" }, ...(r.kind === "pakistan" ? [{ name: "Pakistan tours", path: "/tours/pakistan" }] : [])],
   };
 }
 
@@ -114,11 +118,10 @@ export const umrahPaths = async () => [...(await umrahPackages()).map((p) => p.p
 /** The Google title and description of an Umrah package page: admin's own, else made from the package. */
 export function packageMeta(r: UmrahPackageRow) {
   const p = toView(r);
+  const contents = r.sharing === "none" ? ["What's included and what the visa needs.", "What's included."] : ["Hotels, day-by-day plan and what's included.", "Hotels and day-by-day plan."];
   return {
     title: r.seo_title || p.h1,
-    description:
-      r.seo_description ||
-      fitDescription(p.summary, `${p.durationLabel}.`, ["Hotels, day-by-day plan and what's included.", "Hotels and day-by-day plan."], "Ask for the price online."),
+    description: r.seo_description || fitDescription(p.summary, `${p.durationLabel}.`, contents, r.price_pkr ? "Price per person." : "Ask for the price online."),
   };
 }
 
@@ -128,5 +131,27 @@ export async function umrahPackageBySlug(slug: string) {
   return row && { p: toView(row), meta: packageMeta(row) };
 }
 
-export const internationalTours = () => tours.filter((t) => !t.domestic).map(tourPackage);
-export const domesticTours = () => tours.filter((t) => t.domestic).map(tourPackage);
+/** The tours shown on the website, in admin order. */
+export const internationalTours = async () => (await getActiveTours()).filter((r) => r.kind !== "pakistan").map(toTourView);
+export const domesticTours = async () => (await getActiveTours()).filter((r) => r.kind === "pakistan").map(toTourView);
+
+/** Every page under /tours/ on the website, to leave out links to hidden tours. */
+export const tourPaths = async () => ["/tours/pakistan", ...(await getActiveTours()).map(tourPath)];
+
+/** The Google title and description of a tour page: admin's own, else made from the tour. */
+export function tourMeta(r: TourRow) {
+  return {
+    title: r.seo_title || r.title || standardTourSeoTitle(r),
+    description:
+      r.seo_description ||
+      (r.kind === "pakistan"
+        ? fitDescription(r.summary, [`Best time: ${r.best_time}.`, `Best time: ${r.best_time.replace(/\s*\(.*\)|;.*$/g, "")}.`], "Get a quote on WhatsApp.")
+        : fitDescription(r.summary, ["Day-by-day plan, hotels and what's included.", "Day-by-day plan and hotels."], "Ask for the price online.")),
+  };
+}
+
+/** One tour shown on the website, with its Google title and description, or undefined. `pakistan`: which of the two addresses it is asked for at. */
+export async function tourBySlug(slug: string, pakistan: boolean) {
+  const row = (await getActiveTours()).find((r) => r.slug === slug && (r.kind === "pakistan") === pakistan);
+  return row && { p: toTourView(row), meta: tourMeta(row) };
+}
