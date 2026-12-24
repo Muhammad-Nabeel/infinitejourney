@@ -341,7 +341,7 @@ const en = {
     title: "Visa types and fees",
     type: "Visa type",
     price: "Fee",
-    basis: "Per person, including our service charge",
+    basis: "Total price per person",
     below: "See the fees below",
   },
   detail: {
