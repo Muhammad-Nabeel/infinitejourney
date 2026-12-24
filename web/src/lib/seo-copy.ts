@@ -26,8 +26,8 @@ export const seoPages = [
     key: "umrah",
     label: "Umrah packages",
     path: "/umrah-packages",
-    title: "Umrah Packages {year} from Pakistan with Visa Prices",
-    description: "Umrah packages from Lahore, Karachi and Islamabad: visa prices per person by length of stay. Flights, hotels near the Haram and transport quoted online.",
+    title: "Umrah Packages {year} from Pakistan with Prices",
+    description: "Umrah packages from Lahore, Karachi and Islamabad, visa included. See prices per person by length of stay and get a quote with flights and hotels.",
   },
   {
     key: "hajj",

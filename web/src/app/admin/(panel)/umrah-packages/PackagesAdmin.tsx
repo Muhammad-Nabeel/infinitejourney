@@ -70,7 +70,7 @@ export function PackagesAdmin({ initial, configured }: { initial: UmrahPackageRo
         <section className={cardCls}>
           <h2 className={headCls}>Package</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <Field label="Package name" count={<Count n={d.name.length} max={L.name} />} hint="The name on the card, e.g. 10-Day Umrah Visa.">
+            <Field label="Package name" count={<Count n={d.name.length} max={L.name} />} hint="The name on the card, e.g. 10-Day Umrah.">
               <input value={d.name} onChange={(e) => set({ name: e.target.value, ...(editing.slugTouched ? {} : { slug: e.target.value.trim() ? slugify(`${e.target.value} package`) : "" }) })} className={inputCls} required />
             </Field>
             <Field label="Address" hint={hajj ? "The Hajj package is always at /hajj-packages." : editing.locked ? "Locked: this package has been live." : `/umrah-packages/${d.slug || "…"}`}>
@@ -109,7 +109,7 @@ export function PackagesAdmin({ initial, configured }: { initial: UmrahPackageRo
             </div>
             {hajj ? null : (
               <label className="flex items-center gap-2 text-sm sm:col-span-2">
-                <input type="checkbox" checked={d.is_active} onChange={(e) => set({ is_active: e.target.checked })} className="size-4 accent-brand" /> Shown on the website (needs a summary, what is included and, unless it is visa only, hotels)
+                <input type="checkbox" checked={d.is_active} onChange={(e) => set({ is_active: e.target.checked })} className="size-4 accent-brand" /> Shown on the website (needs a summary, what is included and, unless the price has no hotel in it, hotels)
               </label>
             )}
           </div>

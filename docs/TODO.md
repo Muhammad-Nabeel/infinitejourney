@@ -230,18 +230,19 @@ One section at a time; commit each before starting the next.
 - [ ] Management: departure dates, and prices for full packages with hotels if we want to show them.
 - [ ] Release (Step 7): push the table to live **before** deploying, or the build stops.
 
-**Changed 2026-12-24: Umrah visa prices instead of three hotel levels.** The Economy, Standard and Premium packages are deleted. In their place are five visas by length of stay (5, 10, 15, 21 and 28 days), priced per person in PKR.
+**Changed 2026-12-24: packages by length of stay instead of three hotel levels.** The Economy, Standard and Premium packages are deleted. In their place are five packages (5, 10, 15, 21 and 28 days), priced per person in PKR with the visa included. They were first called "Umrah Visa"; an Umrah package already includes the visa, so the visa is no longer sold or named on its own. Addresses: `/umrah-packages/10-day-umrah-package`. The cards show the price and a "Get a quote" button that opens `/enquiry` with the package filled in.
 - **Prices** are only in the database, not in `umrah-seed.sql`. They were converted once from SAR, so they do not follow the exchange rate: update them in Admin → Umrah Packages.
-- **Visa only:** a new choice under Room sharing, `none`. Such a package needs no hotels, and its price says "per person".
+- **No hotel in the price:** a new choice under Room sharing, `none`. Such a package needs no hotels, and its price says "per person".
 - **Text:** the Umrah page, its FAQs and the homepage say that flights, hotels and transport are quoted separately (code defaults and the stored rows).
 - **Old addresses** forward (308) to `/umrah-packages` (`retiredSlugs` in `web/src/lib/umrah-packages.ts`), and admin refuses to use them again.
-- [ ] Confirm whether the first transport leg (Shirka) is in the price. The pages only say it has to be booked.
+- [ ] Confirm what the prices cover. The pages say the visa is included and that flights, hotels and transport are quoted for the customer's dates; the first transport leg (Shirka) only "has to be booked".
+- [ ] Decide on `/umrah-packages/21-nights` and `28-nights`: they now compete with the 21 and 28-day packages for the same searches.
 - [ ] At release, delete the three old packages in the live admin: `push-db-to-live.sh` does not delete rows.
 
 **Fixed 2026-12-24: the website still showed the deleted packages.** The package read was cached for a year and only an admin save cleared it, so rows changed outside admin (SQL, seed file, `push-db-to-live.sh`) never reached the pages.
 - **Cache:** the package read now also expires after an hour (`umrah-packages-data.ts`), so pages that show packages are rebuilt at most once an hour. Tours, visas, insurance, blog and `site_settings` still wait for an admin save or a deploy.
-- **SEO:** visa-only entries keep their own name in the structured data ("10-Day Umrah Visa", not "… package (9 nights)"); the price is in the Google description; the sitemap dates `/umrah-packages` by its newest package; each package links to the nearest lengths of stay, so the 28-day visa is linked too.
-- **Text:** SEO titles "10-Day Umrah Visa Price from Pakistan" (local rows) and a new title ("Umrah Packages {year} from Pakistan with Visa Prices") and description for `/umrah-packages` (code default and local `seo` row). The nights, city and December pages say "online" instead of "on WhatsApp".
+- **SEO:** the price is in the Google description; the sitemap dates `/umrah-packages` by its newest package; each package links to the nearest lengths of stay, so the 28-day package is linked too.
+- **Text:** SEO titles "10-Day Umrah Package Price from Pakistan" (local rows) and a new title ("Umrah Packages {year} from Pakistan with Prices") and description for `/umrah-packages` (code default and local `seo` row). The nights, city and December pages say "online" instead of "on WhatsApp".
 
 ### Step 2: Tour Packages (`tour_packages`) — built 2026-12-24, not live yet
 

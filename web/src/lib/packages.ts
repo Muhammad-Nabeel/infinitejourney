@@ -9,7 +9,7 @@ import { getActivePackages } from "./umrah-packages-data";
 export type PackageView = {
   key: string;
   path: string;
-  name: string; // "Turkey", "10-Day Umrah Visa"
+  name: string; // "Turkey", "10-Day Umrah"
   h1: string;
   summary: string;
   images: string[];
@@ -34,8 +34,6 @@ export type PackageView = {
   /** Umrah: hotel star level and walk to the Haram, for the detail page's fact grid. */
   stars?: number;
   distance?: string;
-  /** Umrah: the visa on its own, no hotel or flights. */
-  visaOnly?: boolean;
   visaSlug?: string;
   /** Breadcrumb pages between Home and this package; they match the URL path. */
   parents: { name: string; path: string }[];
@@ -100,14 +98,10 @@ function toView(r: UmrahPackageRow): PackageView {
     faqs: r.faqs, // Umrah: + the Umrah FAQs from admin, added by the page
     stars: r.stars ?? undefined,
     distance: r.distance || undefined,
-    visaOnly: r.sharing === "none",
     visaSlug: "saudi-visit-visa",
     parents: hajj ? [] : [{ name: "Umrah", path: "/umrah-packages" }],
   };
 }
-
-/** The name in structured data: "Turkey package". A visa on its own is not called a package. */
-export const packageLabel = (p: PackageView) => (p.visaOnly ? p.name : `${p.name} package`);
 
 /** The Umrah packages shown on the website, in admin order. */
 export const umrahPackages = async () => (await getActivePackages()).filter((r) => r.kind === "umrah").map(toView);
@@ -126,7 +120,7 @@ export function packageMeta(r: UmrahPackageRow) {
   const p = toView(r);
   const amount = r.price_pkr ? `PKR ${r.price_pkr.toLocaleString("en-PK")}` : "";
   const price = amount ? [`Price: ${amount} per person.`, `${amount} per person.`, `Price: ${amount}.`, `${amount}.`] : "Ask for the price online.";
-  const contents = r.sharing === "none" ? ["What's included and what the visa needs.", "What's included."] : ["Hotels, day-by-day plan and what's included.", "Hotels and day-by-day plan."];
+  const contents = r.sharing === "none" ? ["What's included."] : ["Hotels, day-by-day plan and what's included.", "Hotels and day-by-day plan."];
   return {
     title: r.seo_title || p.h1,
     description: r.seo_description || fitDescription(p.summary, ...(amount ? [price, `${p.durationLabel}.`, contents] : [`${p.durationLabel}.`, contents, price])),

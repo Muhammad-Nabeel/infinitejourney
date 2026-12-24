@@ -39,7 +39,7 @@ function check(v: Record<string, unknown>, existing: UmrahPackageRow | null): { 
   const locked = existing?.was_live ?? false;
 
   const problem =
-    nameProblem(fields.name, slug, "package", { name: "10-Day Umrah Visa", slug: "10-day-umrah-visa" }) ||
+    nameProblem(fields.name, slug, "package", { name: "10-Day Umrah", slug: "10-day-umrah-package" }) ||
     (locked && slug !== existing!.slug && `This package has been live at /umrah-packages/${existing!.slug}, so its address can't change: links to it and its ranking would break.`) ||
     (!hajj && umrahPageBySlug(slug) && `/umrah-packages/${slug} is already the page "${umrahPageBySlug(slug)!.title}". Choose another address.`) ||
     (slug === "hajj-package" && "/umrah-packages/hajj-package forwards to the Hajj page. Choose another address.") ||
@@ -69,7 +69,7 @@ function check(v: Record<string, unknown>, existing: UmrahPackageRow | null): { 
   if (is_active) {
     const missing =
       (!value.summary && "Write the summary: it is the text under the title and on the package's card.") ||
-      (!value.hotels.length && value.sharing !== "none" && "Add the hotels, or choose \"No hotel (visa only)\" under Room sharing.") ||
+      (!value.hotels.length && value.sharing !== "none" && "Add the hotels, or choose \"No hotel in the price\" under Room sharing.") ||
       (!value.includes.length && "List what is included.") ||
       (!hajj && metaProblem(packageMeta(value as UmrahPackageRow))) ||
       null;

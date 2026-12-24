@@ -158,15 +158,15 @@ const priceMeta = (p: PackageView, t: Dictionary) =>
     t.common.askPrice
   );
 
-/** The Umrah packages, as on the homepage. Three are shown as a rising ladder. Also on the Umrah topic pages. */
-export async function UmrahTierCards({ b, t, locale }: Ctx & { b: Pick<AutoBlock, "id" | "title" | "text" | "tone"> }) {
+/** The Umrah packages, as on the homepage. Three are shown as a rising ladder. Also on the Umrah topic pages: `path` is the page it is on. */
+export async function UmrahTierCards({ b, t, locale, path = "/umrah-packages" }: Ctx & { b: Pick<AutoBlock, "id" | "title" | "text" | "tone">; path?: string }) {
   const tiers = await umrahPackages();
   if (!tiers.length) return null;
   return (
     <Section id={b.id} tone={b.tone} title={b.title || t.home.umrahTitle} sub={b.text || t.home.umrahSub}>
       <SnapGrid cols={3} stack className={tiers.length === 3 ? "lg:items-start lg:[&>li:nth-child(1)]:mt-16 lg:[&>li:nth-child(2)]:mt-8" : ""}>
         {tiers.map((p) => (
-          <PhotoCard key={p.key} ratio="landscape" href={href(locale, p.path)} title={p.name} image={p.images[0] ?? ""} alt={p.name} badge={p.badge} text={p.summary} meta={priceMeta(p, t)} />
+          <PhotoCard key={p.key} ratio="landscape" href={href(locale, p.path)} title={p.name} image={p.images[0] ?? ""} alt={p.name} badge={p.badge} text={p.summary} meta={priceMeta(p, t)} action={{ href: href(locale, enquiryPath("umrah", href(locale, path), { Package: p.name, Duration: p.durationLabel })), label: t.common.getQuote }} />
         ))}
       </SnapGrid>
     </Section>

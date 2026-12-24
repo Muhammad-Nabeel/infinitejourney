@@ -9,6 +9,7 @@ import { getReplyPromise } from "@/lib/site-pages";
 import { getPublishedPostsOrNone } from "@/lib/blog";
 import { categoryLabel } from "@/lib/blog-categories";
 import { formatDay } from "@/lib/dates";
+import { enquiryPath } from "@/lib/enquiry";
 import { site } from "@/lib/site";
 import { waLink } from "@/lib/whatsapp";
 import { domesticTours, hajjView, internationalTours, umrahPackages } from "@/lib/packages";
@@ -254,6 +255,7 @@ export async function UmrahLadder({ t, locale }: Props) {
                 t.common.askPrice
               )
             }
+            action={{ href: href(locale, enquiryPath("umrah", href(locale, "/"), { Package: p.name, Duration: p.durationLabel })), label: t.common.getQuote }}
           />
         ))}
       </SnapGrid>

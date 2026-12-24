@@ -106,7 +106,7 @@ export const calculatorRates = {
 export const umrahPageBySlug =(slug: string) => umrahPages.find((p) => p.slug === slug);
 
 export const umrahFaqs = [
-  { q: "What is included in an Umrah package?", a: "The prices on this website are for the Umrah visa only, by length of stay. We quote return flights, hotels in Makkah and Madinah, and transport for your dates, and your written quote lists exactly what is included." },
+  { q: "What is included in an Umrah package?", a: "The prices on this website are per person, by length of stay, and include the Umrah visa. Return flights, hotels in Makkah and Madinah, and transport are quoted for your dates, and your written quote lists exactly what is included." },
   { q: "How are prices shown?", a: "Every price is per person. A quote with hotels also states the room sharing (double, triple or quad); quad sharing is the lowest price per person." },
   { q: "How long does the Umrah visa take?", a: "Usually a few working days once we have complete documents. We tell you the current processing time when you book." },
   { q: "How do I travel between Makkah and Madinah?", a: "By road or by the Haramain high-speed train. Tell us which you prefer and we add it to your quote." },

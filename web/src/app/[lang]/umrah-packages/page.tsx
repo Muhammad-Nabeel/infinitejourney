@@ -2,7 +2,7 @@ import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { href } from "@/lib/i18n";
 import { collectionSchema, seoMeta, tripSchema } from "@/lib/seo";
 import { umrahPages } from "@/data/umrah";
-import { packageLabel, umrahPackages } from "@/lib/packages";
+import { umrahPackages } from "@/lib/packages";
 import { SearchCard } from "@/components/search/styles";
 import { UmrahSearchForm } from "@/components/search/UmrahSearchForm";
 import { Breadcrumbs, JsonLd, PageHero } from "@/components/ui";
@@ -28,13 +28,13 @@ export default async function UmrahPage() {
   const tiersShown = guide.blocks.some((b) => b.type === "auto" && b.source === "umrah-tiers" && !b.hidden);
   const finderShown = guide.blocks.some((b) => b.type === "auto" && b.source === "umrah-finder" && !b.hidden);
   const listed = [
-    ...(tiersShown ? packages.map((p) => ({ name: packageLabel(p), path: href(locale, p.path) })) : []),
+    ...(tiersShown ? packages.map((p) => ({ name: `${p.name} package`, path: href(locale, p.path) })) : []),
     ...(finderShown ? umrahPages.map((p) => ({ name: p.title, path: href(locale, `/umrah-packages/${p.slug}`) })) : []),
   ];
 
   return (
     <>
-      {packages.length ? <JsonLd data={packages.map((p) => tripSchema({ name: p.visaOnly ? p.name : `${p.name} package (${p.stars ? `${p.stars}-star, ` : ""}${p.nights} nights)`, description: p.visaOnly ? p.summary : `${p.distance ? `${p.distance}. ` : ""}Includes ${p.includes.join(", ")}.`, image: p.images[0], path: p.path, pricePKR: p.fromPKR }))} /> : null}
+      {packages.length ? <JsonLd data={packages.map((p) => tripSchema({ name: `${p.name} package (${p.stars ? `${p.stars}-star, ` : ""}${p.nights} nights)`, description: `${p.distance ? `${p.distance}. ` : ""}Includes ${p.includes.join(", ")}.`, image: p.images[0], path: p.path, pricePKR: p.fromPKR }))} /> : null}
       {listed.length ? <JsonLd data={collectionSchema({ name: banner.title, description: banner.sub, path: href(locale, "/umrah-packages"), items: listed })} /> : null}
       <Breadcrumbs locale={locale} items={[{ name: t.common.home, path: "/" }, { name: t.nav.umrah, path: "/umrah-packages" }]} />
       {/* The Umrah search is the page's tool, under the hero text as on /flights (EasyTrip's Umrah configurator). #quote still lands on it. */}

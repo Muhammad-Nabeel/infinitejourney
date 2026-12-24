@@ -74,7 +74,7 @@ export default async function UmrahSlugPage({ params }: PageProps<"/[lang]/umrah
       <Band tone="white">
         <div className="prose-ij max-w-3xl">{p.intro.map((x, i) => <p key={i} dir="auto" className="text-lg">{x}</p>)}</div>
       </Band>
-      <UmrahTierCards b={{ id: "tiers", title: "", text: "", tone: "sand" }} t={t} locale={locale} />
+      <UmrahTierCards b={{ id: "tiers", title: "", text: "", tone: "sand" }} t={t} locale={locale} path={`/umrah-packages/${p.slug}`} />
       <FaqSection title={t.common.faq} faqs={[...(p.faqs ?? []), ...(await getFaqs("umrah"))]} tone="white" />
       <Section id="related" title={t.common.related} tone="sand">
         <ul className="flex flex-wrap gap-2">

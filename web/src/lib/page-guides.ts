@@ -53,8 +53,8 @@ export const defaultGuides: Record<GuideKey, PageGuide> = {
     blocks: [
       intro(
         "{brand}: your Umrah travel agent in Lahore",
-        "{brand} arranges Umrah packages from Pakistan for families, couples and groups, with departures from Lahore, Karachi and Islamabad. Book the Umrah visa on its own, or ask us to add return flights, hotels in Makkah and Madinah, and transport. Your written quote lists exactly what is included.",
-        "The prices below are per person for the Umrah visa, by length of stay. For a full package, tell us your dates, number of nights and room sharing, and your adviser in {city} builds it for you.",
+        "{brand} arranges Umrah packages from Pakistan for families, couples and groups, with departures from Lahore, Karachi and Islamabad. Every package includes the Umrah visa. We add return flights, hotels in Makkah and Madinah, and transport for your dates, and your written quote lists exactly what is included.",
+        "The prices below are per person, by length of stay, with the visa included. They do not include flights or hotels: ask for a quote with your dates and room sharing, and your adviser in {city} sends you the full price.",
       ),
       auto("packages", "umrah-tiers"),
       cards("why-us", "Why book your Umrah with {brand}", "One adviser plans your Umrah from the first quote to your return flight, so you always know who to call.", 3, [
