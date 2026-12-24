@@ -128,6 +128,42 @@ create table if not exists public.insurance_countries (
 
 alter table public.insurance_countries enable row level security;
 
+-- Visas, edited in /admin/visa (src/lib/visas.ts, visas-data.ts). Each active visa has a page at /visa/<slug>.
+-- options: the visa types with their prices, [{ "name": "E-visa", "currency": "PKR", "rate": 10000, "service_charge": null }].
+--   rate = our cost (B2B) and service_charge are for admin only and never reach the website: it shows their sum, the
+--   customer price. While either is null, the page says the fee is on request.
+-- documents, steps: ["...", "..."]. faqs: [{ "q": "...", "a": "..." }]. tour_slug: a tour in src/data/tours.ts.
+-- checked_on: when the prices and processing time were last checked. revised_on: shown as "Last updated" and used as
+-- the sitemap date; set when the visa is first shown, then moves only when the page's own text or prices change.
+-- A visa with a revised_on has been live, so its slug no longer changes. updated_at: any save.
+create table if not exists public.visas (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  country text not null,
+  label text not null,
+  title_name text not null,
+  region text not null check (region in ('gulf', 'europe', 'asia', 'americas', 'africa')),
+  image text not null default '',
+  image_alt text not null default '',
+  summary text not null default '',
+  documents jsonb not null default '[]'::jsonb,
+  steps jsonb not null default '[]'::jsonb,
+  options jsonb not null default '[]'::jsonb,
+  processing text not null default '',
+  checked_on date,
+  faqs jsonb not null default '[]'::jsonb,
+  tour_slug text not null default '',
+  is_active boolean not null default false,
+  sort_order integer not null default 0,
+  seo_title text not null default '',
+  seo_description text not null default '',
+  revised_on date,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.visas enable row level security;
+
 -- The site reads and writes these tables through the REST API with the service_role key. Tables created
 -- over a direct psql connection (scripts/push-db-to-live.sh) do not get Supabase's usual grants, and the
 -- API then answers "permission denied" for every settings read and lead.

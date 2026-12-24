@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { toInsurancePlan, type CountrySummary, type InsuranceCountry, type InsurancePlan } from "./insurance";
+import { fresh, rest, RestError, supabaseConfigured } from "./supabase-rest";
 
 /*
  * Travel insurance data: Supabase tables insurance_plans and insurance_countries (supabase/schema.sql), edited in
@@ -12,9 +13,7 @@ import { toInsurancePlan, type CountrySummary, type InsuranceCountry, type Insur
  * Without SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY there are simply no plans and no countries.
  */
 
-const sbUrl = process.env.SUPABASE_URL?.replace(/\/+$/, "");
-const sbKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-export const insuranceConfigured = Boolean(sbUrl && sbKey);
+export const insuranceConfigured = supabaseConfigured;
 
 /** Cache tag of every page that shows plans or countries (insurance pages, sitemap). */
 export const insuranceTag = "insurance";
@@ -26,49 +25,7 @@ export class InsuranceUnavailableError extends Error {
   }
 }
 
-class RestError extends Error {
-  constructor(
-    readonly status: number,
-    readonly body: string,
-  ) {
-    super(`Supabase ${status}: ${body.slice(0, 300)}`);
-  }
-  get code(): string | undefined {
-    try {
-      return (JSON.parse(this.body) as { code?: string }).code;
-    } catch {
-      return undefined;
-    }
-  }
-}
-
-/** A slow or unreachable database must never stall a page: Netlify fails the build after 60 s per page. */
-const TIMEOUT_MS = 8000;
-
-async function rest<T>(pathAndQuery: string, init: RequestInit & { next?: { tags: string[] } } = {}): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const call = (async () => {
-    const res = await fetch(`${sbUrl}/rest/v1/${pathAndQuery}`, {
-      ...init,
-      headers: { apikey: sbKey!, Authorization: `Bearer ${sbKey}`, "Content-Type": "application/json", ...(init.headers ?? {}) },
-    });
-    if (!res.ok) throw new RestError(res.status, await res.text());
-    const text = await res.text();
-    return (text ? JSON.parse(text) : null) as T;
-  })();
-  // A timer instead of an AbortSignal: a signal turns off Next's request memoization.
-  const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new Error(`no answer from Supabase within ${TIMEOUT_MS / 1000} s`)), TIMEOUT_MS);
-  });
-  try {
-    return await Promise.race([call, timeout]);
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
 const cached = { cache: "force-cache" as const, next: { tags: [insuranceTag] } };
-const fresh = { cache: "no-store" as const };
 
 async function publicRead<T>(pathAndQuery: string): Promise<T> {
   try {

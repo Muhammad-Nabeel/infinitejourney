@@ -4,7 +4,6 @@ import { href, isTranslated, locales } from "@/lib/i18n";
 import { routes, routeSlug, routesFrom, routesTo } from "@/data/routes";
 import { airlines } from "@/data/airlines";
 import { umrahPages, umrahTiers } from "@/data/umrah";
-import { visas } from "@/data/visas";
 import { tours, tourHref } from "@/data/tours";
 import { getPublishedPosts } from "@/lib/blog";
 import { blogCategoryKeys, categoryIndexMin, categoryPath } from "@/lib/blog-categories";
@@ -13,10 +12,11 @@ import { toolList } from "@/components/sections";
 import { fromHubs, hubIndexable, toHubs } from "@/lib/route-helpers";
 import { getSitePages } from "@/lib/site-pages";
 import { getIndexableCountries, orNone } from "@/lib/insurance-data";
+import { getVisas } from "@/lib/visas-data";
 
 /** Every indexable page in English, plus its Urdu version once translated, with hreflang alternates. New data rows appear automatically. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [pages, posts, insurance] = await Promise.all([getSitePages(), getPublishedPosts(), orNone(getIndexableCountries())]);
+  const [pages, posts, insurance, visas] = await Promise.all([getSitePages(), getPublishedPosts(), orNone(getIndexableCountries()), getVisas()]);
   /** A post's date as shown on it: "Updated", else "Published". */
   const postDate = (p: (typeof posts)[number]) => p.revised_on ?? p.published_on;
   const newest = (list: typeof posts) => list.map(postDate).filter((d): d is string => Boolean(d)).sort().at(-1);
@@ -45,7 +45,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...toHubs().filter((c) => hubIndexable(routesTo(c.slug).length)).map((c) => ({ path: `/flights/to-${c.slug}`, priority: 0.6 })),
     ...airlines.filter((a) => routes.some((r) => r.airlines.includes(a.iata))).map((a) => ({ path: `/airlines/${a.slug}`, priority: 0.5 })),
     // Visa pages and blog posts: the date shown on the page.
-    ...visas.map((v) => ({ path: `/visa/${v.slug}`, priority: 0.8, lastModified: new Date(`${v.updated}T00:00:00Z`) })),
+    ...visas.map((v) => ({ path: `/visa/${v.slug}`, priority: 0.8, lastModified: day(v.updated) })),
     ...tours.map((t) => ({ path: tourHref(t), priority: 0.7 })),
     ...toolList.map((t) => ({ path: `/tools/${t.slug}`, priority: 0.6 })),
     // Blog (Admin → Blog): the hub while it has posts, topic hubs once they list enough posts to be indexed

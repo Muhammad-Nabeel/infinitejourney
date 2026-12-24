@@ -9,7 +9,8 @@ import { fromHubs, routePath, routeView } from "@/lib/route-helpers";
 import { routes, routeSlug, type Route } from "@/data/routes";
 import { umrahPages } from "@/data/umrah";
 import type { GuideBlock } from "@/lib/page-guide-blocks";
-import { visas, type Visa } from "@/data/visas";
+import { visaRegions, type Visa } from "@/lib/visas";
+import { getVisas } from "@/lib/visas-data";
 import { activeDeals } from "@/data/deals";
 import { Band, PassCard, PhotoCard, Section, SectionHeader, SnapGrid, type Tone } from "../ij";
 import { BlockSection, GuideText, type AutoBlock } from "../PageGuide";
@@ -246,39 +247,34 @@ export const tourLists = { international: internationalTours, pakistan: domestic
 
 /* ---------- /visa and /consultancy ---------- */
 
-export const visaRegions = [
-  { key: "gulf", title: "Gulf and Saudi Arabia" },
-  { key: "europe", title: "UK, Europe and Turkey" },
-  { key: "asia", title: "Asia and Australia" },
-  { key: "americas", title: "Canada" },
-] as const;
-
 const firstSentence = (s: string) => s.split(". ")[0].replace(/\.$/, "") + ".";
 
 function VisaCards({ list, locale, heading }: { list: Visa[]; locale: Locale; heading: "h2" | "h3" | "h4" }) {
   return (
     <SnapGrid cols={4} stack>
       {list.map((v) => (
-        <PhotoCard key={v.slug} heading={heading} ratio="landscape" href={href(locale, `/visa/${v.slug}`)} title={v.label} image={v.image} alt={v.country} text={firstSentence(v.summary)} placeholderIcon={Stamp} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" />
+        <PhotoCard key={v.slug} heading={heading} ratio="landscape" href={href(locale, `/visa/${v.slug}`)} title={v.label} image={v.image} alt={v.imageAlt} text={firstSentence(v.summary)} placeholderIcon={Stamp} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" />
       ))}
     </SnapGrid>
   );
 }
 
 /** Every visa country, grouped by region. */
-export function VisaRegions({ b, locale }: { b: AutoBlock; locale: Locale }) {
+export async function VisaRegions({ b, locale }: { b: AutoBlock; locale: Locale }) {
+  const visas = await getVisas();
   return <Grouped b={b} groups={visaRegions.map((r) => ({ ...r, items: visas.filter((v) => v.region === r.key) }))} render={(list, heading) => <VisaCards list={list} locale={locale} heading={heading} />} />;
 }
 
 const consultancyFocus = ["uk-visit-visa", "canada-visit-visa", "schengen-visa", "australia-visit-visa", "japan-visit-visa", "turkey-visit-visa"];
 
-export function ConsultancyCountries({ b, locale }: { b: AutoBlock; locale: Locale }) {
-  const list = visas.filter((v) => consultancyFocus.includes(v.slug));
+export async function ConsultancyCountries({ b, locale }: { b: AutoBlock; locale: Locale }) {
+  const list = (await getVisas()).filter((v) => consultancyFocus.includes(v.slug));
+  if (!list.length) return null;
   return (
     <BlockSection block={b} tone={b.tone}>
       <SnapGrid cols={3} stack>
         {list.map((v) => (
-          <PhotoCard key={v.slug} heading={b.title ? "h3" : "h2"} ratio="landscape" href={href(locale, `/visa/${v.slug}`)} title={v.label} image={v.image} alt={v.country} placeholderIcon={Stamp} />
+          <PhotoCard key={v.slug} heading={b.title ? "h3" : "h2"} ratio="landscape" href={href(locale, `/visa/${v.slug}`)} title={v.label} image={v.image} alt={v.imageAlt} placeholderIcon={Stamp} />
         ))}
       </SnapGrid>
     </BlockSection>

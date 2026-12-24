@@ -6,6 +6,7 @@ import { tripSchema } from "@/lib/seo";
 import type { PackageView } from "@/lib/packages";
 import { getContact } from "@/lib/contact";
 import { getReplyPromise } from "@/lib/site-pages";
+import { getVisa } from "@/lib/visas-data";
 import { PackageEnquiry } from "./client/PackageEnquiry";
 import { PackageBookingBar } from "./client/PackageBookingBar";
 import { Price } from "./client/switchers";
@@ -24,7 +25,7 @@ const fmtDate = (d: string, long = true) =>
  * schema are the same as before the redesign.
  */
 export async function PackageDetail({ p, t, locale, related }: { p: PackageView; t: Dictionary; locale: Locale; related: PackageView[] }) {
-  const [contact, replyPromise] = await Promise.all([getContact(), getReplyPromise()]);
+  const [contact, replyPromise, visa] = await Promise.all([getContact(), getReplyPromise(), p.visaSlug ? getVisa(p.visaSlug) : undefined]);
   const d = t.detail;
   const kind = p.path.startsWith("/hajj") ? "hajj" : p.path.startsWith("/umrah") ? "umrah" : "tours";
   const today = new Date(new Date().toDateString());
@@ -119,9 +120,9 @@ export async function PackageDetail({ p, t, locale, related }: { p: PackageView;
             ) : (
               <p className="max-w-2xl text-slate-700">{d.noDates}</p>
             )}
-            {p.visaSlug ? (
+            {visa ? (
               <p className="mt-4">
-                <Link href={href(locale, `/visa/${p.visaSlug}`)} className="link-all">{d.visaLink} →</Link>
+                <Link href={href(locale, `/visa/${visa.slug}`)} className="link-all">{d.visaLink} →</Link>
               </p>
             ) : null}
           </DetailSection>

@@ -12,6 +12,7 @@ import { Breadcrumbs, PageHero } from "@/components/ui";
 import { Band, FaqSection, Section } from "@/components/ij";
 import { UmrahTierCards } from "@/components/hubs/HubSections";
 import { getFaqs } from "@/lib/service-faqs";
+import { getVisa } from "@/lib/visas-data";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => [
@@ -52,7 +53,8 @@ export default async function UmrahSlugPage({ params }: PageProps<"/[lang]/umrah
 
   const p = r.page;
   const siblings = umrahPages.filter((x) => x.slug !== p.slug).map((x) => ({ label: x.title, href: href(locale, `/umrah-packages/${x.slug}`) }));
-  const related = [{ label: "All Umrah packages", href: href(locale, "/umrah-packages") }, ...siblings, { label: "Saudi visa", href: href(locale, "/visa/saudi-visit-visa") }, { label: "Lahore to Jeddah flights", href: href(locale, "/flights/lahore-to-jeddah") }];
+  const saudiVisa = await getVisa("saudi-visit-visa");
+  const related = [{ label: "All Umrah packages", href: href(locale, "/umrah-packages") }, ...siblings, ...(saudiVisa ? [{ label: "Saudi visa", href: href(locale, `/visa/${saudiVisa.slug}`) }] : []), { label: "Lahore to Jeddah flights", href: href(locale, "/flights/lahore-to-jeddah") }];
   // Topic page (nights, month, city): the Umrah search, preset for this topic, under the hero text as on the hub
   // (as route pages preset the flight search) → the topic's own text → the three hotel levels → FAQ → links to the
   // other Umrah pages.

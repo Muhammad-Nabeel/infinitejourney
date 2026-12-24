@@ -6,7 +6,6 @@ import { enquiryPath } from "@/lib/enquiry";
 import { href } from "@/lib/i18n";
 import { pageMeta } from "@/lib/seo";
 import { formatDay } from "@/lib/dates";
-import { visas } from "@/data/visas";
 import {
   cheapestPrices,
   countryPath,
@@ -22,6 +21,7 @@ import {
 import { defaultDescription, defaultFaqs, defaultIntro, defaultRequirements, defaultTitle } from "@/lib/insurance-country-content";
 import { getActiveCountries, getActivePlans, getCountryPage, getIndexableCountries, orNone } from "@/lib/insurance-data";
 import { formCountries, formDurations } from "@/lib/insurance-form";
+import { getVisas } from "@/lib/visas-data";
 import { Breadcrumbs } from "@/components/ui";
 import { FaqSection } from "@/components/ij";
 import { BookingCard, DetailSection, DetailTitle, TickList } from "@/components/ij/DetailKit";
@@ -65,7 +65,8 @@ async function load(slug: string) {
 }
 
 /** This country's visa guide on our site, if we have one. */
-function visaFor(c: Pick<InsuranceCountry, "code" | "name">) {
+async function visaFor(c: Pick<InsuranceCountry, "code" | "name">) {
+  const visas = await getVisas();
   if (isSchengenMember(c.code)) return visas.find((v) => v.slug === "schengen-visa");
   const alias: Record<string, string> = { AE: "United Arab Emirates", GB: "United Kingdom" };
   return visas.find((v) => v.country === (alias[c.code] ?? c.name));
@@ -106,7 +107,7 @@ export default async function InsuranceCountryPage({ params }: Props) {
   const intro = c.intro || defaultIntro(c.code, c.name, c.region);
   const requirements = c.requirements || defaultRequirements(c.code, c.name, c.region);
   const faqs = c.faqs.length ? c.faqs : defaultFaqs(c.code, c.name, c.region);
-  const visa = visaFor(c);
+  const visa = await visaFor(c);
   const others = related(countries, c);
   const regionPlans = plans.filter((p) => p.regions.includes(c.region));
   const insurers = [...new Set(regionPlans.map((p) => p.insurer))];

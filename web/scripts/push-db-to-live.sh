@@ -11,7 +11,7 @@
 #   - users: every local admin account replaces the live one with the same username (password hash and role).
 #   - blog_posts: local posts are added; a post on both replaces the live copy only if the local one was saved later
 #     (updated_at), so a post edited in the live admin is never overwritten by an older local copy.
-#   - insurance_plans (by id) and insurance_countries (by code): the same rule as blog_posts, newer updated_at wins.
+#   - insurance_plans, visas (by id) and insurance_countries (by code): the same rule as blog_posts, newer updated_at wins.
 # All data goes in one transaction: if anything fails, live is left as it was.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -86,11 +86,25 @@ echo "2/3 Data: local → live"
        where excluded.updated_at > public.insurance_countries.updated_at;',
       row_to_json(c))
     from public.insurance_countries c order by code"
+  local_psql -At -c "
+    select format(
+      'insert into public.visas select * from json_populate_record(null::public.visas, %L)
+       on conflict (id) do update set
+         slug = excluded.slug, country = excluded.country, label = excluded.label, title_name = excluded.title_name,
+         region = excluded.region, image = excluded.image, image_alt = excluded.image_alt, summary = excluded.summary,
+         documents = excluded.documents, steps = excluded.steps, options = excluded.options,
+         processing = excluded.processing, checked_on = excluded.checked_on, faqs = excluded.faqs,
+         tour_slug = excluded.tour_slug, is_active = excluded.is_active, sort_order = excluded.sort_order,
+         seo_title = excluded.seo_title, seo_description = excluded.seo_description,
+         revised_on = excluded.revised_on, updated_at = excluded.updated_at
+       where excluded.updated_at > public.visas.updated_at;',
+      row_to_json(v))
+    from public.visas v order by sort_order"
   echo "commit;"
 } | live_psql -q
 
 echo "3/3 Check"
-count_sql="select (select count(*) from public.site_settings) || ' site_settings, ' || (select count(*) from public.leads) || ' leads, ' || (select count(*) from public.users) || ' users, ' || (select count(*) from public.blog_posts) || ' blog_posts, ' || (select count(*) from public.insurance_plans) || ' insurance_plans, ' || (select count(*) from public.insurance_countries) || ' insurance_countries'"
+count_sql="select (select count(*) from public.site_settings) || ' site_settings, ' || (select count(*) from public.leads) || ' leads, ' || (select count(*) from public.users) || ' users, ' || (select count(*) from public.blog_posts) || ' blog_posts, ' || (select count(*) from public.insurance_plans) || ' insurance_plans, ' || (select count(*) from public.insurance_countries) || ' insurance_countries, ' || (select count(*) from public.visas) || ' visas'"
 echo "  local: $(local_psql -At -c "$count_sql")"
 echo "  live:  $(live_psql -At -c "$count_sql")"
 mismatch="$(local_psql -At -c "select key || '=' || md5(value::text) from public.site_settings order by key" \

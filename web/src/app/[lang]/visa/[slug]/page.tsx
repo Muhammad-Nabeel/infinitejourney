@@ -3,33 +3,38 @@ import { CircleCheck } from "lucide-react";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { href } from "@/lib/i18n";
 import { pageMeta } from "@/lib/seo";
-import { visaBySlug, visas } from "@/data/visas";
+import { lowestPrice } from "@/lib/visas";
+import { getVisa, getVisas } from "@/lib/visas-data";
 import { tours } from "@/data/tours";
 import { QuoteForm } from "@/components/client/QuoteForm";
 import { Breadcrumbs, Faq, PageHero, RelatedLinks } from "@/components/ui";
 import { getReplyPromise } from "@/lib/site-pages";
 import { formatDay } from "@/lib/dates";
+import { Amount } from "@/components/insurance/InsuranceSections";
 
-export const dynamicParams = false;
-export const generateStaticParams = () => visas.map((v) => ({ slug: v.slug }));
+/** Visas come from Admin → Visa Settings. One added after the deploy is built on its first visit. */
+export async function generateStaticParams() {
+  return (await getVisas()).map((v) => ({ slug: v.slug }));
+}
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/visa/[slug]">) {
-  const v = visaBySlug((await params).slug);
+  const v = await getVisa((await params).slug);
   if (!v) return {};
   return pageMeta({
     locale: await getLocale(),
     path: `/visa/${v.slug}`,
-    title: `${v.titleName} Visa for Pakistanis: Fee & Documents`,
-    description: `${v.label} from Pakistan: documents checklist, step-by-step process and how Infinite Journey helps. Request the current fee online.`,
+    title: v.title,
+    description: v.description,
     image: v.image || undefined,
   });
 }
 
 export default async function VisaPage({ params }: PageProps<"/[lang]/visa/[slug]">) {
-  const v = visaBySlug((await params).slug);
+  const v = await getVisa((await params).slug);
   if (!v) notFound();
   const t = await getDictionary();
   const locale = await getLocale();
+  const from = lowestPrice(v.options);
   const tour = v.tourSlug ? tours.find((x) => x.slug === v.tourSlug && !x.domestic) : undefined;
 
   return (
@@ -39,12 +44,41 @@ export default async function VisaPage({ params }: PageProps<"/[lang]/visa/[slug
 
       <section className="container-page grid gap-10 py-12 lg:grid-cols-5">
         <div className="lg:col-span-3">
-          <p className="mb-4 text-sm text-slate-500">Last updated: <time dateTime={v.updated}>{formatDay(v.updated)}</time></p>
+          {v.updated ? <p className="mb-4 text-sm text-slate-500">Last updated: <time dateTime={v.updated}>{formatDay(v.updated)}</time></p> : null}
           <dl className="grid gap-4 sm:grid-cols-2">
-            <div className="card p-5"><dt className="text-sm text-slate-600">Visa fee</dt><dd className="mt-1 text-lg font-semibold">{v.fee ?? "We confirm the current fee on WhatsApp"}</dd></div>
-            <div className="card p-5"><dt className="text-sm text-slate-600">Processing time</dt><dd className="mt-1 text-lg font-semibold">{v.processing ?? "We confirm the current time when you apply"}</dd></div>
+            <div className="card p-5">
+              <dt className="text-sm text-slate-600">Visa fee</dt>
+              <dd className="mt-1 text-lg font-semibold">
+                {from ? <>{v.options.length > 1 ? `${t.common.from} ` : ""}<Amount value={from.price} currency={from.currency} /></> : v.options.length ? t.visaFees.below : "We confirm the current fee on WhatsApp"}
+                {from ? <span className="block text-sm font-normal text-slate-600">{t.visaFees.basis}</span> : null}
+              </dd>
+            </div>
+            <div className="card p-5"><dt className="text-sm text-slate-600">Processing time</dt><dd className="mt-1 text-lg font-semibold">{v.processing || "We confirm the current time when you apply"}</dd></div>
           </dl>
-          {v.checked ? <p className="mt-2 text-xs text-slate-500">Fee and processing time checked <time dateTime={v.checked}>{formatDay(v.checked)}</time></p> : null}
+          {v.checked ? <p className="mt-2 text-xs text-slate-500">{v.options.length && v.processing ? "Fee and processing time" : v.processing ? "Processing time" : "Fee"} checked <time dateTime={v.checked}>{formatDay(v.checked)}</time></p> : null}
+
+          {v.options.length > 1 ? (
+            <>
+              <h2 className="h2 mt-10 mb-4">{t.visaFees.title}</h2>
+              <table className="w-full border-collapse text-sm">
+                <thead>
+                  <tr className="border-b border-slate-300 text-slate-600">
+                    <th scope="col" className="py-2 pe-4 text-start font-semibold">{t.visaFees.type}</th>
+                    <th scope="col" className="py-2 text-start font-semibold">{t.visaFees.price}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {v.options.map((o) => (
+                    <tr key={o.name} className="border-b border-slate-200">
+                      <th scope="row" dir="auto" className="py-3 pe-4 text-start font-medium">{o.name}</th>
+                      <td className="py-3 font-semibold">{o.price === null ? t.common.askPrice : <Amount value={o.price} currency={o.currency} />}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="mt-2 text-xs text-slate-500">{t.visaFees.basis}</p>
+            </>
+          ) : null}
 
           <h2 className="h2 mt-10 mb-4">Documents checklist</h2>
           <ul className="space-y-2">

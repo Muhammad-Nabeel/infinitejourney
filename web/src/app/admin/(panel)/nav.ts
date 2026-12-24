@@ -33,7 +33,7 @@ export const adminNav: { group: string; items: NavItem[] }[] = [
       { href: "/admin/tour-packages", label: "Tour Packages", icon: Map, built: false, description: "Tour packages shown on /tours." },
       { href: "/admin/destinations", label: "Destinations", icon: MapPin, built: false, description: "Destinations used by tours and search." },
       { href: "/admin/activities", label: "Activities", icon: Ticket, built: false, description: "Activities and excursions." },
-      { href: "/admin/visa", label: "Visa Settings", icon: Stamp, built: false, description: "Visa countries, requirements and fees shown on /visa." },
+      { href: "/admin/visa", label: "Visa Settings", icon: Stamp, built: true },
       { href: "/admin/visa-consultancy", label: "Visa Consultancy", icon: MessagesSquare, built: false, description: "Consultancy services shown on /consultancy." },
       { href: "/admin/insurance-countries", label: "Insurance Countries", icon: Globe, built: true },
       { href: "/admin/insurance-plans", label: "Insurance Plans", icon: ShieldCheck, built: true },

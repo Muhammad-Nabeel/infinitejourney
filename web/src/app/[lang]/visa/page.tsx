@@ -1,7 +1,7 @@
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { href } from "@/lib/i18n";
 import { collectionSchema, seoMeta } from "@/lib/seo";
-import { visas } from "@/data/visas";
+import { getVisas } from "@/lib/visas-data";
 import { Breadcrumbs, JsonLd, PageHero } from "@/components/ui";
 import { FaqSection } from "@/components/ij";
 import { SearchCard } from "@/components/search/styles";
@@ -30,7 +30,7 @@ const popular: [slug: string, name: string][] = [
 export default async function VisaIndex() {
   const t = await getDictionary();
   const locale = await getLocale();
-  const [banner, guide, faqs] = await Promise.all([getBanner("visa"), getPageGuide("visa"), getFaqs("visa")]);
+  const [banner, guide, faqs, visas] = await Promise.all([getBanner("visa"), getPageGuide("visa"), getFaqs("visa"), getVisas()]);
   const listed = guide.blocks.some((b) => b.type === "auto" && b.source === "visa-countries" && !b.hidden);
   const path = (slug: string) => href(locale, `/visa/${slug}`);
   const choices = visas.map((v) => ({ value: path(v.slug), label: v.label, hint: v.country }));

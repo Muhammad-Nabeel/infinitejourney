@@ -2,24 +2,17 @@ import { cityBySlug, type City } from "@/data/places";
 import { airlineByIata } from "@/data/airlines";
 import { routes, routeSlug, reverseRoute, type Route } from "@/data/routes";
 import { tours } from "@/data/tours";
+import type { Visa } from "./visas";
 
-const visaByCountry: Record<string, string> = {
-  "United Arab Emirates": "dubai-visit-visa",
-  "Saudi Arabia": "saudi-visit-visa",
-  "United Kingdom": "uk-visit-visa",
-  Turkey: "turkey-visit-visa",
-  Malaysia: "malaysia-visit-visa",
-  Thailand: "thailand-visit-visa",
-  Azerbaijan: "azerbaijan-visit-visa",
-  Singapore: "singapore-visit-visa",
-  Canada: "canada-visit-visa",
-};
-
-export function routeView(r: Route) {
+/**
+ * Everything a route page or card shows. `visas` (getVisas()) is only needed for visaSlug and the visa FAQ, which
+ * point to the destination's visa page while it is shown on the website.
+ */
+export function routeView(r: Route, visas: Pick<Visa, "slug" | "country">[] = []) {
   const from = cityBySlug(r.from)!;
   const to = cityBySlug(r.to)!;
   const domestic = from.domestic && to.domestic;
-  const visaSlug = visaByCountry[to.country];
+  const visaSlug = visas.find((v) => v.country === to.country)?.slug;
   const airlineRows = r.airlines.map((code) => {
     const a = airlineByIata(code);
     return { code, name: a?.name ?? code, slug: a?.slug, baggageUrl: a?.baggageUrl };

@@ -337,6 +337,13 @@ const ur: Dictionary = {
     byCity: "روانگی کے شہر کے لحاظ سے",
     dealsEmptyMore: "اس دوران ہمارے پیکجز دیکھیں:",
   },
+  visaFees: {
+    title: "ویزا کی اقسام اور فیس",
+    type: "ویزا کی قسم",
+    price: "فیس",
+    basis: "فی کس، ہمارے سروس چارجز سمیت",
+    below: "فیس نیچے دیکھیں",
+  },
   detail: {
     book: "اس سفر کی بکنگ",
     atGlance: "ایک نظر میں",

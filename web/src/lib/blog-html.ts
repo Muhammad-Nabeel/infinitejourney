@@ -71,11 +71,12 @@ function toHtml(content: string): string {
 /**
  * The post's text ready to render: cleaned again (content saved before cleaning existed, or edited straight in
  * the database, still cannot inject anything), and links to posts that are not published (drafts, archived or
- * deleted posts) turned into plain text so readers and Google never land on a 404. Those links come back by
- * themselves when the post is published, because publishing refreshes every blog page.
+ * deleted posts) or to visas that are hidden turned into plain text so readers and Google never land on a 404.
+ * Those links come back by themselves when the page does, because saving in admin refreshes every blog page.
+ * `livePaths`: the posts and visas on the website, as "/blog/<slug>" and "/visa/<slug>".
  */
-export function renderPostHtml(content: string, publishedSlugs: Set<string>): string {
+export function renderPostHtml(content: string, livePaths: Set<string>): string {
   const origin = site.url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const postLink = new RegExp(`<a\\b[^>]*\\bhref="(?:${origin})?(?:/ur)?/blog/([a-z0-9-]+)/?(?:#[^"]*)?"[^>]*>([\\s\\S]*?)</a>`, "gi");
-  return toHtml(content).replace(postLink, (link, slug: string, text: string) => (publishedSlugs.has(slug) ? link : text));
+  const pageLink = new RegExp(`<a\\b[^>]*\\bhref="(?:${origin})?(?:/ur)?(/(?:blog|visa)/[a-z0-9-]+)/?(?:#[^"]*)?"[^>]*>([\\s\\S]*?)</a>`, "gi");
+  return toHtml(content).replace(pageLink, (link, path: string, text: string) => (livePaths.has(path) ? link : text));
 }

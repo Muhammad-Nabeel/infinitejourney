@@ -206,7 +206,7 @@ One section at a time; commit each before starting the next.
 - [ ] Commit the finished work on `develop-nabeel`: travel insurance on its own, then the redesign. The new sections change many of the same files.
 - [ ] Confirm the server uses the local DB (`SUPABASE_URL=http://127.0.0.1:54321`). `web/.env.local` points to live.
 - [ ] Ask management for real prices, visa fees and processing times. None of the Umrah packages, tours, visas or flight routes has one. The build can start without them.
-- [ ] Move the database helper (`rest`, `RestError`), now copied in `blog.ts` and `insurance-data.ts`, to one shared file, so the new sections don't add more copies.
+- [x] Move the database helper (`rest`, `RestError`), copied in `blog.ts` and `insurance-data.ts`, to one shared file, so the new sections don't add more copies: `web/src/lib/supabase-rest.ts` (2026-12-24).
 
 ### Step 1: Umrah Packages (`umrah_packages`)
 
@@ -223,11 +223,24 @@ One section at a time; commit each before starting the next.
 - [ ] Domestic / international decides the URL (`/tours/pakistan/<slug>` or `/tours/<slug>`), so lock it with the slug. Refuse the slug `pakistan`.
 - [ ] Used by: tour hubs and detail pages, homepage, Hajj and Umrah pages (related), visa pages, flight route pages, blog links, sitemap. A link to a hidden tour must disappear, not lead to a 404.
 
-### Step 3: Visa Settings (`visas`)
+### Step 3: Visa Settings (`visas`) — built 2026-12-24, not live yet
 
-- [ ] Fields as in `Visa` (`web/src/data/visas.ts`): documents, steps, fee, processing time, date checked, FAQs, linked tour. Seed 13 visas with their current "Last updated" date (2026-11-29).
-- [ ] Use EasyTrip's checks: `stampUpdatedAt()`, `findVisaGuideIssue()` and `findVisaSeoIssue()` in `travel-app/src/lib/admin-settings/visa-settings.ts`.
-- [ ] Used by: visa hub and detail pages, tools, insurance country pages, blog links, sitemap. Flight routes and packages link to visa pages by slug, so hiding a visa must remove those links too.
+- [x] Fields as in `Visa` (`web/src/data/visas.ts`): documents, steps, fee, processing time, date checked, FAQs, linked tour. Seed 13 visas with their current "Last updated" date (2026-11-29).
+- [x] Use EasyTrip's checks: `stampUpdatedAt()`, `findVisaGuideIssue()` and `findVisaSeoIssue()` in `travel-app/src/lib/admin-settings/visa-settings.ts`.
+- [x] Used by: visa hub and detail pages, tools, insurance country pages, blog links, sitemap. Flight routes and packages link to visa pages by slug, so hiding a visa must remove those links too.
+
+**Result (2026-12-24):** Admin → Visa Settings (`web/src/app/admin/(panel)/visa/`), table `visas`, `web/src/lib/visas.ts` (rules) and `visas-data.ts` (reads and writes). `web/src/data/visas.ts` is gone.
+- **Prices:** each visa has a list of visa types. Staff enter our rate (B2B) and the service charge; the website shows only the sum. While either is empty the page says the fee is on request, as before. A price needs the date it was checked.
+- **Rates:** the 21 rates of the B2B price list (13 countries, confirmed 2026-12-24) are in the **local database only**. They are trade prices, so they are not in `visas-seed.sql` or anywhere else in the repository; `push-db-to-live.sh` copies them to live.
+- **Hidden drafts:** Indonesia, Sri Lanka, Kenya, Vietnam, Cambodia, Bahrain, Nepal and Tajikistan have their types and rates, but no page until someone writes the summary, documents and steps. Kenya needed a new region, Africa.
+- **Dates:** `revised_on` ("Last updated", sitemap) moves only when the page's text or customer price changes. A visa that has one has been live, so its address is locked.
+- **Hidden visas:** links to them disappear from flight routes, packages, Umrah topic pages, insurance pages, blog posts and the link cards in Page Content.
+- **Checked** (production build, local DB): 308 pages compared before and after, with the same text, links, images and schema; `check:seo` and `check:seo-html` with no new issues or lost links; 32 browser checks, including that no rate reaches the HTML. Test edits undone.
+
+**Still to do:**
+- [ ] Management: the service charge per visa type. No price shows until it is entered.
+- [ ] Management: documents, steps and processing times for the 8 drafts, and visa types and rates for the 8 visas the price list doesn't cover (Dubai, Saudi Arabia, UK, Schengen, Turkey, Canada, Australia, Japan).
+- [ ] Release (Step 7): push the table to live **before** deploying, or the build stops.
 
 ### Step 4: Airline Partners (`airlines`), then Flight Routes (`flight_routes`)
 

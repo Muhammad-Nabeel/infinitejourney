@@ -1,9 +1,9 @@
-import { visas } from "@/data/visas";
 import { tours, tourHref } from "@/data/tours";
 import { routes } from "@/data/routes";
 import { cities, cityBySlug } from "@/data/places";
 import { routeName, routePath } from "./route-helpers";
 import type { PostSummary } from "./blog";
+import type { Visa } from "./visas";
 
 /*
  * Internal links under a blog post, as on EasyTrip (travel-app/src/lib/blog-service-links.ts and the related
@@ -13,6 +13,7 @@ import type { PostSummary } from "./blog";
 
 export type ServiceLink = { href: string; label: string };
 
+type VisaLink = Pick<Visa, "slug" | "country" | "label">;
 type PostTopic = Pick<PostSummary, "title" | "excerpt" | "category" | "tags">;
 
 /** Other words that mean a country in a post's title, summary or tags (its cities are added from places.ts). */
@@ -32,7 +33,7 @@ function mentions(text: string, term: string) {
   return t.length >= 2 && new RegExp(`(^|[^\\p{L}])${t}([^\\p{L}]|$)`, "u").test(text);
 }
 
-function countriesIn(text: string) {
+function countriesIn(text: string, visas: VisaLink[]) {
   const found = new Set<string>();
   const all = new Set([...visas.map((v) => v.country), ...cities.map((c) => c.country)]);
   for (const country of all) {
@@ -44,9 +45,9 @@ function countriesIn(text: string) {
 }
 
 /** Up to `limit` service pages for the places the post is about: one of each kind before a second of any. */
-export function serviceLinksForPost(post: PostTopic, limit = 4): ServiceLink[] {
+export function serviceLinksForPost(post: PostTopic, visas: VisaLink[], limit = 4): ServiceLink[] {
   const text = normalize([post.title, post.excerpt, ...post.tags].join(" "));
-  const countries = countriesIn(text);
+  const countries = countriesIn(text, visas);
   const visaCountry = (slug?: string) => visas.find((v) => v.slug === slug)?.country;
 
   const groups: ServiceLink[][] = [

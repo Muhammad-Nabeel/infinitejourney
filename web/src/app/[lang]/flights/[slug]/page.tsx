@@ -14,6 +14,7 @@ import { Price } from "@/components/client/switchers";
 import { Breadcrumbs, Faq, PageHero, RelatedLinks } from "@/components/ui";
 import { RouteList } from "@/components/RouteList";
 import { getContact } from "@/lib/contact";
+import { getVisas } from "@/lib/visas-data";
 
 export const dynamicParams = false;
 
@@ -80,7 +81,7 @@ export default async function FlightPage({ params }: PageProps<"/[lang]/flights/
   }
 
   const route = r.route;
-  const v = routeView(route);
+  const v = routeView(route, await getVisas());
   const name = routeName(route);
   const src = href(locale, `/flights/${slug}`);
 

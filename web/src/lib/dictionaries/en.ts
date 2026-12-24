@@ -337,6 +337,13 @@ const en = {
     byCity: "By departure city",
     dealsEmptyMore: "Meanwhile, see our packages:",
   },
+  visaFees: {
+    title: "Visa types and fees",
+    type: "Visa type",
+    price: "Fee",
+    basis: "Per person, including our service charge",
+    below: "See the fees below",
+  },
   detail: {
     book: "Book this trip",
     atGlance: "At a glance",

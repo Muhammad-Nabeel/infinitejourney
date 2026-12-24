@@ -7,6 +7,7 @@ import { textToBlocks } from "@/lib/plain-text";
 import { fillTokens } from "@/lib/tokens";
 import { getContact } from "@/lib/contact";
 import { getReplyPromise } from "@/lib/site-pages";
+import { getVisas } from "@/lib/visas-data";
 import { Band, Section, type AllLink, type LangAttrs, type Tone } from "./ij";
 import { Photo } from "./ui";
 
@@ -163,6 +164,12 @@ function InlineBlock({ b, tone, fill, locale }: { b: Exclude<GuideBlock, { type:
   );
 }
 
+/** Links to a visa that is hidden or deleted are left out, so they never lead to a 404. */
+function withLiveLinks(b: GuideBlock, visaSlugs: Set<string>): GuideBlock {
+  if (b.type !== "links") return b;
+  return { ...b, items: b.items.filter((l) => !/^\/visa\/./.test(l.href) || visaSlugs.has(l.href.split(/[/?#]/)[2])) };
+}
+
 /** Whether a block has anything to show (empty sections hide, plan rule 8). */
 function hasContent(b: GuideBlock) {
   if (b.hidden) return false;
@@ -176,13 +183,14 @@ function hasContent(b: GuideBlock) {
  * one run of alternating bands. The first band is white, under the night hero.
  */
 export async function PageGuideBlocks({ guide, locale, auto, after = [] }: { guide: PageGuide; locale: Locale; auto: AutoRenderers; after?: ((tone: Tone) => ReactNode)[] }) {
-  const [contact, replyPromise] = await Promise.all([getContact(), getReplyPromise()]);
+  const [contact, replyPromise, visas] = await Promise.all([getContact(), getReplyPromise(), getVisas()]);
+  const visaSlugs = new Set(visas.map((v) => v.slug));
   const fill: Fill = (text) => fillTokens(text, contact, replyPromise);
 
   // Bands alternate white and sand; fixed-tone sections (night) sit between without breaking the run.
   const nodes: ReactNode[] = [];
   let light: Tone = "sand";
-  for (const b of guide.blocks.filter(hasContent)) {
+  for (const b of guide.blocks.map((x) => withLiveLinks(x, visaSlugs)).filter(hasContent)) {
     if (b.type !== "auto") {
       light = light === "white" ? "sand" : "white";
       nodes.push(<InlineBlock key={b.id} b={b} tone={light} fill={fill} locale={locale} />);

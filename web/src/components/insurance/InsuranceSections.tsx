@@ -22,6 +22,7 @@ import { BlockSection, type AutoBlock } from "../PageGuide";
 import { Price } from "../client/switchers";
 import { isRemoteImage } from "@/lib/image-ref";
 import { canOptimizeUpload } from "@/lib/storage/upload-hosts";
+import { getVisa } from "@/lib/visas-data";
 
 /*
  * The automatic sections of /travel-insurance (Admin → Page Content → Travel insurance), drawn from Admin → Insurance
@@ -166,15 +167,18 @@ function CountryPills({ list, locale }: { list: CountrySummary[]; locale: Locale
 }
 
 /** The Schengen member countries' pages, and the Schengen visa guide. Membership, not price region, decides. */
-export function InsuranceSchengen({ b, countries, locale }: { b: AutoBlock; countries: CountrySummary[]; locale: Locale }) {
+export async function InsuranceSchengen({ b, countries, locale }: { b: AutoBlock; countries: CountrySummary[]; locale: Locale }) {
   const list = countries.filter((c) => isSchengenMember(c.code));
   if (!list.length) return null;
+  const visa = await getVisa("schengen-visa");
   return (
     <BlockSection block={b} tone={b.tone}>
       <CountryPills list={list} locale={locale} />
-      <Link href={href(locale, "/visa/schengen-visa")} className="mt-6 inline-flex items-center gap-2 font-semibold text-brand-dark underline-offset-4 hover:underline">
-        Schengen visa documents and steps <ArrowRight className="btn-arrow size-4 rtl:rotate-180" aria-hidden />
-      </Link>
+      {visa ? (
+        <Link href={href(locale, `/visa/${visa.slug}`)} className="mt-6 inline-flex items-center gap-2 font-semibold text-brand-dark underline-offset-4 hover:underline">
+          Schengen visa documents and steps <ArrowRight className="btn-arrow size-4 rtl:rotate-180" aria-hidden />
+        </Link>
+      ) : null}
     </BlockSection>
   );
 }

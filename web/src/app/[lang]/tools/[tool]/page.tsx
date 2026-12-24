@@ -6,13 +6,13 @@ import { pageMeta } from "@/lib/seo";
 import { enquiryPath } from "@/lib/enquiry";
 import { airlines } from "@/data/airlines";
 import { cities } from "@/data/places";
-import { visas } from "@/data/visas";
 import { calculatorRates } from "@/data/umrah";
 import { toolList } from "@/components/sections";
 import { PnrConverter } from "@/components/client/PnrConverter";
 import { UmrahCalculator } from "@/components/client/UmrahCalculator";
 import { Breadcrumbs, CardLink, PageHero } from "@/components/ui";
 import { getContact } from "@/lib/contact";
+import { getVisas } from "@/lib/visas-data";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => toolList.map((t) => ({ tool: t.slug }));
@@ -55,8 +55,8 @@ export default async function ToolPage({ params }: PageProps<"/[lang]/tools/[too
 
         {tool === "visa-checker" && (
           <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {visas.map((v) => (
-              <li key={v.slug}><CardLink href={href(locale, `/visa/${v.slug}`)} image={v.image} title={v.label} alt={v.country} text={`${v.documents.length} documents · ${v.steps.length} steps`} /></li>
+            {(await getVisas()).map((v) => (
+              <li key={v.slug}><CardLink href={href(locale, `/visa/${v.slug}`)} image={v.image} title={v.label} alt={v.imageAlt} text={`${v.documents.length} documents · ${v.steps.length} steps`} /></li>
             ))}
           </ul>
         )}
