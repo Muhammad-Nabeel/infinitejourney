@@ -227,14 +227,14 @@ export function PromoBanner({ t, locale }: Props) {
   );
 }
 
-/* ---------- 6. Umrah tiers as a rising ladder (Economy → Premium), then Hajj ---------- */
-export function UmrahLadder({ t, locale }: Props) {
-  const tiers = umrahPackages();
-  const hajj = hajjView();
+/* ---------- 6. Umrah packages, three as a rising ladder (Economy → Premium), then Hajj ---------- */
+export async function UmrahLadder({ t, locale }: Props) {
+  const [tiers, hajj] = await Promise.all([umrahPackages(), hajjView()]);
+  if (!tiers.length && !hajj) return null;
 
   return (
     <Section id="umrah" tone="sand" eyebrow={t.home.eyebrow.umrah} title={t.home.umrahTitle} sub={t.home.umrahSub} all={{ href: href(locale, "/umrah-packages"), label: t.home.umrahAll }}>
-      <SnapGrid cols={3} className="lg:items-start lg:[&>li:nth-child(1)]:mt-16 lg:[&>li:nth-child(2)]:mt-8">
+      <SnapGrid cols={3} className={tiers.length === 3 ? "lg:items-start lg:[&>li:nth-child(1)]:mt-16 lg:[&>li:nth-child(2)]:mt-8" : ""}>
         {tiers.map((p) => (
           <PhotoCard
             key={p.key}
@@ -258,16 +258,18 @@ export function UmrahLadder({ t, locale }: Props) {
         ))}
       </SnapGrid>
 
-      <div className="group relative mt-10 flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-card)] border border-slate-200 bg-white p-6 shadow-sm transition hover:border-brand hover:shadow-[var(--shadow-lift)] sm:p-8">
-        <div className="max-w-2xl">
-          <p className="text-sm font-semibold text-brand-dark">{hajj.badge}</p>
-          <h3 className="mt-1 text-xl font-semibold">
-            <Link href={href(locale, hajj.path)} className="stretched-link group-hover:text-brand-dark">{t.home.hajjLink}</Link>
-          </h3>
-          <p className="muted mt-1">{t.home.hajjText}</p>
+      {hajj ? (
+        <div className="group relative mt-10 flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-card)] border border-slate-200 bg-white p-6 shadow-sm transition hover:border-brand hover:shadow-[var(--shadow-lift)] sm:p-8">
+          <div className="max-w-2xl">
+            <p className="text-sm font-semibold text-brand-dark">{hajj.badge}</p>
+            <h3 className="mt-1 text-xl font-semibold">
+              <Link href={href(locale, hajj.path)} className="stretched-link group-hover:text-brand-dark">{t.home.hajjLink}</Link>
+            </h3>
+            <p className="muted mt-1">{t.home.hajjText}</p>
+          </div>
+          <ArrowRight className="size-6 text-brand-dark transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" aria-hidden />
         </div>
-        <ArrowRight className="size-6 text-brand-dark transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" aria-hidden />
-      </div>
+      ) : null}
     </Section>
   );
 }

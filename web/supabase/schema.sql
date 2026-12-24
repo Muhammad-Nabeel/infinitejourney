@@ -164,6 +164,52 @@ create table if not exists public.visas (
 
 alter table public.visas enable row level security;
 
+-- Umrah packages and the Hajj package, edited in /admin/umrah-packages (src/lib/umrah-packages.ts,
+-- umrah-packages-data.ts). kind 'umrah': a page at /umrah-packages/<slug> while is_active. kind 'hajj': the one row
+-- behind /hajj-packages; its title and description for Google are in Admin -> SEO.
+-- title, badge, highlights: empty = made from the package (nights, star level, distance and first inclusions).
+-- images: [{ "src": "...", "alt": "..." }], the first is the cover. hotels: [{ "city", "nights", "level" }].
+-- itinerary: [{ "title", "text" }]. includes, excludes, highlights: ["..."]. departures: ["YYYY-MM-DD"]. faqs: [{ "q", "a" }].
+-- price_pkr: per person for the stated sharing; null = "Price on request". checked_on: when it was last checked.
+-- was_live: the package has been on the website, so its slug no longer changes.
+-- revised_on: shown as "Last updated" and used as the sitemap date; empty until the page's own text or price changes
+-- (or a new package is first shown). updated_at: any save, for admin and the push to live.
+create table if not exists public.umrah_packages (
+  id uuid primary key default gen_random_uuid(),
+  kind text not null default 'umrah' check (kind in ('umrah', 'hajj')),
+  slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  name text not null,
+  title text not null default '',
+  badge text not null default '',
+  stars integer check (stars between 1 and 5),
+  distance text not null default '',
+  summary text not null default '',
+  images jsonb not null default '[]'::jsonb,
+  highlights jsonb not null default '[]'::jsonb,
+  nights integer not null check (nights between 1 and 90),
+  hotels jsonb not null default '[]'::jsonb,
+  includes jsonb not null default '[]'::jsonb,
+  excludes jsonb not null default '[]'::jsonb,
+  itinerary jsonb not null default '[]'::jsonb,
+  departures jsonb not null default '[]'::jsonb,
+  price_pkr integer check (price_pkr > 0),
+  sharing text not null default 'quad' check (sharing in ('double', 'triple', 'quad', 'quoted')),
+  checked_on date,
+  faqs jsonb not null default '[]'::jsonb,
+  is_active boolean not null default false,
+  was_live boolean not null default false,
+  sort_order integer not null default 0,
+  seo_title text not null default '',
+  seo_description text not null default '',
+  revised_on date,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create unique index if not exists umrah_packages_one_hajj_idx on public.umrah_packages (kind) where kind = 'hajj';
+
+alter table public.umrah_packages enable row level security;
+
 -- The site reads and writes these tables through the REST API with the service_role key. Tables created
 -- over a direct psql connection (scripts/push-db-to-live.sh) do not get Supabase's usual grants, and the
 -- API then answers "permission denied" for every settings read and lead.

@@ -203,19 +203,32 @@ One section at a time; commit each before starting the next.
 
 ### Step 0: Before any code
 
-- [ ] Commit the finished work on `develop-nabeel`: travel insurance on its own, then the redesign. The new sections change many of the same files.
+- [x] Commit the finished work on `develop-nabeel`: the redesign (`6b7c7df`), then travel insurance on its own (`6be5072`). Not pushed yet.
 - [ ] Confirm the server uses the local DB (`SUPABASE_URL=http://127.0.0.1:54321`). `web/.env.local` points to live.
 - [ ] Ask management for real prices, visa fees and processing times. None of the Umrah packages, tours, visas or flight routes has one. The build can start without them.
 - [x] Move the database helper (`rest`, `RestError`), copied in `blog.ts` and `insurance-data.ts`, to one shared file, so the new sections don't add more copies: `web/src/lib/supabase-rest.ts` (2026-12-24).
 
-### Step 1: Umrah Packages (`umrah_packages`)
+### Step 1: Umrah Packages (`umrah_packages`) — built 2026-12-24, not live yet
 
-- [ ] Fields as in `UmrahTier` (`web/src/data/umrah.ts`): name, stars, distance, summary, images, nights, hotels, includes, excludes, itinerary, departures, price, sharing, date checked, FAQs. EasyTrip's model is one dated group trip, so keep ours.
-- [ ] Seed the 3 tiers. The itinerary and FAQs they share today are copied into each one.
-- [ ] Hajj goes in the same table with a `kind` column (`umrah` / `hajj`); its page stays at `/hajj-packages`.
-- [ ] The 11 topic pages (`7-nights`, `ramadan`, `from-lahore` …) stay in code. They share `/umrah-packages/<slug>` with the packages, so admin must refuse a slug they already use.
-- [ ] Used by: Umrah hub and detail pages, Hajj page, homepage, tour pages (related), sitemap. `web/src/lib/packages.ts` becomes async, and so do its callers.
-- [ ] Not included: the Umrah calculator's rates (`calculatorRates`), all still empty. Move them once there are real rates.
+- [x] Fields as in `UmrahTier` (`web/src/data/umrah.ts`): name, stars, distance, summary, images, nights, hotels, includes, excludes, itinerary, departures, price, sharing, date checked, FAQs. EasyTrip's model is one dated group trip, so keep ours.
+- [x] Seed the 3 tiers. The itinerary and FAQs they share today are copied into each one.
+- [x] Hajj goes in the same table with a `kind` column (`umrah` / `hajj`); its page stays at `/hajj-packages`.
+- [x] The 11 topic pages (`7-nights`, `ramadan`, `from-lahore` …) stay in code. They share `/umrah-packages/<slug>` with the packages, so admin must refuse a slug they already use.
+- [x] Used by: Umrah hub and detail pages, Hajj page, homepage, tour pages (related), sitemap. `web/src/lib/packages.ts` becomes async, and so do its callers.
+- [x] Not included: the Umrah calculator's rates (`calculatorRates`), all still empty. Move them once there are real rates.
+
+**Result (2026-12-24):** Admin → Umrah Packages (`web/src/app/admin/(panel)/umrah-packages/`), table `umrah_packages`, `web/src/lib/umrah-packages.ts` (rules) and `umrah-packages-data.ts` (reads and writes). The 3 packages and Hajj left `web/src/data/umrah.ts`; the topic pages, calculator rates and general FAQs stay there.
+- **Staff can** add, copy, edit, hide, reorder and delete packages. Hajj has one row, which can only be edited; its Google title stays in Admin → SEO.
+- **Prices:** still empty, so the site says the price is on request, as before. A price needs the date it was checked.
+- **Dates:** "Last updated" and the sitemap date move only when the page's text or price changes. A package that has been live keeps its address.
+- **Departures** that have passed drop off the page within a day, without a deploy.
+- **Hidden packages:** 404, and links to them disappear from the hub, homepage, tour pages, blog posts and the link cards in Page Content.
+- **Checked** (production build, local DB): 306 pages compared before and after, with the same text, links, images, schema and sitemap; `check:seo` and `check:seo-html` with no new issues or lost links; 45 browser checks. The new block in `push-db-to-live.sh` was tried on the local database only. Test edits undone.
+
+**Still to do:**
+- [ ] Management: real prices, hotels and departure dates.
+- [ ] The packages heading on the homepage and hub says "Three hotel levels" (`umrahSub` in both dictionaries). Reword it when the number of packages changes.
+- [ ] Release (Step 7): push the table to live **before** deploying, or the build stops.
 
 ### Step 2: Tour Packages (`tour_packages`)
 

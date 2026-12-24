@@ -29,7 +29,7 @@ export const adminNav: { group: string; items: NavItem[] }[] = [
   {
     group: "Catalogue",
     items: [
-      { href: "/admin/umrah-packages", label: "Umrah Packages", icon: Landmark, built: false, description: "Umrah packages shown on /umrah-packages." },
+      { href: "/admin/umrah-packages", label: "Umrah Packages", icon: Landmark, built: true },
       { href: "/admin/tour-packages", label: "Tour Packages", icon: Map, built: false, description: "Tour packages shown on /tours." },
       { href: "/admin/destinations", label: "Destinations", icon: MapPin, built: false, description: "Destinations used by tours and search." },
       { href: "/admin/activities", label: "Activities", icon: Ticket, built: false, description: "Activities and excursions." },

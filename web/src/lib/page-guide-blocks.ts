@@ -26,7 +26,7 @@ export type GuideKey = (typeof guidePages)[number]["key"];
  * uses = which of the block's own fields the page shows (both = title and text).
  */
 export const autoSources = {
-  "umrah-tiers": { label: "Umrah packages by hotel level (from the Umrah tiers)", full: true, heading: "Umrah packages", translated: true, uses: "both" },
+  "umrah-tiers": { label: "Umrah packages (Admin → Umrah Packages)", full: true, heading: "Umrah packages", translated: true, uses: "both" },
   "umrah-hajj-heritage": { label: "Hajj package and Islamic heritage tours", full: false, heading: "Hajj and Islamic heritage tours", uses: "both" },
   "umrah-finder": { label: "Links to the Umrah pages by length, month and departure city", full: false, heading: "Find your Umrah package", uses: "both" },
   "umrah-quote": { label: "Umrah quote form (shown in the banner at the top of the page; this block no longer shows anything where it is placed)", full: true, heading: "", uses: "none" },

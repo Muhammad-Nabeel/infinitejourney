@@ -3,7 +3,7 @@ import { abs, absImage } from "@/lib/seo";
 import { href, isTranslated, locales } from "@/lib/i18n";
 import { routes, routeSlug, routesFrom, routesTo } from "@/data/routes";
 import { airlines } from "@/data/airlines";
-import { umrahPages, umrahTiers } from "@/data/umrah";
+import { umrahPages } from "@/data/umrah";
 import { tours, tourHref } from "@/data/tours";
 import { getPublishedPosts } from "@/lib/blog";
 import { blogCategoryKeys, categoryIndexMin, categoryPath } from "@/lib/blog-categories";
@@ -12,11 +12,12 @@ import { toolList } from "@/components/sections";
 import { fromHubs, hubIndexable, toHubs } from "@/lib/route-helpers";
 import { getSitePages } from "@/lib/site-pages";
 import { getIndexableCountries, orNone } from "@/lib/insurance-data";
+import { hajjView, umrahPackages } from "@/lib/packages";
 import { getVisas } from "@/lib/visas-data";
 
 /** Every indexable page in English, plus its Urdu version once translated, with hreflang alternates. New data rows appear automatically. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [pages, posts, insurance, visas] = await Promise.all([getSitePages(), getPublishedPosts(), orNone(getIndexableCountries()), getVisas()]);
+  const [pages, posts, insurance, visas, packages, hajj] = await Promise.all([getSitePages(), getPublishedPosts(), orNone(getIndexableCountries()), getVisas(), umrahPackages(), hajjView()]);
   /** A post's date as shown on it: "Updated", else "Published". */
   const postDate = (p: (typeof posts)[number]) => p.revised_on ?? p.published_on;
   const newest = (list: typeof posts) => list.map(postDate).filter((d): d is string => Boolean(d)).sort().at(-1);
@@ -24,7 +25,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const paths: { path: string; priority: number; lastModified?: Date; images?: string[] }[] = [
     { path: "/", priority: 1 },
     { path: "/umrah-packages", priority: 0.95 },
-    { path: "/hajj-packages", priority: 0.85 },
+    ...(hajj ? [{ path: "/hajj-packages", priority: 0.85, lastModified: day(hajj.updated) }] : []),
     { path: "/flights", priority: 0.9 },
     { path: "/visa", priority: 0.9 },
     { path: "/tours", priority: 0.8 },
@@ -36,7 +37,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/tools", priority: 0.6 },
     { path: "/about-us", priority: 0.5 },
     { path: "/contact", priority: 0.5 },
-    ...umrahTiers.map((t) => ({ path: `/umrah-packages/${t.slug}`, priority: 0.9 })),
+    // Umrah packages (Admin → Umrah Packages): a date once their own text or price has changed.
+    ...packages.map((p) => ({ path: p.path, priority: 0.9, lastModified: day(p.updated) })),
     ...umrahPages.map((p) => ({ path: `/umrah-packages/${p.slug}`, priority: 0.85 })),
     // Route pages only once they have a hand-written intro (others are noindex)
     ...routes.filter((r) => r.intro?.length).map((r) => ({ path: `/flights/${routeSlug(r)}`, priority: 0.8 })),

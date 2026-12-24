@@ -2,9 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { href } from "@/lib/i18n";
-import { fitDescription, pageMeta } from "@/lib/seo";
-import { umrahPageBySlug, umrahPages, umrahTierBySlug, umrahTiers } from "@/data/umrah";
-import { hajjView, internationalTours, umrahPackage, umrahPackages } from "@/lib/packages";
+import { pageMeta } from "@/lib/seo";
+import { umrahPageBySlug, umrahPages } from "@/data/umrah";
+import { hajjView, internationalTours, umrahPackageBySlug, umrahPackages } from "@/lib/packages";
 import { PackageDetail } from "@/components/PackageDetail";
 import { SearchCard } from "@/components/search/styles";
 import { UmrahSearchForm } from "@/components/search/UmrahSearchForm";
@@ -14,40 +14,43 @@ import { UmrahTierCards } from "@/components/hubs/HubSections";
 import { getFaqs } from "@/lib/service-faqs";
 import { getVisa } from "@/lib/visas-data";
 
-export const dynamicParams = false;
-export const generateStaticParams = () => [
-  ...umrahTiers.map((t) => ({ slug: t.slug })),
-  ...umrahPages.map((p) => ({ slug: p.slug })),
-];
+/** Rebuilt once a day, so departure dates that have passed drop off the page. */
+export const revalidate = 86400;
 
-/** Package pages (tiers) or topic landing pages (nights, month, city). Hajj has its own page at /hajj-packages. */
-function resolve(slug: string) {
-  const tier = umrahTierBySlug(slug);
-  if (tier) return { kind: "package" as const, p: umrahPackage(tier) };
+/** Packages come from Admin → Umrah Packages. One added after the deploy is built on its first visit. */
+export async function generateStaticParams() {
+  return [...(await umrahPackages()).map((p) => ({ slug: p.path.split("/").at(-1)! })), ...umrahPages.map((p) => ({ slug: p.slug }))];
+}
+
+/** Topic landing pages (nights, month, city) or package pages. Hajj has its own page at /hajj-packages. */
+async function resolve(slug: string) {
   const page = umrahPageBySlug(slug);
-  return page ? { kind: "landing" as const, page } : null;
+  if (page) return { kind: "landing" as const, page };
+  const found = await umrahPackageBySlug(slug);
+  return found ? { kind: "package" as const, ...found } : null;
 }
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/umrah-packages/[slug]">) {
-  const r = resolve((await params).slug);
+  const r = await resolve((await params).slug);
   const locale = await getLocale();
   if (!r) return {};
   if (r.kind === "package") {
-    return pageMeta({ locale, path: r.p.path, title: r.p.h1, description: fitDescription(r.p.summary, `${r.p.durationLabel}.`, ["Hotels, day-by-day plan and what's included.", "Hotels and day-by-day plan."], "Ask for the price online."), image: r.p.images[0] });
+    return pageMeta({ locale, path: r.p.path, ...r.meta, image: r.p.images[0] });
   }
   return pageMeta({ locale, path: `/umrah-packages/${r.page.slug}`, title: r.page.metaTitle, description: r.page.description, image: "/images/umrah.jpg" });
 }
 
 export default async function UmrahSlugPage({ params }: PageProps<"/[lang]/umrah-packages/[slug]">) {
-  const r = resolve((await params).slug);
+  const r = await resolve((await params).slug);
   if (!r) notFound();
   const t = await getDictionary();
   const locale = await getLocale();
 
   if (r.kind === "package") {
-    const related = [...umrahPackages(), hajjView()].filter((x) => x.key !== r.p.key);
-    // Umrah tiers: their own FAQs, then the Umrah FAQs from admin (Hajj keeps its own list).
-    const p = r.p.key.startsWith("umrah-") ? { ...r.p, faqs: [...r.p.faqs, ...(await getFaqs("umrah"))] } : r.p;
+    const [packages, hajj, umrahFaqs] = await Promise.all([umrahPackages(), hajjView(), getFaqs("umrah")]);
+    const related = [...packages, ...(hajj ? [hajj] : [])].filter((x) => x.key !== r.p.key);
+    // The package's own FAQs, then the Umrah FAQs from admin.
+    const p = { ...r.p, faqs: [...r.p.faqs, ...umrahFaqs] };
     return <PackageDetail p={p} t={t} locale={locale} related={[...related, ...internationalTours().filter((x) => x.badge === "Islamic heritage")]} />;
   }
 
@@ -56,7 +59,7 @@ export default async function UmrahSlugPage({ params }: PageProps<"/[lang]/umrah
   const saudiVisa = await getVisa("saudi-visit-visa");
   const related = [{ label: "All Umrah packages", href: href(locale, "/umrah-packages") }, ...siblings, ...(saudiVisa ? [{ label: "Saudi visa", href: href(locale, `/visa/${saudiVisa.slug}`) }] : []), { label: "Lahore to Jeddah flights", href: href(locale, "/flights/lahore-to-jeddah") }];
   // Topic page (nights, month, city): the Umrah search, preset for this topic, under the hero text as on the hub
-  // (as route pages preset the flight search) → the topic's own text → the three hotel levels → FAQ → links to the
+  // (as route pages preset the flight search) → the topic's own text → the packages → FAQ → links to the
   // other Umrah pages.
   return (
     <>

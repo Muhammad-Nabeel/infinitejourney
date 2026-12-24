@@ -11,6 +11,7 @@ import { relatedPosts, serviceLinksForPost } from "@/lib/blog-links";
 import { blogCategories, categoryLabel, categoryPath, isBlogCategory } from "@/lib/blog-categories";
 import { isRemoteImage } from "@/lib/image-ref";
 import { formatDay } from "@/lib/dates";
+import { umrahPaths } from "@/lib/packages";
 import { getVisas } from "@/lib/visas-data";
 import { Breadcrumbs, JsonLd, Photo, SectionTitle } from "@/components/ui";
 import { PostCard } from "@/components/blog/PostCard";
@@ -54,7 +55,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/blog/[slug
 
 export default async function PostPage({ params }: PageProps<"/[lang]/blog/[slug]">) {
   const { slug } = await params;
-  const [p, all, visas, t, locale] = await Promise.all([getPublishedPost(slug), getPublishedPosts(), getVisas(), getDictionary(), getLocale()]);
+  const [p, all, visas, umrah, t, locale] = await Promise.all([getPublishedPost(slug), getPublishedPosts(), getVisas(), umrahPaths(), getDictionary(), getLocale()]);
   if (!p) notFound();
 
   const path = postPath(p.slug);
@@ -62,7 +63,7 @@ export default async function PostPage({ params }: PageProps<"/[lang]/blog/[slug
   const updated = p.revised_on && p.published_on && p.revised_on > p.published_on ? p.revised_on : null;
   const label = categoryLabel(p.category);
   const topicHeading = isBlogCategory(p.category) ? blogCategories[p.category].heading : label;
-  const html = renderPostHtml(p.content, new Set([...all.map((x) => postPath(x.slug)), ...visas.map((v) => `/visa/${v.slug}`)]));
+  const html = renderPostHtml(p.content, new Set([...all.map((x) => postPath(x.slug)), ...visas.map((v) => `/visa/${v.slug}`), ...umrah]));
   const plan = serviceLinksForPost(p, visas);
   const related = relatedPosts(p, all);
 

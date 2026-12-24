@@ -43,9 +43,9 @@ const GRID = { 1: "", 2: "sm:grid-cols-3 sm:grid-rows-1", 3: "sm:grid-cols-3 sm:
  * ones that do not fit are display:none (and, being lazy, not downloaded); the lightbox shows them all.
  * The first photo is the page's LCP image. Nothing is rendered without photos.
  */
-export function DetailGallery({ name, images, labels }: { name: string; images: string[]; labels: { close: string; prev: string; next: string; photo: string; photos: string } }) {
+export function DetailGallery({ name, images, alts = [], labels }: { name: string; images: string[]; /** From admin; empty = "<name>: photo 1". */ alts?: string[]; labels: { close: string; prev: string; next: string; photo: string; photos: string } }) {
   if (!images.length) return null;
-  const photos = images.map((src, i) => ({ src, alt: `${name}: photo ${i + 1}`, unoptimized: unoptimized(src) }));
+  const photos = images.map((src, i) => ({ src, alt: alts[i] || `${name}: photo ${i + 1}`, unoptimized: unoptimized(src) }));
   const shown = photos.length >= 5 ? 5 : photos.length >= 3 ? 3 : photos.length;
   const tile = (i: number) =>
     i === 0

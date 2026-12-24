@@ -19,6 +19,6 @@ export default async function TourPage({ params }: PageProps<"/[lang]/tours/[slu
   const tour = tourBySlug((await params).slug, false);
   if (!tour) notFound();
   const p = tourPackage(tour);
-  const related = [...internationalTours().filter((x) => x.key !== p.key && (tour.islamic ? x.badge === p.badge : true)), ...umrahPackages()];
+  const related = [...internationalTours().filter((x) => x.key !== p.key && (tour.islamic ? x.badge === p.badge : true)), ...(await umrahPackages())];
   return <PackageDetail p={p} t={await getDictionary()} locale={await getLocale()} related={related} />;
 }

@@ -5,6 +5,7 @@ import { href, type Locale } from "@/lib/i18n";
 import { tripSchema } from "@/lib/seo";
 import type { PackageView } from "@/lib/packages";
 import { getContact } from "@/lib/contact";
+import { formatDay } from "@/lib/dates";
 import { getReplyPromise } from "@/lib/site-pages";
 import { getVisa } from "@/lib/visas-data";
 import { PackageEnquiry } from "./client/PackageEnquiry";
@@ -55,10 +56,11 @@ export async function PackageDetail({ p, t, locale, related }: { p: PackageView;
         badge={p.badge}
         chips={[{ icon: Moon, text: p.durationLabel }, ...(cities.length ? [{ icon: BedDouble, text: cities.join(" · ") }] : [])]}
       />
-      <DetailGallery name={p.name} images={p.images} labels={d} />
+      <DetailGallery name={p.name} images={p.images} alts={p.imageAlts} labels={d} />
 
       <div className="container-page grid gap-10 py-10 sm:py-14 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="min-w-0 space-y-14">
+          {p.updated ? <p className="-mb-8 text-sm text-slate-500">Last updated: <time dateTime={p.updated}>{formatDay(p.updated)}</time></p> : null}
           <DetailSection id="facts" title={d.atGlance}>
             <FactGrid facts={facts} />
           </DetailSection>
