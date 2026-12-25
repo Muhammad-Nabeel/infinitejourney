@@ -14,7 +14,7 @@ npm run build && npm start
 |---|---|
 | `src/lib/site.ts` | **Business settings**: phone, address, hours, licences, stats, bank account, currency rates, reply promise |
 | `src/data/routes.ts` | Flight route pages: one row = one page (`/flights/lahore-to-dubai`) |
-| Admin → Umrah Packages (table `umrah_packages`) | Umrah packages (`/umrah-packages/10-day-umrah-package`) and the Hajj package (`/hajj-packages`) |
+| Admin → Umrah Packages (table `umrah_packages`) | Umrah packages (`/umrah-packages/<address>`; the search lists the ones shown) and the Hajj package (`/hajj-packages`) |
 | `src/data/umrah.ts` | Umrah landing pages (`/umrah-packages/14-nights`, `/from-karachi`, `/ramadan`), FAQs, calculator rates |
 | Admin → Visa Settings (table `visas`) | Visa pages (`/visa/dubai-visit-visa`) |
 | Admin → Tour Packages (table `tour_packages`) | Tours (`/tours/turkey`, `/tours/pakistan/hunza`) |

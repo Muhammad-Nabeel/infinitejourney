@@ -3,7 +3,7 @@ import { cities, cityBySlug } from "@/data/places";
 import { routeName, routePath } from "./route-helpers";
 import type { PostSummary } from "./blog";
 import { tourPath, type TourRow } from "./tours";
-import type { Visa } from "./visas";
+import { umrahVisaSlug, type Visa } from "./visas";
 
 /*
  * Internal links under a blog post, as on EasyTrip (travel-app/src/lib/blog-service-links.ts and the related
@@ -51,9 +51,13 @@ export function serviceLinksForPost(post: PostTopic, visas: VisaLink[], tours: T
   const countries = countriesIn(text, visas);
   const visaCountry = (slug: string) => visas.find((v) => v.slug === slug)?.country;
 
+  const umrah = post.category === "umrah" || mentions(text, "umrah");
+  // Saudi Arabia has two visa pages: a post about Umrah links to the Umrah visa, any other to the visit visa.
+  const otherSaudiVisa = umrah && visas.some((v) => v.slug === umrahVisaSlug) ? "saudi-visit-visa" : umrahVisaSlug;
+
   const groups: ServiceLink[][] = [
-    post.category === "umrah" || mentions(text, "umrah") ? [{ href: "/umrah-packages", label: "Umrah packages" }] : [],
-    visas.filter((v) => countries.has(v.country)).map((v) => ({ href: `/visa/${v.slug}`, label: v.label })),
+    umrah ? [{ href: "/umrah-packages", label: "Umrah packages" }] : [],
+    visas.filter((v) => countries.has(v.country) && v.slug !== otherSaudiVisa).map((v) => ({ href: `/visa/${v.slug}`, label: v.label })),
     tours
       .filter((t) => mentions(text, t.name) || countries.has(visaCountry(t.visa_slug) ?? ""))
       .map((t) => ({ href: tourPath(t), label: `${t.name} tour package` })),

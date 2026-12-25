@@ -111,6 +111,9 @@ export function toPublicVisa(r: VisaRow): Visa {
   };
 }
 
+/** The Umrah visa (/visa/umrah-visa): fees by length of stay. The Saudi visit visa is a page of its own. */
+export const umrahVisaSlug = "umrah-visa";
+
 /** The lowest customer price, for "From …". Null when nothing is priced, or the prices are in two currencies. */
 export function lowestPrice(options: Visa["options"]) {
   const priced = options.flatMap((o) => (o.price === null ? [] : [{ price: o.price, currency: o.currency }]));

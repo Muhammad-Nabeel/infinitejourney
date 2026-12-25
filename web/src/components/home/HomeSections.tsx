@@ -228,14 +228,30 @@ export function PromoBanner({ t, locale }: Props) {
   );
 }
 
-/* ---------- 6. Umrah packages, three as a rising ladder, then Hajj ---------- */
+/** A wide white card with one link, under or instead of a section's photo cards. */
+function LinkBox({ href: to, label, title, text }: { href: string; label?: string; title: string; text: string }) {
+  return (
+    <div className="group relative flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-card)] border border-slate-200 bg-white p-6 shadow-sm transition hover:border-brand hover:shadow-[var(--shadow-lift)] sm:p-8">
+      <div className="max-w-2xl">
+        {label ? <p className="text-sm font-semibold text-brand-dark">{label}</p> : null}
+        <h3 className="mt-1 text-xl font-semibold">
+          <Link href={to} className="stretched-link group-hover:text-brand-dark">{title}</Link>
+        </h3>
+        <p className="muted mt-1">{text}</p>
+      </div>
+      <ArrowRight className="size-6 text-brand-dark transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" aria-hidden />
+    </div>
+  );
+}
+
+/* ---------- 6. Umrah packages, three as a rising ladder, then Hajj. With no package shown in admin, a link to the Umrah page instead. ---------- */
 export async function UmrahLadder({ t, locale }: Props) {
   const [tiers, hajj] = await Promise.all([umrahPackages(), hajjView()]);
   if (!tiers.length && !hajj) return null;
 
   return (
-    <Section id="umrah" tone="sand" eyebrow={t.home.eyebrow.umrah} title={t.home.umrahTitle} sub={t.home.umrahSub} all={{ href: href(locale, "/umrah-packages"), label: t.home.umrahAll }}>
-      <SnapGrid cols={3} className={tiers.length === 3 ? "lg:items-start lg:[&>li:nth-child(1)]:mt-16 lg:[&>li:nth-child(2)]:mt-8" : ""}>
+    <Section id="umrah" tone="sand" eyebrow={t.home.eyebrow.umrah} title={t.home.umrahTitle} sub={t.home.umrahSub} all={tiers.length ? { href: href(locale, "/umrah-packages"), label: t.home.umrahAll } : undefined}>
+      {tiers.length ? <SnapGrid cols={3} className={tiers.length === 3 ? "lg:items-start lg:[&>li:nth-child(1)]:mt-16 lg:[&>li:nth-child(2)]:mt-8" : ""}>
         {tiers.map((p) => (
           <PhotoCard
             key={p.key}
@@ -258,18 +274,11 @@ export async function UmrahLadder({ t, locale }: Props) {
             action={{ href: href(locale, enquiryPath("umrah", href(locale, "/"), { Package: p.name, Duration: p.durationLabel })), label: t.common.getQuote }}
           />
         ))}
-      </SnapGrid>
+      </SnapGrid> : <LinkBox href={href(locale, "/umrah-packages")} title={t.home.umrahLink} text={t.home.umrahText} />}
 
       {hajj ? (
-        <div className="group relative mt-10 flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-card)] border border-slate-200 bg-white p-6 shadow-sm transition hover:border-brand hover:shadow-[var(--shadow-lift)] sm:p-8">
-          <div className="max-w-2xl">
-            <p className="text-sm font-semibold text-brand-dark">{hajj.badge}</p>
-            <h3 className="mt-1 text-xl font-semibold">
-              <Link href={href(locale, hajj.path)} className="stretched-link group-hover:text-brand-dark">{t.home.hajjLink}</Link>
-            </h3>
-            <p className="muted mt-1">{t.home.hajjText}</p>
-          </div>
-          <ArrowRight className="size-6 text-brand-dark transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" aria-hidden />
+        <div className={tiers.length ? "mt-10" : "mt-4"}>
+          <LinkBox href={href(locale, hajj.path)} label={hajj.badge} title={t.home.hajjLink} text={t.home.hajjText} />
         </div>
       ) : null}
     </Section>

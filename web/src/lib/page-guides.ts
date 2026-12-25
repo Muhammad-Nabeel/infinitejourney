@@ -54,7 +54,7 @@ export const defaultGuides: Record<GuideKey, PageGuide> = {
       intro(
         "{brand}: your Umrah travel agent in Lahore",
         "{brand} arranges Umrah packages from Pakistan for families, couples and groups, with departures from Lahore, Karachi and Islamabad. Every package includes the Umrah visa. We add return flights, hotels in Makkah and Madinah, and transport for your dates, and your written quote lists exactly what is included.",
-        "The prices below are per person, by length of stay, with the visa included. They do not include flights or hotels: ask for a quote with your dates and room sharing, and your adviser in {city} sends you the full price.",
+        "Choose your nights, month, departure city and hotel level in the search above, and your adviser in {city} sends you the full price per person.",
       ),
       auto("packages", "umrah-tiers"),
       cards("why-us", "Why book your Umrah with {brand}", "One adviser plans your Umrah from the first quote to your return flight, so you always know who to call.", 3, [

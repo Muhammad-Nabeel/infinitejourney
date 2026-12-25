@@ -1,6 +1,7 @@
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { href } from "@/lib/i18n";
 import { collectionSchema, seoMeta } from "@/lib/seo";
+import { umrahVisaSlug } from "@/lib/visas";
 import { getVisas } from "@/lib/visas-data";
 import { Breadcrumbs, JsonLd, PageHero } from "@/components/ui";
 import { FaqSection } from "@/components/ij";
@@ -33,8 +34,10 @@ export default async function VisaIndex() {
   const [banner, guide, faqs, visas] = await Promise.all([getBanner("visa"), getPageGuide("visa"), getFaqs("visa"), getVisas()]);
   const listed = guide.blocks.some((b) => b.type === "auto" && b.source === "visa-countries" && !b.hidden);
   const path = (slug: string) => href(locale, `/visa/${slug}`);
-  const choices = visas.map((v) => ({ value: path(v.slug), label: v.label, hint: v.country }));
-  const popularChoices = popular.filter(([slug]) => visas.some((v) => v.slug === slug)).map(([slug, name]) => ({ value: path(slug), label: name }));
+  // The Umrah visa comes first in the search: it is asked for by name, not by country.
+  const umrahChoice = visas.some((v) => v.slug === umrahVisaSlug) ? [{ value: path(umrahVisaSlug), label: t.visaSearch.umrahVisa, hint: t.visaSearch.umrahVisaHint }] : [];
+  const choices = [...umrahChoice, ...visas.filter((v) => v.slug !== umrahVisaSlug).map((v) => ({ value: path(v.slug), label: v.label, hint: v.country }))];
+  const popularChoices = [...umrahChoice, ...popular.filter(([slug]) => visas.some((v) => v.slug === slug)).map(([slug, name]) => ({ value: path(slug), label: name }))];
 
   return (
     <>

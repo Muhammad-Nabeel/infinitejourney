@@ -26,8 +26,8 @@ export const seoPages = [
     key: "umrah",
     label: "Umrah packages",
     path: "/umrah-packages",
-    title: "Umrah Packages {year} from Pakistan with Prices",
-    description: "Umrah packages from Lahore, Karachi and Islamabad, visa included. See prices per person by length of stay and get a quote with flights and hotels.",
+    title: "Umrah Packages {year} from Pakistan: 7–28 Nights",
+    description: "Umrah packages from Lahore, Karachi and Islamabad, visa included, with 3, 4 and 5-star hotels near the Haram. Choose your nights and get a quote online.",
   },
   {
     key: "hajj",

@@ -38,7 +38,7 @@ export type Banner = {
 
 export const defaultBanners: Record<BannerKey, Banner> = {
   home: { title: en.hero.h1, sub: en.hero.sub, image: "/images/umrah.jpg", alt: "" },
-  umrah: { title: "Umrah Packages from Pakistan", sub: "Umrah packages by length of stay, visa included. Return flights, hotels near the Haram in Makkah and Madinah, and transport are quoted for your dates by one named adviser in DHA Lahore. Every price is per person.", image: "/images/umrah.jpg", alt: "" },
+  umrah: { title: "Umrah Packages from Pakistan", sub: "Umrah visa, return flights, hotels near the Haram in Makkah and Madinah, and transport, planned for your dates by one named adviser in DHA Lahore. Every price is per person.", image: "/images/umrah.jpg", alt: "" },
   flights: { title: "Cheap Flights & Air Tickets from Pakistan", sub: "Domestic and international air tickets from Lahore, Karachi, Islamabad and Multan. Search once, we compare airlines for you and send fares per person on WhatsApp.", image: "/images/london-tower.jpg", alt: "" },
   hotels: { title: "Hotel Bookings in Makkah, Madinah, Dubai & Istanbul", sub: `Tell us your city, dates and budget. We compare hotels and send you rates on WhatsApp. ${site.replyPromise}`, image: "/images/dubai.jpg", alt: "" },
   visa: { title: "Visit Visa Services from Pakistan", sub: "Dubai, Saudi Arabia, UK, Schengen, Turkey, Malaysia and more for Pakistani passport holders. Pick a country to see the documents and steps; we confirm the current fee and processing time on WhatsApp.", image: "/images/visa.jpg", alt: "" },

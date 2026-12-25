@@ -2,7 +2,7 @@ import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { href } from "@/lib/i18n";
 import { collectionSchema, seoMeta, tripSchema } from "@/lib/seo";
 import { umrahPages } from "@/data/umrah";
-import { umrahPackages } from "@/lib/packages";
+import { umrahChoices, umrahPackages } from "@/lib/packages";
 import { SearchCard } from "@/components/search/styles";
 import { UmrahSearchForm } from "@/components/search/UmrahSearchForm";
 import { Breadcrumbs, JsonLd, PageHero } from "@/components/ui";
@@ -40,7 +40,7 @@ export default async function UmrahPage() {
       {/* The Umrah search is the page's tool, under the hero text as on /flights (EasyTrip's Umrah configurator). #quote still lands on it. */}
       <PageHero {...banner}>
         <SearchCard id="quote">
-          <UmrahSearchForm t={t.search} s={t.umrahSearch} locale={locale} />
+          <UmrahSearchForm t={t.search} s={t.umrahSearch} c={t.common} locale={locale} packages={umrahChoices(packages)} />
         </SearchCard>
       </PageHero>
 

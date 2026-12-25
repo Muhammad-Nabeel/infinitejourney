@@ -3,7 +3,7 @@ import { CircleCheck } from "lucide-react";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { href } from "@/lib/i18n";
 import { pageMeta } from "@/lib/seo";
-import { lowestPrice } from "@/lib/visas";
+import { lowestPrice, umrahVisaSlug } from "@/lib/visas";
 import { getVisa, getVisas } from "@/lib/visas-data";
 import { internationalTours } from "@/lib/packages";
 import { QuoteForm } from "@/components/client/QuoteForm";
@@ -35,6 +35,9 @@ export default async function VisaPage({ params }: PageProps<"/[lang]/visa/[slug
   const t = await getDictionary();
   const locale = await getLocale();
   const from = lowestPrice(v.options);
+  const umrah = v.slug === umrahVisaSlug;
+  // The other visas of this country: the Umrah visa and the Saudi visit visa link to each other.
+  const sameCountry = (await getVisas()).filter((x) => x.country === v.country && x.slug !== v.slug);
   const tour = v.tourSlug ? (await internationalTours()).find((x) => x.path === `/tours/${v.tourSlug}`) : undefined;
 
   return (
@@ -97,15 +100,16 @@ export default async function VisaPage({ params }: PageProps<"/[lang]/visa/[slug
         <div className="lg:col-span-2">
           <QuoteForm
             kind="visa"
-            title={`Apply for a ${v.label}`}
+            title={`Apply for ${/^(?!U[AKS])[AEIOU]/.test(v.label) ? "an" : "a"} ${v.label}`}
             submitLabel={t.enquiry.submit}
             labels={{ sending: t.common.sending, thanks: t.common.thanks, error: t.common.error, ref: t.enquiry.ref }}
             note={await getReplyPromise()}
             fields={[
+              ...(v.options.length > 1 ? [{ name: "type", label: "Visa type", type: "select" as const, options: ["Not sure yet", ...v.options.map((o) => o.name)], full: true }] : []),
               { name: "travel", label: "Planned travel month", type: "month" },
               { name: "travellers", label: t.search.travellers, type: "number", defaultValue: "1" },
-              { name: "purpose", label: "Purpose", type: "select", options: ["Tourism", "Visiting family", "Business", "Other"] },
-              { name: "name", label: t.common.name, required: true },
+              ...(umrah ? [] : [{ name: "purpose", label: "Purpose", type: "select" as const, options: ["Tourism", "Visiting family", "Business", "Other"] }]),
+              { name: "name", label: t.common.name, required: true, full: umrah },
               { name: "phone", label: t.common.phone, type: "tel", required: true, full: true },
             ]}
           />
@@ -118,6 +122,8 @@ export default async function VisaPage({ params }: PageProps<"/[lang]/visa/[slug
           title={t.common.related}
           links={[
             { label: "All visas", href: href(locale, "/visa") },
+            ...sameCountry.map((x) => ({ label: x.label, href: href(locale, `/visa/${x.slug}`) })),
+            ...(umrah ? [{ label: "Umrah packages", href: href(locale, "/umrah-packages") }] : []),
             ...(tour ? [{ label: `${tour.name} tour`, href: href(locale, tour.path) }] : []),
             { label: "Visa consultancy", href: href(locale, "/consultancy") },
             { label: "Visa documents checklist", href: href(locale, "/blog/visit-visa-documents-checklist-pakistan") },

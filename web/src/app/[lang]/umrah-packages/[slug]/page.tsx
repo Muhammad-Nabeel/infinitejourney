@@ -4,7 +4,7 @@ import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { href } from "@/lib/i18n";
 import { pageMeta } from "@/lib/seo";
 import { umrahPageBySlug, umrahPages } from "@/data/umrah";
-import { hajjView, internationalTours, umrahPackageBySlug, umrahPackages } from "@/lib/packages";
+import { hajjView, internationalTours, umrahChoices, umrahPackageBySlug, umrahPackages } from "@/lib/packages";
 import { PackageDetail } from "@/components/PackageDetail";
 import { SearchCard } from "@/components/search/styles";
 import { UmrahSearchForm } from "@/components/search/UmrahSearchForm";
@@ -12,6 +12,7 @@ import { Breadcrumbs, PageHero } from "@/components/ui";
 import { Band, FaqSection, Section } from "@/components/ij";
 import { UmrahTierCards } from "@/components/hubs/HubSections";
 import { getFaqs } from "@/lib/service-faqs";
+import { umrahVisaSlug } from "@/lib/visas";
 import { getVisa } from "@/lib/visas-data";
 
 /** Rebuilt once a day, so departure dates that have passed drop off the page. */
@@ -58,8 +59,8 @@ export default async function UmrahSlugPage({ params }: PageProps<"/[lang]/umrah
 
   const p = r.page;
   const siblings = umrahPages.filter((x) => x.slug !== p.slug).map((x) => ({ label: x.title, href: href(locale, `/umrah-packages/${x.slug}`) }));
-  const saudiVisa = await getVisa("saudi-visit-visa");
-  const related = [{ label: "All Umrah packages", href: href(locale, "/umrah-packages") }, ...siblings, ...(saudiVisa ? [{ label: "Saudi visa", href: href(locale, `/visa/${saudiVisa.slug}`) }] : []), { label: "Lahore to Jeddah flights", href: href(locale, "/flights/lahore-to-jeddah") }];
+  const umrahVisa = await getVisa(umrahVisaSlug);
+  const related = [{ label: "All Umrah packages", href: href(locale, "/umrah-packages") }, ...siblings, ...(umrahVisa ? [{ label: umrahVisa.label, href: href(locale, `/visa/${umrahVisa.slug}`) }] : []), { label: "Lahore to Jeddah flights", href: href(locale, "/flights/lahore-to-jeddah") }];
   // Topic page (nights, month, city): the Umrah search, preset for this topic, under the hero text as on the hub
   // (as route pages preset the flight search) → the topic's own text → the packages → FAQ → links to the
   // other Umrah pages.
@@ -68,7 +69,7 @@ export default async function UmrahSlugPage({ params }: PageProps<"/[lang]/umrah
       <Breadcrumbs locale={locale} items={[{ name: t.common.home, path: "/" }, { name: t.nav.umrah, path: "/umrah-packages" }, { name: p.title, path: `/umrah-packages/${p.slug}` }]} />
       <PageHero title={p.title} sub={p.description} image="/images/umrah.jpg">
         <SearchCard id="quote">
-          <UmrahSearchForm t={t.search} s={t.umrahSearch} locale={locale} preset={p.preset} />
+          <UmrahSearchForm t={t.search} s={t.umrahSearch} c={t.common} locale={locale} preset={p.preset} packages={umrahChoices(await umrahPackages())} />
         </SearchCard>
       </PageHero>
       <Band tone="white">

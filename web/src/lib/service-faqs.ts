@@ -60,7 +60,7 @@ export const defaultFaqs: Record<FaqKey, FaqItem[]> = {
     { q: "Do I need to visit your office?", a: "No. You can share copies of your documents with your adviser on WhatsApp or bring them to our DHA Lahore office. For visas that need biometrics, such as the UK and Canada, you attend the visa application centre in person." },
     { q: "Can you arrange flight and hotel bookings for my application?", a: "Yes. We prepare flight and hotel reservations that match your travel plan, and book the confirmed tickets and hotels once your visa is approved." },
     { q: "Which documents do I need for a visit visa from Pakistan?", a: "Most embassies ask for your passport, photos, CNIC, a 6-month bank statement, proof of employment or business, and flight and hotel reservations. Each country page lists its own documents." },
-    { q: "Do you handle Saudi visit visas?", a: "Yes, including the Umrah visa and Saudi visit visas. We confirm the current requirements and fee for your travel dates." },
+    { q: "Do you handle Saudi visit visas?", a: "Yes, including the Umrah visa and Saudi visit visas. The Umrah visa page lists the fees by length of stay, and we confirm the current requirements for your travel dates." },
     { q: "What if my visa is refused?", a: "Read the refusal letter carefully and share it with your adviser. Our visa consultancy service looks at the reasons given and what needs to change before you apply again." },
   ],
   tours: [

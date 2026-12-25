@@ -235,9 +235,14 @@ One section at a time; commit each before starting the next.
 - **No hotel in the price:** a new choice under Room sharing, `none`. Such a package needs no hotels, and its price says "per person".
 - **Text:** the Umrah page, its FAQs and the homepage say that flights, hotels and transport are quoted separately (code defaults and the stored rows).
 - **Old addresses** forward (308) to `/umrah-packages` (`retiredSlugs` in `web/src/lib/umrah-packages.ts`), and admin refuses to use them again.
-- [ ] Confirm what the prices cover. The pages say the visa is included and that flights, hotels and transport are quoted for the customer's dates; the first transport leg (Shirka) only "has to be booked".
-- [ ] Decide on `/umrah-packages/21-nights` and `28-nights`: they now compete with the 21 and 28-day packages for the same searches.
 - [ ] At release, delete the three old packages in the live admin: `push-db-to-live.sh` does not delete rows.
+
+**Changed 2026-12-24 (later): the prices moved to the Visa section.** The five prices by length of stay are now visa types on a visa of their own, "Umrah visa" (`/visa/umrah-visa`, Admin → Visa Settings). `/visa/saudi-visit-visa` keeps its address and is only about visit visas ("Saudi Arabia visit visa"); the two pages link to each other.
+- **Visa search:** "Umrah visa" is the first choice and opens `/visa/umrah-visa`, with the list of fees. The request form on a visa with several types asks which one. Flight and insurance pages for Saudi Arabia still link to the visit visa; Umrah pages link to the Umrah visa.
+- **Umrah packages:** the five are hidden drafts without a price, so their pages give a 404 (never public, so not forwarded). The Umrah page, homepage and nights, month and city pages show no prices.
+- **Umrah search:** with packages shown in admin, it lists them under the form, the closest length of stay first, each with "Get a quote". With none, it goes to the enquiry form as before.
+- [ ] The service charge on the five Umrah visas is 0, so customers see the converted rate itself. Enter the charge in Admin → Visa Settings before release if there is one.
+- [ ] Confirm whether the first transport leg (Shirka) is in the visa fee.
 
 **Fixed 2026-12-24: the website still showed the deleted packages.** The package read was cached for a year and only an admin save cleared it, so rows changed outside admin (SQL, seed file, `push-db-to-live.sh`) never reached the pages.
 - **Cache:** the package read now also expires after an hour (`umrah-packages-data.ts`), so pages that show packages are rebuilt at most once an hour. Tours, visas, insurance, blog and `site_settings` still wait for an admin save or a deploy.
