@@ -69,10 +69,10 @@ export const insuranceTypes = [
 export type InsuranceType = (typeof insuranceTypes)[number]["code"];
 export const isInsuranceType = (v: unknown): v is InsuranceType => v === "individual" || v === "family";
 
-/** Individual plans are priced per person. */
-export const MAX_TRAVELLERS = 10;
 /** The sheet's family: husband + wife + up to 3 children under 18, one price for all. */
 export const FAMILY = { maxAdults: 2, maxChildren: 3 } as const;
+/** How many people one booking takes. Individual plans are priced per person. */
+export const travellerLimits = (type: InsuranceType) => (type === "family" ? { min: 2, max: FAMILY.maxAdults + FAMILY.maxChildren } : { min: 1, max: 10 });
 
 /**
  * Age bands that cost extra on an individual plan. Travellers up to 65 pay the plan price; a plan's loading for a band
@@ -190,50 +190,51 @@ export function planPrice(plan: Pick<InsurancePlan, "prices" | "discount_percent
   return list === null ? null : applyDiscount(list, plan.discount_percent);
 }
 
-/** Travellers on an individual quote: how many are up to 65, and how many in each older band. */
-export type Travellers = { upTo65: number } & Record<AgeBand, number>;
-/** Travellers on a family quote. */
-export type FamilyMembers = { adults: number; children: number };
+/** A real YYYY-MM-DD date. */
+export const isIsoDate = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
 
-export const travellerCount = (t: Travellers) => t.upTo65 + ageBands.reduce((n, b) => n + t[b.code], 0);
+/** Age on a date, both YYYY-MM-DD; null when one is missing or the birth is after it. */
+export function ageOn(born: string, on: string): number | null {
+  if (!isIsoDate(born) || !isIsoDate(on)) return null;
+  const [by, bm, bd] = born.split("-").map(Number);
+  const [y, m, d] = on.split("-").map(Number);
+  const age = y - by - (m < bm || (m === bm && d < bd) ? 1 : 0);
+  return age >= 0 ? age : null;
+}
 
-/** One line of a quote: who, how many, the price each and the line total. */
-export type QuoteLine = { label: string; count: number; each: number; total: number };
-export type Quote = { lines: QuoteLine[]; total: number; listTotal: number };
+/** Percent added for an age, or null when the plan is not sold to it (over 85, or its band is switched off in admin). */
+function ageLoading(plan: Pick<InsurancePlan, "age_loadings">, age: number): number | null {
+  if (age <= 65) return 0;
+  const band = ageBands.find((b) => age <= Number(b.code.split("-")[1]));
+  return band ? plan.age_loadings[band.code] : null;
+}
+
+export type TripPrice = {
+  total: number;
+  /** Per traveller: the percent added for their age, or null when the plan can't cover them. */
+  increases: (number | null)[];
+  /** A family plan has one price. With someone over 65 on it, an adviser confirms the price first. */
+  confirm: boolean;
+};
 
 /**
- * The price of a plan for these travellers, after the plan's discount, or null when the plan is not sold for this
- * length and type, or not to someone's age. Individual: the plan price for each person up to 65, plus the plan's
- * loading for each older person. Family: one price for the family.
+ * What these travellers pay, from their dates of birth on the day cover starts; an unknown date counts as under 65.
+ * Individual: the plan price for each person plus the plan's increase for older ages. Family: one price for all.
+ * Null when the plan is not sold for this length and type. The booking form shows it; the server works it out again.
  */
-export function quotePlan(
-  plan: Pick<InsurancePlan, "prices" | "discount_percent" | "age_loadings">,
-  duration: InsuranceDuration,
-  who: { type: "individual"; travellers: Travellers } | { type: "family"; members: FamilyMembers },
-): Quote | null {
-  const list = listPrice(plan, duration, who.type);
-  if (list === null) return null;
-  const price = applyDiscount(list, plan.discount_percent);
-  if (who.type === "family") return { lines: [{ label: "Family", count: 1, each: price, total: price }], total: price, listTotal: list };
+export function priceTrip(plan: Pick<InsurancePlan, "prices" | "discount_percent" | "age_loadings">, duration: InsuranceDuration, type: InsuranceType, births: string[], start: string): TripPrice | null {
+  const price = planPrice(plan, duration, type);
+  if (price === null) return null;
+  const ages = births.map((b) => ageOn(b, start) ?? 0);
+  const increases = ages.map((a) => ageLoading(plan, a));
+  if (type === "family") return { total: price, increases: increases.map((x) => (x === null ? null : 0)), confirm: ages.some((a) => a > 65) };
+  return { total: increases.reduce<number>((sum, x) => sum + Math.round((price * (100 + (x ?? 0))) / 100), 0), increases, confirm: false };
+}
 
-  const t = who.travellers;
-  const lines: QuoteLine[] = [];
-  let listTotal = 0;
-  if (t.upTo65 > 0) {
-    lines.push({ label: "Up to 65 years", count: t.upTo65, each: price, total: price * t.upTo65 });
-    listTotal += list * t.upTo65;
-  }
-  for (const band of ageBands) {
-    const count = t[band.code];
-    if (!count) continue;
-    const loading = plan.age_loadings[band.code];
-    if (loading === null) return null;
-    const each = Math.round((price * (100 + loading)) / 100);
-    lines.push({ label: band.label, count, each, total: each * count });
-    listTotal += Math.round((list * (100 + loading)) / 100) * count;
-  }
-  if (!lines.length) return null;
-  return { lines, total: lines.reduce((n, l) => n + l.total, 0), listTotal };
+/** Whether these people are a family on the sheet: husband, wife and up to 3 children under 18 when cover starts. */
+export function isFamily(births: string[], start: string) {
+  const adults = births.filter((b) => (ageOn(b, start) ?? 0) >= 18).length;
+  return adults >= 1 && adults <= FAMILY.maxAdults && births.length - adults <= FAMILY.maxChildren;
 }
 
 /** Active plans that cover the region, cheapest first for this length and type (a person up to 65 / one family). */
@@ -273,6 +274,18 @@ export function ageLoadingText(l: AgeLoadings) {
   const last = [...ageBands].reverse().find((b) => l[b.code] !== null);
   const upTo = last ? Number(last.code.split("-")[1]) : 65;
   return parts.length ? `On individual plans, travellers aged ${parts.join(", ")}. Travellers over ${upTo} can't be covered.` : `Travellers over 65 can't be covered.`;
+}
+
+/** The medical cover as a number, to sort and compare: "USD 50,000" → 50000. */
+export const coverAmount = (coverage: string) => Number(coverage.replace(/[^\d]/g, "")) || 0;
+
+/** The Schengen visa rule is EUR 30,000; the other amounts leave room for exchange rates to move. */
+const SCHENGEN_MINIMUM: Record<string, number> = { EUR: 30_000, USD: 40_000, GBP: 30_000 };
+
+/** Whether a plan is valid across the Schengen area with at least the medical cover a Schengen visa asks for. */
+export function meetsSchengenMinimum(plan: Pick<InsurancePlan, "regions" | "coverage">) {
+  const minimum = SCHENGEN_MINIMUM[plan.coverage.slice(0, 3).toUpperCase()];
+  return plan.regions.includes("schengen") && minimum !== undefined && coverAmount(plan.coverage) >= minimum;
 }
 
 /** "PKR 3,105" */
@@ -325,23 +338,30 @@ export function countrySlug(name: string) {
 
 export const countryPath = (c: Pick<InsuranceCountry, "slug">) => `/travel-insurance/${c.slug}`;
 
+/** Visas that ask for another kind of insurance than ours. Shown beside the plans, before anyone pays for the wrong policy. */
+const VISA_NOTES: Record<string, string> = {
+  TR: "Applying for a Turkish sticker visa? The visa centre accepts only the insurance it sells itself. Choose a plan here for an e-visa trip, or for more medical cover.",
+  CA: "Applying for a Super Visa? It needs a one-year policy from a Canadian insurer, or a foreign one authorised by OSFI. The plans here are for visitor visas and the first weeks in Canada.",
+  AU: "Does your visa grant letter show condition 8501? Ask us to check the plan against it before you pay. Student visas need Overseas Student Health Cover (OSHC) instead.",
+};
+export const visaNote = (code: string): string | null => VISA_NOTES[code.toUpperCase()] ?? null;
+
 /* ---------------- The search ---------------- */
 
 export type InsuranceSearch = {
   country: CountrySummary;
   duration: InsuranceDuration;
-  /** "Month YYYY" or "" (flexible). Shown and sent on; prices don't depend on it. */
-  month: string;
-} & ({ type: "individual"; travellers: Travellers } | { type: "family"; members: FamilyMembers });
-
-const int = (v: string | undefined, min: number, max: number, fallback: number) => {
-  const n = Number(v);
-  return Number.isInteger(n) ? Math.max(min, Math.min(max, n)) : fallback;
+  type: InsuranceType;
+  /** The day cover starts, YYYY-MM-DD. */
+  start: string;
 };
 
+/** Yesterday in UTC: the oldest starting date accepted, so "today" works in every time zone. */
+const earliestStart = () => new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+
 /**
- * Reads /travel-insurance/search?country=DE&duration=15D&type=individual&a=2&b1=1 (a = up to 65, b1–b3 = the older
- * bands) or &type=family&ad=2&ch=2. Null when the country or length is missing or unknown.
+ * Reads /travel-insurance/search?country=DE&duration=15D&type=individual&start=2027-02-10 (as EasyTrip's). Null when
+ * the country, length or starting date is missing, unknown or past: the page then shows the search form.
  */
 export function parseInsuranceSearch(params: Record<string, string | string[] | undefined>, countries: readonly CountrySummary[]): InsuranceSearch | null {
   const one = (k: string) => {
@@ -351,41 +371,11 @@ export function parseInsuranceSearch(params: Record<string, string | string[] | 
   const code = one("country")?.toUpperCase();
   const country = countries.find((c) => c.code === code);
   const duration = one("duration");
-  if (!country || !isInsuranceDuration(duration)) return null;
-  const month = /^[A-Za-z]{3,9} \d{4}$/.test(one("month") ?? "") ? one("month")! : "";
-  if (one("type") === "family") {
-    return { country, duration, month, type: "family", members: { adults: int(one("ad"), 1, FAMILY.maxAdults, 2), children: int(one("ch"), 0, FAMILY.maxChildren, 0) } };
-  }
-  const travellers: Travellers = { upTo65: int(one("a"), 0, MAX_TRAVELLERS, 1), "66-75": int(one("b1"), 0, MAX_TRAVELLERS, 0), "76-80": int(one("b2"), 0, MAX_TRAVELLERS, 0), "81-85": int(one("b3"), 0, MAX_TRAVELLERS, 0) };
-  if (travellerCount(travellers) === 0) travellers.upTo65 = 1;
-  return { country, duration, month, type: "individual", travellers };
+  const start = one("start");
+  if (!country || !isInsuranceDuration(duration) || !isIsoDate(start) || start < earliestStart()) return null;
+  return { country, duration, type: one("type") === "family" ? "family" : "individual", start };
 }
 
-/** The query string of a search, for links that change one part of it. */
-export function searchQuery(s: InsuranceSearch, change: Partial<{ duration: InsuranceDuration; type: InsuranceType }> = {}) {
-  const p = new URLSearchParams({ country: s.country.code, duration: change.duration ?? s.duration });
-  const type = change.type ?? s.type;
-  p.set("type", type);
-  if (type === "family") {
-    const m = s.type === "family" ? s.members : { adults: Math.min(FAMILY.maxAdults, Math.max(1, s.travellers.upTo65)), children: 0 };
-    p.set("ad", String(m.adults));
-    if (m.children) p.set("ch", String(m.children));
-  } else {
-    const t = s.type === "individual" ? s.travellers : { upTo65: s.members.adults + s.members.children, "66-75": 0, "76-80": 0, "81-85": 0 };
-    p.set("a", String(t.upTo65));
-    ageBands.forEach((b, i) => t[b.code] && p.set(`b${i + 1}`, String(t[b.code])));
-  }
-  if (s.month) p.set("month", s.month);
-  return p.toString();
-}
-
-/** "2 travellers (1 aged 66–75)" or "Family: 2 adults, 2 children". */
-export function whoText(s: InsuranceSearch) {
-  if (s.type === "family") {
-    const { adults, children } = s.members;
-    return `Family: ${adults} adult${adults === 1 ? "" : "s"}${children ? `, ${children} child${children === 1 ? "" : "ren"} under 18` : ""}`;
-  }
-  const n = travellerCount(s.travellers);
-  const older = ageBands.filter((b) => s.travellers[b.code]).map((b) => `${s.travellers[b.code]} aged ${b.label.replace(" years", "")}`);
-  return `${n} traveller${n === 1 ? "" : "s"}${older.length ? ` (${older.join(", ")})` : ""}`;
-}
+/** The query string of a search, for the results and booking links. */
+export const searchQuery = (s: { country: { code: string }; duration: InsuranceDuration; type: InsuranceType; start: string }) =>
+  new URLSearchParams({ country: s.country.code, duration: s.duration, type: s.type, start: s.start }).toString();

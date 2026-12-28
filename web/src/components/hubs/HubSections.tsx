@@ -1,21 +1,25 @@
 import Link from "next/link";
-import { ArrowRight, Mountain, Plane, ShieldCheck, Stamp } from "lucide-react";
+import { ArrowRight, Plane } from "lucide-react";
 import type { Dictionary } from "@/lib/dictionaries/en";
 import { href, type Locale } from "@/lib/i18n";
 import { enquiryPath } from "@/lib/enquiry";
 import { getReplyPromise } from "@/lib/site-pages";
 import { hajjView, internationalTours, umrahPackages, type PackageView } from "@/lib/packages";
-import { fromHubs, routePath, routeView } from "@/lib/route-helpers";
+import { fromHubs } from "@/lib/route-helpers";
 import type { TourKind } from "@/lib/tours";
-import { routes, routeSlug, type Route } from "@/data/routes";
+import { routes } from "@/data/routes";
 import { umrahPages } from "@/data/umrah";
 import type { GuideBlock } from "@/lib/page-guide-blocks";
-import { visaRegions, type Visa } from "@/lib/visas";
+import { lowestPrice, visaRegions, type Visa } from "@/lib/visas";
 import { getVisas } from "@/lib/visas-data";
+import { flagOf } from "@/lib/flags";
 import { activeDeals } from "@/data/deals";
-import { Band, PassCard, PhotoCard, Section, SectionHeader, SnapGrid, type Tone } from "../ij";
+import { Band, Icon3d, Section, SectionHeader, SnapGrid, TripCard, type Tone } from "../ij";
+import { Amount } from "../insurance/Amount";
 import { BlockSection, GuideText, type AutoBlock } from "../PageGuide";
+import { RouteList } from "../RouteList";
 import { QuoteForm } from "../client/QuoteForm";
+import { Slider } from "../client/Slider";
 import { Price } from "../client/switchers";
 
 /*
@@ -29,7 +33,7 @@ type Ctx = { t: Dictionary; locale: Locale };
 const fill = (s: string, vars: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
 
 /**
- * A list split into groups (flight routes by region, visas by region). With a block title, the groups are h3s
+ * A list split into groups (flight routes by region). With a block title, the groups are h3s
  * under it; without one, each group is a section of its own with an h2, as before the redesign.
  */
 function Grouped<T>({ b, groups, render }: { b: AutoBlock; groups: { key: string; title: string; items: T[] }[]; render: (items: T[], heading: "h3" | "h4") => React.ReactNode }) {
@@ -73,30 +77,9 @@ export const flightGroups = [
   { key: "domestic", title: "Domestic flights in Pakistan" },
 ] as const;
 
-/** Every route, grouped by region, as boarding passes. The anchor text is the route in words. */
-export function RouteGroups({ b, t, locale }: Ctx & { b: AutoBlock }) {
-  const passes = (list: Route[], heading: "h3" | "h4") => (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {list.map((r) => {
-        const v = routeView(r);
-        return (
-          <li key={routeSlug(r)}>
-            <PassCard
-              heading={heading}
-              href={href(locale, routePath(r))}
-              from={{ name: v.from.name, code: v.from.airport }}
-              to={{ name: v.to.name, code: v.to.airport }}
-              label={fill(t.home.routeLabel, { from: v.from.name, to: v.to.name })}
-              detail={[v.stopsText, r.duration].filter(Boolean).join(" · ")}
-              price={r.fareFromPKR ? <Price pkr={r.fareFromPKR} /> : undefined}
-              priceLabel={r.fareFromPKR ? t.common.from : undefined}
-            />
-          </li>
-        );
-      })}
-    </ul>
-  );
-  return <Grouped b={b} groups={flightGroups.map((g) => ({ ...g, items: routes.filter((r) => r.group === g.key) }))} render={passes} />;
+/** Every route, grouped by region. */
+export function RouteGroups({ b, locale }: { b: AutoBlock; locale: Locale }) {
+  return <Grouped b={b} groups={flightGroups.map((g) => ({ ...g, items: routes.filter((r) => r.group === g.key) }))} render={(list, heading) => <RouteList routes={list} locale={locale} heading={heading} />} />;
 }
 
 /** Links to the "flights from {city}" hubs, as chips. */
@@ -120,14 +103,14 @@ export function CityChips({ b, locale }: { b: AutoBlock; locale: Locale }) {
 
 /**
  * Travel insurance on /flights: the block's text and a link to /travel-insurance beside a card that opens its quote
- * form, on a night band. Its id stays "insurance", so old /flights#insurance links still land here.
+ * form, in a tinted panel. Its id stays "insurance", so old /flights#insurance links still land here.
  */
 export function InsuranceBand({ b, t, locale }: Ctx & { b: AutoBlock }) {
   return (
     <BlockSection block={b} tone={b.tone} noText>
-      <div className="grid items-center gap-8 md:grid-cols-2 md:gap-12">
+      <div className="grid items-center gap-8 rounded-3xl bg-accent-soft/70 p-6 sm:p-10 md:grid-cols-2 md:gap-12">
         <div className="flex gap-4">
-          <span className="icon-ring"><ShieldCheck className="size-6" aria-hidden /></span>
+          <Icon3d name="insurance" />
           <div>
             {b.text ? <GuideText text={b.text} fill={(x) => x} /> : null}
             <Link href={href(locale, "/travel-insurance")} className="mt-4 inline-flex items-center gap-2 font-semibold underline-offset-4 hover:underline">
@@ -135,7 +118,7 @@ export function InsuranceBand({ b, t, locale }: Ctx & { b: AutoBlock }) {
             </Link>
           </div>
         </div>
-        <div className="rounded-[var(--radius-card)] bg-white p-6 text-navy-900 shadow-[var(--shadow-lift)] sm:p-8">
+        <div className="rounded-2xl bg-white p-6 shadow-[var(--shadow-lift)] sm:p-8">
           <p className="text-lg font-semibold">{t.hub.insuranceAsk}</p>
           <p className="mt-1 text-slate-600">{t.hub.insuranceAskText}</p>
           <Link href={href(locale, "/travel-insurance")} className="btn-primary mt-5">
@@ -152,7 +135,7 @@ export function InsuranceBand({ b, t, locale }: Ctx & { b: AutoBlock }) {
 const priceMeta = (p: PackageView, t: Dictionary) =>
   p.fromPKR ? (
     <>
-      {t.common.from} <strong className="text-lg"><Price pkr={p.fromPKR} /></strong> <span className="text-white/75">{p.priceBasis}</span>
+      {t.common.from} <strong className="text-lg"><Price pkr={p.fromPKR} /></strong> <span className="muted font-normal">{p.priceBasis}</span>
     </>
   ) : (
     t.common.askPrice
@@ -166,7 +149,7 @@ export async function UmrahTierCards({ b, t, locale, path = "/umrah-packages" }:
     <Section id={b.id} tone={b.tone} title={b.title || t.home.umrahTitle} sub={b.text || t.home.umrahSub}>
       <SnapGrid cols={3} stack className={tiers.length === 3 ? "lg:items-start lg:[&>li:nth-child(1)]:mt-16 lg:[&>li:nth-child(2)]:mt-8" : ""}>
         {tiers.map((p) => (
-          <PhotoCard key={p.key} ratio="landscape" href={href(locale, p.path)} title={p.name} image={p.images[0] ?? ""} alt={p.name} badge={p.badge} text={p.summary} meta={priceMeta(p, t)} action={{ href: href(locale, enquiryPath("umrah", href(locale, path), { Package: p.name, Duration: p.durationLabel })), label: t.common.getQuote }} />
+          <TripCard key={p.key} href={href(locale, p.path)} title={p.name} image={p.images[0] ?? ""} alt={p.name} badge={p.badge} text={p.summary} meta={priceMeta(p, t)} action={{ href: href(locale, enquiryPath("umrah", href(locale, path), { Package: p.name, Duration: p.durationLabel })), label: t.common.getQuote }} />
         ))}
       </SnapGrid>
     </Section>
@@ -179,9 +162,9 @@ export async function HajjHeritage({ b, t, locale }: Ctx & { b: AutoBlock }) {
   const list = [...(hajj ? [hajj] : []), ...tours.filter((p) => p.badge === "Islamic heritage")];
   return (
     <BlockSection block={b} tone={b.tone}>
-      <SnapGrid cols={3} stack>
+      <SnapGrid cols="even" stack>
         {list.map((p) => (
-          <PhotoCard key={p.key} heading={b.title ? "h3" : "h2"} ratio="landscape" href={href(locale, p.path)} title={p.name} image={p.images[0] ?? ""} alt={p.name} badge={p.badge} text={p.summary} meta={p.fromPKR ? priceMeta(p, t) : p.durationLabel} />
+          <TripCard key={p.key} heading={b.title ? "h3" : "h2"} href={href(locale, p.path)} title={p.name} image={p.images[0] ?? ""} alt={p.name} badge={p.badge} text={p.summary} meta={p.fromPKR ? priceMeta(p, t) : p.durationLabel} />
         ))}
       </SnapGrid>
     </BlockSection>
@@ -206,7 +189,7 @@ export function UmrahFinder({ b, t, locale }: Ctx & { b: AutoBlock }) {
               {g.items.map((p) => (
                 <li key={p.slug}>
                   <Link href={href(locale, `/umrah-packages/${p.slug}`)} className="group flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 font-medium transition hover:border-brand hover:text-brand-dark">
-                    <span dir="auto">{p.title}</span>
+                    <span dir="auto">{p.link}</span>
                     <ArrowRight className="size-4 shrink-0 text-brand-dark transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" aria-hidden />
                   </Link>
                 </li>
@@ -233,10 +216,10 @@ export function TourCards({ b, items, locale }: { b: GuideBlock & { tone: Tone }
   return (
     <BlockSection block={b} tone={b.tone}>
       <div data-tour-list>
-        <SnapGrid cols={3} stack>
+        <SnapGrid cols="even" stack>
           {items.map((p) => (
             <div key={p.key} data-tour={tourTags(p)} className="h-full">
-              <PhotoCard heading={b.title ? "h3" : "h2"} ratio="landscape" href={href(locale, p.path)} title={p.name} image={p.images[0] ?? ""} alt={p.name} badge={p.badge} text={p.summary} meta={p.durationLabel} placeholderIcon={p.badge === "Northern Pakistan" ? Mountain : Plane} />
+              <TripCard heading={b.title ? "h3" : "h2"} href={href(locale, p.path)} title={p.name} image={p.images[0] ?? ""} alt={p.name} badge={p.badge} text={p.summary} meta={p.durationLabel} />
             </div>
           ))}
         </SnapGrid>
@@ -249,20 +232,26 @@ export function TourCards({ b, items, locale }: { b: GuideBlock & { tone: Tone }
 
 const firstSentence = (s: string) => s.split(". ")[0].replace(/\.$/, "") + ".";
 
-function VisaCards({ list, locale, heading }: { list: Visa[]; locale: Locale; heading: "h2" | "h3" | "h4" }) {
-  return (
-    <SnapGrid cols={4} stack>
-      {list.map((v) => (
-        <PhotoCard key={v.slug} heading={heading} ratio="landscape" href={href(locale, `/visa/${v.slug}`)} title={v.label} image={v.image} alt={v.imageAlt} text={firstSentence(v.summary)} placeholderIcon={Stamp} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" />
-      ))}
-    </SnapGrid>
-  );
+/** "From PKR 12,000", or nothing while the fee is on request. */
+function VisaPrice({ options, from }: { options: Visa["options"]; from: string }) {
+  const low = lowestPrice(options);
+  return low ? <>{options.length > 1 ? `${from} ` : ""}<Amount value={low.price} currency={low.currency} /></> : null;
 }
 
-/** Every visa country, grouped by region. */
-export async function VisaRegions({ b, locale }: { b: AutoBlock; locale: Locale }) {
+/** Every visa country in one grid, region by region; the region is a label on the card. */
+export async function VisaRegions({ b, t, locale }: Ctx & { b: AutoBlock }) {
   const visas = await getVisas();
-  return <Grouped b={b} groups={visaRegions.map((r) => ({ ...r, items: visas.filter((v) => v.region === r.key) }))} render={(list, heading) => <VisaCards list={list} locale={locale} heading={heading} />} />;
+  const list = visaRegions.flatMap((r) => visas.filter((v) => v.region === r.key).map((v) => ({ ...v, regionTitle: r.title })));
+  if (!list.length) return null;
+  return (
+    <BlockSection block={b} tone={b.tone}>
+      <SnapGrid cols="even" stack>
+        {list.map((v) => (
+          <TripCard key={v.slug} href={href(locale, `/visa/${v.slug}`)} title={v.label} image={v.image} alt={v.imageAlt} badge={v.regionTitle} flag={flagOf(v.country)} text={firstSentence(v.summary)} meta={<VisaPrice options={v.options} from={t.common.from} />} />
+        ))}
+      </SnapGrid>
+    </BlockSection>
+  );
 }
 
 const consultancyFocus = ["uk-visit-visa", "canada-visit-visa", "schengen-visa", "australia-visit-visa", "japan-visit-visa", "turkey-visit-visa"];
@@ -272,9 +261,9 @@ export async function ConsultancyCountries({ b, locale }: { b: AutoBlock; locale
   if (!list.length) return null;
   return (
     <BlockSection block={b} tone={b.tone}>
-      <SnapGrid cols={3} stack>
+      <SnapGrid cols="even" stack>
         {list.map((v) => (
-          <PhotoCard key={v.slug} heading={b.title ? "h3" : "h2"} ratio="landscape" href={href(locale, `/visa/${v.slug}`)} title={v.label} image={v.image} alt={v.imageAlt} placeholderIcon={Stamp} />
+          <TripCard key={v.slug} heading={b.title ? "h3" : "h2"} href={href(locale, `/visa/${v.slug}`)} title={v.label} image={v.image} alt={v.imageAlt} flag={flagOf(v.country)} text={firstSentence(v.summary)} />
         ))}
       </SnapGrid>
     </BlockSection>
@@ -355,17 +344,17 @@ export function DealsSection({ b, t, locale }: Ctx & { b: AutoBlock }) {
 
 /* ---------- Cross-sell rows under the guide (flights, hotels) ---------- */
 
-/** Six tours abroad, as a swipeable row: holidays to go with a flight or a hotel. */
-export async function DestinationsRow({ t, locale, tone }: Ctx & { tone: Tone }) {
-  const list = (await internationalTours()).filter((p) => p.images.length).slice(0, 6);
+/** Tours abroad, as the homepage's card slider: holidays to go with a flight or a hotel. */
+export async function DestinationsRow({ t, locale }: Ctx) {
+  const list = (await internationalTours()).filter((p) => p.images.length);
   if (!list.length) return null;
   return (
-    <Section id="destinations" tone={tone} title={t.home.destTitle} all={{ href: href(locale, "/tours"), label: t.home.allTours }}>
-      <SnapGrid cols={3}>
+    <Section id="destinations" title={t.home.destTitle} sub={t.home.destSub} all={{ href: href(locale, "/tours"), label: t.home.allTours }}>
+      <Slider label={t.home.destTitle} labels={t.common.slider}>
         {list.map((p) => (
-          <PhotoCard key={p.key} href={href(locale, p.path)} title={p.name} image={p.images[0]} alt={p.name} badge={p.badge} meta={p.durationLabel} />
+          <TripCard key={p.key} href={href(locale, p.path)} title={p.name} image={p.images[0]} alt={p.name} badge={p.badge} text={p.summary} meta={p.durationLabel} />
         ))}
-      </SnapGrid>
+      </Slider>
     </Section>
   );
 }

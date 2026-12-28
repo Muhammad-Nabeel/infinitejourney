@@ -21,7 +21,7 @@ export type Lead = {
 
 export type NewLead = Omit<Lead, "id" | "created_at" | "status">;
 
-/** Short reference shown to the customer and in /admin/leads, e.g. "IJ-1A2B3C4D". */
+/** Short reference shown to the customer and in /admin/bookings, e.g. "IJ-1A2B3C4D". */
 export const leadRef = (id: string) => `IJ-${id.replace(/-/g, "").slice(0, 8).toUpperCase()}`;
 
 /*
@@ -75,7 +75,11 @@ async function writeFile(leads: Lead[]) {
   await fs.writeFile(file, JSON.stringify(leads, null, 2), "utf8");
 }
 
-export async function saveLead(input: NewLead): Promise<Lead> {
+/**
+ * Saves a request. `emailDetails` replaces the details in the staff alert email when some of them (passport and CNIC
+ * numbers) must stay in the database: staff read those in Admin → Bookings.
+ */
+export async function saveLead(input: NewLead, { emailDetails }: { emailDetails?: Record<string, string> } = {}): Promise<Lead> {
   const lead: Lead = { ...input, id: randomUUID(), created_at: new Date().toISOString(), status: "new" };
   const store = await blobStore();
   if (useSupabase) {
@@ -87,7 +91,7 @@ export async function saveLead(input: NewLead): Promise<Lead> {
     all.unshift(lead);
     await writeFile(all);
   }
-  await notifyStaff(lead).catch((e) => console.error("Lead email failed", e));
+  await notifyStaff(emailDetails ? { ...lead, details: emailDetails } : lead).catch((e) => console.error("Lead email failed", e));
   return lead;
 }
 

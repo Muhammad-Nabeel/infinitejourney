@@ -89,7 +89,7 @@ Today insurance is only a band on `/flights` (`#insurance`, `InsuranceBand` in `
 **Goal:** a separate `/travel-insurance` section, as EasyTrip has (`travel-app/src/app/travel-insurance/`), where every price, plan, country and line of text comes from admin. Build it **one admin section at a time**: each step adds one admin area, makes the page read it, and is tested and committed before the next one starts.
 
 **What we take from EasyTrip:** the page layout, the plan and country data model, the price rules (`travel-app/src/lib/insurance.ts`), the guide sections and the country pages.
-**What we leave out:** Prisma (we use Supabase over REST), the online booking form and payment (`/travel-insurance/book`). Here, choosing a plan opens the request form on the website with the trip and plan filled in; it is saved in Admin → Leads with the customer's name and phone, and an adviser then follows up on WhatsApp (changed 2026-12-24: it used to open WhatsApp first). No sample prices: a plan with no price is not shown.
+**What we leave out:** Prisma (we use Supabase over REST), the online booking form and payment (`/travel-insurance/book`). Here, choosing a plan opens the request form on the website with the trip and plan filled in; it is saved in Admin → Bookings with the customer's name and phone, and an adviser then follows up on WhatsApp (changed 2026-12-24: it used to open WhatsApp first). No sample prices: a plan with no price is not shown.
 
 **Rules for every step:** `docs/ADMIN_DRIVEN_SITE_PLAN.md` rules 1–9 (one source of truth, seed before switch, fallback, empty hides, validate in admin, Media picker for images); SEO rules (`docs/FRONTEND_REDESIGN_PLAN.md` §7, `npm run check:seo`, `npm run check:seo-html`); test admin locally (`next start -H localhost`, local DB only); commit on `develop-nabeel`, push to `origin` and `nabeel`.
 
@@ -319,3 +319,20 @@ Airlines first, because routes refer to them by IATA code.
 - **Bookings:** requests already arrive in Leads.
 - **Visa Consultancy:** the page is already edited in Page Content.
 - **Deals:** in Phase 3 of the older plan, but it has no sidebar item and no deals exist. Decide after Step 2, since packages already have departure dates.
+
+## Frontend and SEO content (2026-12-27/28)
+
+Homepage: EasyTrip's sections plus our own; nothing removed yet. Umrah: no fixed packages, only the customized request (`/umrah-packages/customize`, saved in Bookings). Insurance: search, compare and booking as on EasyTrip (passport number, optional CNIC, address, nominee), saved as a pending booking; those personal details are not copied into alert emails.
+
+Where the page texts live:
+
+| Pages | Text |
+|---|---|
+| Hubs, homepage | `web/src/lib/{page-banners,page-guides,service-faqs,seo-copy}.ts`, overridden by the `site_settings` rows (Admin → Page Content, SEO). Change both. |
+| Umrah topics | `web/src/data/umrah.ts` |
+| Visas | table `visas` (Admin → Visa Settings); longer guides in `web/src/data/visa-guides.ts` |
+| Flight routes, city pages, airlines, baggage table | `web/src/data/{routes,route-texts,flight-hub-texts,airlines,airline-texts}.ts` |
+| Tours, Hajj | tables `tour_packages`, `umrah_packages`; `web/src/data/pakistan-tours.ts` |
+| Insurance countries | table `insurance_countries` (12 countries have their own text and are in Google; `{price}` in the SEO description is the current starting price) |
+
+`seo-baseline/` was saved again on 2026-12-28. Links removed on purpose: Serene Air (not flying; page is noindex), airlines no longer on a route, other cities' flights on the Umrah city pages, the Saudi visit visa on the Hajj page (it is not valid for Hajj).

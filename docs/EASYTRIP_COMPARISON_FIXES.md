@@ -8,6 +8,8 @@ It adds to the 1 December audit ([SEO_TECHNICAL_AUDIT.md](SEO_TECHNICAL_AUDIT.md
 
 **Owner key:** **SEO** = technical SEO lead · **Dev** = developers · **Content** = content team · **Mgmt** = management.
 
+> **Update 28 December 2026.** Done since this list was written: guide text and FAQs on every hub, FAQs of their own on Umrah, visa, tour and route pages, intros for all but one flight route, a real baggage table, a real insurance section, and the Madinah hotels photo. Umrah tiers are gone: Umrah is a customized request. Still open for management: prices, licence numbers, bank account and photos (see [thingstodo.md](thingstodo.md) §5).
+
 ## Summary
 
 Infinite Journey's page-level SEO is in good shape. Every page has its own title, a canonical URL, breadcrumbs with schema, and FAQ schema where it shows FAQs. The gaps against EasyTrip are in five areas:

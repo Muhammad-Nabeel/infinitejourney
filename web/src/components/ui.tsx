@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { breadcrumbSchema, faqSchema } from "@/lib/seo";
+import { breadcrumbSchema } from "@/lib/seo";
 import { href, type Locale } from "@/lib/i18n";
 import { isRemoteImage } from "@/lib/image-ref";
 import { canOptimizeUpload } from "@/lib/storage/upload-hosts";
@@ -29,37 +29,59 @@ export function Photo({ src, alt, className = "", sizes = "(max-width: 768px) 10
   );
 }
 
-/**
- * Page banner: the night-sky hero of the redesign (docs/FRONTEND_REDESIGN_PLAN.md §1). Main pages pass their
- * admin-edited banner: <PageHero {...await getBanner("visa")} />. The photo is the page's one high-priority image
- * (rule 19): preloaded (Next 16's `preload`, which replaces `priority`) and resized for the screen even when it is an Admin upload. `children` (a search box, filters) sits under
- * the text; `side` (a form) sits beside it on large screens and under it on phones.
- */
-export function PageHero({ title, sub, image, alt = "", children, side }: { title: string; sub?: string; image?: string; alt?: string; children?: React.ReactNode; side?: React.ReactNode }) {
-  const text = (
-    <div>
-      <h1 className="max-w-3xl text-3xl font-bold tracking-tight sm:text-5xl">{title}</h1>
-      {sub ? <p className="mt-4 max-w-2xl text-lg text-white/85">{sub}</p> : null}
-    </div>
-  );
+type Hero = { title: string; sub?: string; image?: string; alt?: string };
+
+/** Which part of a service banner (public/images/banners, 1920 × 800) stays in view when a phone crops its sides. Other photos are centred. */
+const bannerFocus: Record<string, string> = {
+  "/images/banners/umrah.jpg": "90% 100%",
+  "/images/banners/flights.jpg": "14% 50%",
+  "/images/banners/hotels.jpg": "36% 50%",
+  "/images/banners/visa.jpg": "76% 50%",
+  "/images/banners/tours.jpg": "95% 50%",
+  "/images/banners/travel-insurance.jpg": "8% 50%",
+  "/images/banners/northern-pakistan.jpg": "72% 50%",
+  "/images/banners/deals.jpg": "94% 50%",
+  "/images/banners/consultancy.jpg": "50% 50%",
+};
+
+/** The hero's photo in full colour (a blue gradient without one). It is the page's one high-priority image (plan §7 rule 19): preloaded, and resized for the screen even when it is an Admin upload. */
+const HeroPhoto = ({ image, alt = "", className }: { image?: string; alt?: string; className: string }) => (
+  <div className={`absolute inset-x-0 top-0 -z-10 overflow-hidden bg-gradient-to-br from-navy-800 via-navy-700 to-brand ${className}`}>
+    {image ? <Image src={image} alt={alt} unoptimized={isRemoteImage(image) && !canOptimizeUpload(image)} fill preload fetchPriority="high" sizes="100vw" className="object-cover" style={{ objectPosition: bannerFocus[image] }} /> : null}
+    <div className="hero-shade absolute inset-0" />
+  </div>
+);
+
+const HeroText = ({ title, sub }: Hero) => (
+  <div className="text-center text-white [text-shadow:0_1px_12px_rgb(0_20_42/0.6)]">
+    <h1 className="mx-auto max-w-4xl text-4xl leading-tight font-medium tracking-tight text-balance sm:text-6xl">{title}</h1>
+    {sub ? <p className="mx-auto mt-4 max-w-2xl text-lg text-pretty text-white/95">{sub}</p> : null}
+  </div>
+);
+
+/** The hero of a page without a search: a centred title on a photo. `children`: buttons under the text. Main pages pass their admin-edited banner: <PageHero {...await getBanner("about")} />. */
+export function PageHero({ children, ...hero }: Hero & { children?: React.ReactNode }) {
   return (
-    // overflow-x-clip (not overflow-hidden) and z-10 so the airport dropdown can hang below the hero
-    <section className="relative isolate z-10 overflow-x-clip bg-night text-white">
-      {image ? <Image src={image} alt={alt} unoptimized={isRemoteImage(image) && !canOptimizeUpload(image)} fill preload fetchPriority="high" sizes="100vw" className="-z-10 object-cover opacity-40" /> : null}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-night/75 via-night/55 to-night" />
-      <div className="absolute inset-x-0 bottom-0 -z-10 h-2/3 bg-[radial-gradient(ellipse_at_bottom,rgb(0_198_255/0.22),transparent_65%)]" aria-hidden />
-      <div className="container-page py-12 sm:py-20">
-        {side ? (
-          <div className="grid gap-8 lg:grid-cols-[1fr_minmax(0,30rem)] lg:items-center lg:gap-12">
-            {text}
-            <div className="text-navy-900">{side}</div>
-          </div>
-        ) : (
-          text
-        )}
-        {children ? <div className="mt-8">{children}</div> : null}
+    <section className="hero relative isolate">
+      <HeroPhoto image={hero.image} alt={hero.alt} className="bottom-0" />
+      <div className="container-page py-14 sm:py-24">
+        <HeroText {...hero} />
+        {children ? <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">{children}</div> : null}
       </div>
-      <span className="horizon-glow" aria-hidden />
+    </section>
+  );
+}
+
+/** The hero of a page with a search: the search card lies over the photo's lower edge. A tall card (Umrah, insurance) runs on below the photo, so it does not hide the photo's subject. */
+export function SearchHero({ children, ...hero }: Hero & { children: React.ReactNode }) {
+  return (
+    // overflow-x-clip and z-10: the dropdowns of the search hang below the hero.
+    <section className="hero relative isolate z-10 overflow-x-clip">
+      <HeroPhoto image={hero.image} alt={hero.alt} className="bottom-20 max-h-[38rem] sm:bottom-16 lg:max-h-[34rem]" />
+      <div className="container-page pt-12 sm:pt-20">
+        <HeroText {...hero} />
+        <div className="mt-8 sm:mt-12">{children}</div>
+      </div>
     </section>
   );
 }
@@ -82,54 +104,6 @@ export function Breadcrumbs({ locale, items }: { locale: Locale; items: { name: 
         ))}
       </ol>
     </nav>
-  );
-}
-
-export function Faq({ title, faqs }: { title: string; faqs: { q: string; a: string }[] }) {
-  if (!faqs.length) return null;
-  return (
-    <section className="section bg-sand">
-      <JsonLd data={faqSchema(faqs)} />
-      <div className="container-page max-w-3xl">
-        <h2 className="h2 mb-6">{title}</h2>
-        <div className="space-y-3">
-          {faqs.map((f) => (
-            <details key={f.q} className="card group p-5 [&_summary::-webkit-details-marker]:hidden">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold">
-                {f.q}
-                <span className="text-brand transition group-open:rotate-45" aria-hidden>+</span>
-              </summary>
-              <p className="mt-3 leading-relaxed text-slate-700">{f.a}</p>
-            </details>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export function CardLink({ href: to, image, title, text, meta, alt }: { href: string; image: string; title: string; text?: string; meta?: React.ReactNode; alt?: string }) {
-  return (
-    <Link href={to} className="card group flex flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lg">
-      <Photo src={image} alt={alt ?? title} className="aspect-[4/3] w-full" />
-      <div className="flex flex-1 flex-col p-5">
-        <h3 className="text-lg font-semibold group-hover:text-brand-dark">{title}</h3>
-        {text ? <p className="mt-1 text-sm leading-relaxed text-slate-600">{text}</p> : null}
-        {meta ? <div className="mt-auto pt-3">{meta}</div> : null}
-      </div>
-    </Link>
-  );
-}
-
-export function SectionTitle({ title, sub, action }: { title: string; sub?: string; action?: React.ReactNode }) {
-  return (
-    <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h2 className="h2">{title}</h2>
-        {sub ? <p className="mt-2 max-w-2xl text-slate-600">{sub}</p> : null}
-      </div>
-      {action}
-    </div>
   );
 }
 

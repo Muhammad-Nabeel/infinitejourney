@@ -31,7 +31,7 @@ function pretty(type: QField["type"], v: string) {
 }
 
 /**
- * Form on the visa, consultancy and contact pages. It is saved in Admin → Leads and shows a reference number; an
+ * Form on the visa, consultancy and contact pages. It is saved in Admin → Bookings and shows a reference number; an
  * adviser then follows up on WhatsApp or by phone. Ask for a name and phone in `fields`.
  */
 export function QuoteForm({ kind, title, fields, submitLabel, note, labels }: Props) {

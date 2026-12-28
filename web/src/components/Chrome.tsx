@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, BedDouble, Bus, Clock, Landmark, LockKeyhole, Mail, Map, MapPin, Phone, Plane, ShieldCheck, Stamp } from "lucide-react";
+import { ArrowRight, BadgeCheck, Clock, LockKeyhole, Mail, MapPin, Phone } from "lucide-react";
 import type { Dictionary } from "@/lib/dictionaries/en";
 import { href, type Locale } from "@/lib/i18n";
 import { site } from "@/lib/site";
@@ -12,7 +12,9 @@ import { waLink } from "@/lib/whatsapp";
 import { FacebookIcon, InstagramIcon, LinkedinIcon, WhatsAppIcon } from "./brand-icons";
 import { CurrencySwitch, LangSwitch } from "./client/switchers";
 import { HeaderShell, NavBackdrop, NavClose, NavLink, NavPanel, NavToggle } from "./client/SiteHeader";
+import { Icon3d } from "./ij";
 import { Newsletter } from "./client/Newsletter";
+import { hasReviews } from "./Reviews";
 
 const waHello = (locale: Locale) => (locale === "ur" ? "السلام علیکم، مجھے معلومات چاہییں۔" : "Assalam o Alaikum, I have a travel enquiry.");
 
@@ -53,14 +55,14 @@ export function TopBar({ t, locale, contact }: { t: Dictionary; locale: Locale; 
 export function Header({ t, locale, brand, contact }: { t: Dictionary; locale: Locale; brand: Brand; contact: Contact }) {
   const L = (p: string) => href(locale, p);
   const services = [
-    { label: t.nav.flights, path: "/flights", Icon: Plane },
-    { label: t.nav.umrah, path: "/umrah-packages", Icon: Landmark },
-    { label: t.nav.hotels, path: "/hotels", Icon: BedDouble },
-    { label: t.nav.visa, path: "/visa", Icon: Stamp },
-    { label: t.nav.tours, path: "/tours", Icon: Map },
-    { label: t.nav.insurance, path: "/travel-insurance", Icon: ShieldCheck },
-    { label: t.nav.transport, path: "/umrah-packages#transport", Icon: Bus },
-  ];
+    { label: t.nav.flights, path: "/flights", icon: "flights" },
+    { label: t.nav.umrah, path: "/umrah-packages", icon: "umrah" },
+    { label: t.nav.hotels, path: "/hotels", icon: "hotels" },
+    { label: t.nav.visa, path: "/visa", icon: "visa" },
+    { label: t.nav.tours, path: "/tours", icon: "tours" },
+    { label: t.nav.insurance, path: "/travel-insurance", icon: "insurance" },
+    { label: t.nav.transport, path: "/umrah-packages#transport", icon: "transport" },
+  ] as const;
 
   return (
     <HeaderShell>
@@ -80,16 +82,13 @@ export function Header({ t, locale, brand, contact }: { t: Dictionary; locale: L
 
           <nav aria-label={t.footer.services} className="lg:order-2 lg:flex-1">
             <ul className="grid grid-cols-3 gap-1 sm:grid-cols-4 lg:flex lg:items-center lg:justify-center lg:gap-0.5 xl:gap-1">
-              {services.map(({ label, path, Icon }) => (
+              {services.map(({ label, path, icon }) => (
                 <li key={path}>
                   <NavLink
                     href={L(path)}
                     className="group/svc relative flex h-full flex-col items-center gap-1 px-1 py-1.5 text-center text-sm font-semibold text-navy-900 hover:text-brand-dark data-[active=true]:text-logo-navy after:absolute after:inset-x-6 after:bottom-0 after:h-0.5 after:rounded-full after:bg-brand after:opacity-0 data-[active=true]:after:opacity-100 lg:gap-0.5 lg:px-2.5 lg:py-0.5 xl:px-3.5 lg:after:inset-x-3 lg:after:-bottom-0.5"
                   >
-                    {/* The icon sits in a soft chip above the label (44px on phones, 40px on desktop, 36px in the scrolled desktop header); the page you are on gets a navy chip and an underline. Same in the phone menu. */}
-                    <span className="grid size-11 place-items-center lg:size-10 rounded-xl bg-accent-soft transition-[background-color,width,height] duration-300 group-hover/svc:in-data-[active=false]:bg-brand/15 in-data-[active=true]:bg-logo-navy lg:group-data-[scrolled=true]/header:size-9">
-                      <Icon className="size-6 shrink-0 text-brand-dark in-data-[active=true]:text-white lg:group-data-[scrolled=true]/header:size-5" aria-hidden />
-                    </span>
+                    <Icon3d name={icon} className="size-11 transition-[width,height,transform] duration-300 group-hover/svc:-translate-y-0.5 lg:size-10 lg:group-data-[scrolled=true]/header:size-9" />
                     {label}
                   </NavLink>
                 </li>
@@ -127,7 +126,7 @@ export function Header({ t, locale, brand, contact }: { t: Dictionary; locale: L
  */
 export async function Footer({ t, locale, contact, brand }: { t: Dictionary; locale: Locale; contact: Contact; brand: Brand }) {
   const L = (p: string) => href(locale, p);
-  const { licences } = await getBusiness();
+  const [{ licences }, reviews] = await Promise.all([getBusiness(), hasReviews()]);
   const socials = [
     { url: contact.social.facebook, label: "Facebook", Icon: FacebookIcon },
     { url: contact.social.instagram, label: "Instagram", Icon: InstagramIcon },
@@ -135,7 +134,7 @@ export async function Footer({ t, locale, contact, brand }: { t: Dictionary; loc
   ].filter((x) => x.url);
   const cols: { title: string; links: [string, string][] }[] = [
     { title: t.footer.services, links: [[t.nav.flights, "/flights"], [t.nav.umrah, "/umrah-packages"], [t.nav.tours, "/tours"], [t.nav.hotels, "/hotels"], [t.nav.visa, "/visa"], [t.nav.insurance, "/travel-insurance"], [t.nav.consultancy, "/consultancy"], [t.nav.deals, "/deals"]] },
-    { title: t.footer.company, links: [[t.nav.about, "/about-us"], [t.nav.reviews, "/about-us#reviews"], [t.nav.blog, "/blog"]] },
+    { title: t.footer.company, links: [[t.nav.about, "/about-us"], ...(reviews ? [[t.nav.reviews, "/about-us#reviews"] as [string, string]] : []), [t.nav.blog, "/blog"]] },
     { title: t.footer.help, links: [[t.nav.contact, "/contact"], [t.nav.tools, "/tools"]] },
     { title: t.footer.policies, links: [[t.footer.terms, "/terms-and-conditions"], [t.footer.privacy, "/privacy-policy"], [t.footer.refund, "/refund-policy"], [t.footer.cookies, "/cookie-policy"], [t.footer.umrahTerms, "/umrah-terms"]] },
   ];
@@ -205,7 +204,7 @@ export async function Footer({ t, locale, contact, brand }: { t: Dictionary; loc
       <div className="border-t border-white/10">
         <div className="container-page flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-5 text-xs text-white/60">
           <p>© {new Date().getFullYear()} {site.name}. {t.footer.rights}</p>
-          <p>No card or passport details are collected on this website.</p>
+          <p>We never take card details on this website.</p>
           <Link href="/admin/login" prefetch={false} rel="nofollow" className="inline-flex items-center gap-1 hover:text-white hover:underline">
             <LockKeyhole className="size-3" aria-hidden /> {t.footer.staffLogin}
           </Link>

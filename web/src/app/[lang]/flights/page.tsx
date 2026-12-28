@@ -5,7 +5,7 @@ import { routes } from "@/data/routes";
 import { routePath, routeView } from "@/lib/route-helpers";
 import { FlightSearchForm } from "@/components/search/FlightSearchForm";
 import { SearchCard } from "@/components/search/styles";
-import { Breadcrumbs, JsonLd, PageHero } from "@/components/ui";
+import { Breadcrumbs, JsonLd, SearchHero } from "@/components/ui";
 import { FaqSection } from "@/components/ij";
 import { AirlineWall, LatestGuides } from "@/components/home/HomeSections";
 import { CityChips, DestinationsRow, InsuranceBand, RouteGroups } from "@/components/hubs/HubSections";
@@ -44,26 +44,28 @@ export default async function FlightsPage() {
         />
       ) : null}
       <Breadcrumbs locale={locale} items={[{ name: t.common.home, path: "/" }, { name: t.nav.flights, path: "/flights" }]} />
-      <PageHero {...banner}>
+      <SearchHero {...banner}>
         <SearchCard>
           <FlightSearchForm t={t.search} locale={locale} />
         </SearchCard>
-      </PageHero>
+      </SearchHero>
 
       <PageGuideBlocks
         guide={guide}
         locale={locale}
         auto={{
-          "flight-routes": (b) => <RouteGroups b={b} {...props} />,
+          "flight-routes": (b) => <RouteGroups b={b} locale={locale} />,
           "flight-hubs": (b) => <CityChips b={b} locale={locale} />,
           "insurance-quote": (b) => <InsuranceBand b={b} {...props} />,
-          "airline-logos": (b) => <AirlineWall {...props} all id={b.id} title={b.title} sub="" eyebrow={null} tone={b.tone} />,
+          "airline-logos": (b) => <AirlineWall {...props} all id={b.id} title={b.title} sub="" tone={b.tone} />,
         }}
-        after={[
-          (tone) => <DestinationsRow {...props} tone={tone} />,
-          (tone) => <LatestGuides {...props} eyebrow={null} tone={tone} />,
-          (tone) => <FaqSection title={t.common.faq} faqs={faqs} tone={tone} />,
-        ]}
+        after={
+          <>
+            <DestinationsRow {...props} />
+            <LatestGuides {...props} />
+            <FaqSection title={t.common.faq} faqs={faqs} />
+          </>
+        }
       />
     </>
   );

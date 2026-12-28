@@ -30,6 +30,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: `${site.name} | Umrah, Air Tickets & Visas`, template: `%s | ${site.name}` },
   applicationName: site.name,
+  manifest: "/site.webmanifest",
+  icons: { apple: "/apple-touch-icon.png" },
   // Search Console / Bing Webmaster Tools ownership tags (the Google HTML file in public/ also stays).
   verification: {
     google: process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION || undefined,

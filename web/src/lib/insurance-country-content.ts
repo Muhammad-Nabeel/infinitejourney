@@ -1,4 +1,4 @@
-import { isSchengenMember, type InsuranceRegion } from "./insurance";
+import { isSchengenMember, type InsuranceCountry, type InsuranceRegion } from "./insurance";
 import { seoLimits } from "./seo-copy";
 
 /*
@@ -21,7 +21,7 @@ const COUNTRY_NOTES: Record<string, string[]> = {
   ],
   CA: [
     "A Canadian visitor visa does not require insurance, but visitors pay in full for hospital care.",
-    "Parents and grandparents applying for the Super Visa must show medical insurance of at least CAD 100,000 for a year from a Canadian insurer. Ask your adviser before you buy a plan for a Super Visa.",
+    "Parents and grandparents applying for the Super Visa must show medical insurance of at least CAD 100,000 for a year, from a Canadian insurer or a foreign one authorised by the Canadian regulator OSFI. Our travel plans are not made for the Super Visa.",
   ],
   AU: [
     "Pakistan has no reciprocal health agreement with Australia, so visitors pay for medical treatment in full.",
@@ -31,7 +31,10 @@ const COUNTRY_NOTES: Record<string, string[]> = {
     "Saudi tourist and Umrah visas include compulsory health insurance, but its limits are low.",
     "Extra travel insurance is worth it for elderly pilgrims and families, who face the highest medical risk during Umrah and Hajj.",
   ],
-  TR: ["Turkey's e-visa does not ask for insurance, but Turkish hospitals charge visitors in full, so a plan is recommended for every trip."],
+  TR: [
+    "For a sticker visa the Turkish missions in Pakistan accept only the travel health insurance sold at the visa application centre, so don't buy another policy for that file.",
+    "The e-visa does not ask for insurance, but Turkish hospitals charge visitors in full, so a plan is recommended for every trip.",
+  ],
 };
 
 const REGION_RULES: Record<Rules, (country: string) => string[]> = {
@@ -62,9 +65,9 @@ export function defaultRequirements(code: string, name: string, region: Insuranc
 
 export function defaultIntro(code: string, name: string, region: InsuranceRegion) {
   if (rulesFor(code, region) === "schengen") {
-    return `Travel insurance for your ${name} Schengen visa: medical cover above the EUR 30,000 the embassy asks for, valid across the Schengen area, for individuals and families. Compare plans and prices, then request yours online.`;
+    return `Travel insurance for your ${name} Schengen visa: medical cover above the EUR 30,000 the embassy asks for, valid across the Schengen area, for individuals and families. Compare plans and prices, then book yours online.`;
   }
-  return `Travel insurance for ${name} from Pakistan, for individuals and families, for short trips and long stays. Compare plans and prices, then request yours online.`;
+  return `Travel insurance for ${name} from Pakistan, for individuals and families, for short trips and long stays. Compare plans and prices, then book yours online.`;
 }
 
 export function defaultTitle(code: string, name: string, region: InsuranceRegion) {
@@ -77,15 +80,25 @@ export function defaultDescription(code: string, name: string, region: Insurance
   const options =
     rulesFor(code, region) === "schengen"
       ? [
-          `${name} travel insurance for your Schengen visa${price}: cover above EUR 30,000, individual and family plans, and the policy letter for your file. Compare and request online.`,
-          `${name} Schengen visa insurance${price}: individual and family plans with the policy letter for your visa file. Compare and request online.`,
+          `${name} travel insurance for your Schengen visa${price}: cover above EUR 30,000, individual and family plans, and the policy letter for your file. Compare and book online.`,
+          `${name} Schengen visa insurance${price}: individual and family plans with the policy letter for your visa file. Compare and book online.`,
         ]
       : [
-          `${name} travel insurance for travellers from Pakistan${price}: compare individual and family plans for short trips and long stays, then request yours online.`,
-          `${name} travel insurance${price}: compare individual and family plans for short trips and long stays, then request yours online.`,
-          `${name} travel insurance${price}: individual and family plans. Compare prices, then request yours online with our advisers in Lahore.`,
+          `${name} travel insurance for travellers from Pakistan${price}: compare individual and family plans for short trips and long stays, then book yours online.`,
+          `${name} travel insurance${price}: compare individual and family plans for short trips and long stays, then book yours online.`,
+          `${name} travel insurance${price}: individual and family plans. Compare prices, then book yours online with our advisers in Lahore.`,
         ];
   return options.find((d) => d.length >= seoLimits.descriptionMin && d.length <= seoLimits.descriptionMax) ?? options.reduce((a, b) => (a.length <= b.length ? a : b)).slice(0, seoLimits.descriptionMax);
+}
+
+/**
+ * The Google description of a country page: its own text from Admin, with {price} replaced by the current starting
+ * price, or the standard one when it is empty or there is no price to fill in.
+ */
+export function countryDescription(c: Pick<InsuranceCountry, "code" | "name" | "region" | "seo_description">, fromPrice: string | null) {
+  const own = c.seo_description;
+  if (!own || (!fromPrice && own.includes("{price}"))) return defaultDescription(c.code, c.name, c.region, fromPrice);
+  return own.replaceAll("{price}", fromPrice ?? "");
 }
 
 /** Default FAQs. They don't quote a price: the page's price table shows the live ones. */
@@ -105,11 +118,11 @@ export function defaultFaqs(code: string, name: string, region: InsuranceRegion)
     },
     {
       q: "Is there an age limit?",
-      a: "Travellers up to 65 pay the plan price. Older travellers pay more on individual plans, and the extra depends on age; the search shows the exact price. Travellers over 85 can't be covered.",
+      a: "Travellers up to 65 pay the plan price. Older travellers pay more on individual plans, and the extra depends on age; the booking form shows the exact price when you enter the date of birth. Travellers over 85 can't be covered.",
     },
     {
       q: `Can I buy family travel insurance for ${name}?`,
-      a: "Yes. A family plan covers a husband, wife and up to 3 children under 18 for one price. Choose Family in the search to see family prices.",
+      a: "Yes. A family plan covers a husband, wife and up to 3 children under 18 for one price. Choose Family on the results page to see family prices.",
     },
     {
       q: `When should I buy insurance for my ${name} trip?`,
@@ -119,8 +132,8 @@ export function defaultFaqs(code: string, name: string, region: InsuranceRegion)
           : "As soon as your travel dates are fixed. Set the policy to start on your travel date.",
     },
     {
-      q: "What do you need to issue a policy?",
-      a: "A copy of each traveller's passport, your travel dates and destination, and for a family plan everyone who should be on the policy. Send your request on this website first; your adviser then asks for these on WhatsApp and sends the policy the same way.",
+      q: `What do I need to book ${name} travel insurance online?`,
+      a: "Each traveller's name, date of birth and passport number, your address in Pakistan, and a nominee with their relationship to you. You book on this website without uploading documents or paying online; your adviser confirms the payment and sends the policy by email and WhatsApp.",
     },
   ];
 }

@@ -108,7 +108,7 @@ export function FactGrid({ facts }: { facts: Fact[] }) {
     <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
       {/* A <dl> group may hold only <dt> and <dd>, so the icon sits inside the <dt>. */}
       {facts.map(({ icon: Icon, label, value }) => (
-        <div key={label} className="relative min-w-0 rounded-2xl border border-slate-200 bg-sand/60 py-4 ps-17 pe-4">
+        <div key={label} className="relative min-w-0 rounded-2xl border border-slate-200 bg-gradient-to-br from-accent-soft/80 to-white to-60% py-4 ps-17 pe-4">
           <dt className="text-sm text-slate-600">
             <span className="icon-ring absolute start-4 top-4 size-10">
               <Icon className="size-5" aria-hidden />

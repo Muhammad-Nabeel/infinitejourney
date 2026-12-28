@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BedDouble, CalendarDays, MapPin, Moon, Mountain, Phone, Plane, Footprints, Star, Sun, Users } from "lucide-react";
+import { BedDouble, CalendarDays, MapPin, Moon, Phone, Footprints, Star, Sun, Users } from "lucide-react";
 import type { Dictionary } from "@/lib/dictionaries/en";
 import { href, type Locale } from "@/lib/i18n";
 import { tripSchema } from "@/lib/seo";
@@ -12,7 +12,7 @@ import { PackageEnquiry } from "./client/PackageEnquiry";
 import { PackageBookingBar } from "./client/PackageBookingBar";
 import { Price } from "./client/switchers";
 import { Breadcrumbs, JsonLd } from "./ui";
-import { FaqSection, PhotoCard, Section, SnapGrid } from "./ij";
+import { FaqSection, Section, SnapGrid, TripCard } from "./ij";
 import { BookingCard, DetailGallery, DetailSection, DetailTitle, FactGrid, TickList, Timeline, type Fact } from "./ij/DetailKit";
 
 const fill = (s: string, vars: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
@@ -32,7 +32,8 @@ export async function PackageDetail({ p, t, locale, related }: { p: PackageView;
   const today = new Date(new Date().toDateString());
   const upcoming = p.departures.filter((x) => new Date(x) >= today);
   const cities = [...new Set(p.hotels.map((h) => h.city))];
-  const departures = upcoming.length ? fill(upcoming.length === 1 ? d.groupDate : d.groupDates, { n: upcoming.length }) : d.ownDates;
+  // Hajj has fixed days, so it never offers "your own dates".
+  const departures = upcoming.length ? fill(upcoming.length === 1 ? d.groupDate : d.groupDates, { n: upcoming.length }) : kind === "hajj" ? d.hajjDates : d.ownDates;
 
   const facts: Fact[] = [
     { icon: Moon, label: d.duration, value: p.durationLabel },
@@ -91,8 +92,8 @@ export async function PackageDetail({ p, t, locale, related }: { p: PackageView;
           ) : null}
 
           {p.itinerary.length ? (
-            <DetailSection id="itinerary" title={d.itinerary} sub={d.itineraryNote}>
-              <Timeline days={p.itinerary} dayLabel={d.day} />
+            <DetailSection id="itinerary" title={kind === "hajj" ? d.steps : d.itinerary} sub={kind === "hajj" ? d.stepsNote : d.itineraryNote}>
+              <Timeline days={p.itinerary} dayLabel={kind === "hajj" ? d.step : d.day} />
             </DetailSection>
           ) : null}
 
@@ -120,7 +121,7 @@ export async function PackageDetail({ p, t, locale, related }: { p: PackageView;
                 ))}
               </ul>
             ) : (
-              <p className="max-w-2xl text-slate-700">{d.noDates}</p>
+              <p className="max-w-2xl text-slate-700">{kind === "hajj" ? d.noDatesHajj : d.noDates}</p>
             )}
             {visa ? (
               <p className="mt-4">
@@ -144,15 +145,14 @@ export async function PackageDetail({ p, t, locale, related }: { p: PackageView;
         </BookingCard>
       </div>
 
-      <FaqSection title={t.common.faq} faqs={p.faqs} tone="sand" />
+      <FaqSection title={t.common.faq} faqs={p.faqs} />
 
       {related.length ? (
-        <Section id="related" title={d.related} tone="white">
+        <Section id="related" title={d.related}>
           <SnapGrid cols={3}>
             {related.slice(0, 3).map((r) => (
-              <PhotoCard
+              <TripCard
                 key={r.key}
-                ratio="landscape"
                 href={href(locale, r.path)}
                 title={r.name}
                 image={r.images[0] ?? ""}
@@ -160,7 +160,6 @@ export async function PackageDetail({ p, t, locale, related }: { p: PackageView;
                 badge={r.badge}
                 text={r.summary}
                 meta={r.fromPKR ? <>{t.common.from} <strong><Price pkr={r.fromPKR} /></strong></> : r.durationLabel}
-                placeholderIcon={r.badge === "Northern Pakistan" ? Mountain : Plane}
               />
             ))}
           </SnapGrid>

@@ -13,11 +13,12 @@ export function PackageEnquiry({ kind, packageName, departures, priceBasis, labe
   const router = useRouter();
   const upcoming = departures.filter((d) => new Date(d) >= new Date(new Date().toDateString()));
   const [date, setDate] = useState(upcoming[0] ?? "");
-  const [own, setOwn] = useState(upcoming.length === 0);
+  // Hajj has fixed days: no date to choose.
+  const [own, setOwn] = useState(upcoming.length === 0 && kind !== "hajj");
   const [travellers, setTravellers] = useState(2);
 
   function send() {
-    const details = { Package: packageName, Date: date ? fmt(date) : "Flexible", Travellers: travellers };
+    const details = { Package: packageName, ...(kind === "hajj" && !date ? {} : { Date: date ? fmt(date) : "Flexible" }), Travellers: travellers };
     router.push(href(locale, enquiryPath(kind, location.pathname, details)));
   }
 

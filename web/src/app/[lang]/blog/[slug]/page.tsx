@@ -14,7 +14,8 @@ import { formatDay } from "@/lib/dates";
 import { tourPaths, umrahPaths } from "@/lib/packages";
 import { getActiveTours } from "@/lib/tours-data";
 import { getVisas } from "@/lib/visas-data";
-import { Breadcrumbs, JsonLd, Photo, SectionTitle } from "@/components/ui";
+import { Breadcrumbs, JsonLd, Photo } from "@/components/ui";
+import { Section } from "@/components/ij";
 import { PostCard } from "@/components/blog/PostCard";
 import { BlogSidebar } from "@/components/blog/BlogSidebar";
 
@@ -160,7 +161,7 @@ export default async function PostPage({ params }: PageProps<"/[lang]/blog/[slug
 
           {/* Only a real bio is shown; generic filler reads as unreviewed content. */}
           {p.author_bio ? (
-            <section aria-labelledby="about-author" className="mt-8 rounded-[var(--radius-card)] bg-sand p-6">
+            <section aria-labelledby="about-author" className="mt-8 rounded-[var(--radius-card)] bg-accent-soft/70 p-6">
               <h2 id="about-author" className="font-semibold">
                 {t.blog.aboutAuthor}
               </h2>
@@ -188,25 +189,15 @@ export default async function PostPage({ params }: PageProps<"/[lang]/blog/[slug
       </div>
 
       {related.length ? (
-        <section className="section bg-sand">
-          <div className="container-page">
-            <SectionTitle
-              title={t.blog.related}
-              action={
-                <Link href={href(locale, categoryPath(p.category))} className="font-semibold text-brand-dark hover:underline">
-                  {t.blog.moreIn.replace("{topic}", topicHeading.toLowerCase())} →
-                </Link>
-              }
-            />
-            <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {related.map((x) => (
-                <li key={x.id}>
-                  <PostCard post={x} locale={locale} />
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
+        <Section id="related" title={t.blog.related} all={{ href: href(locale, categoryPath(p.category)), label: t.blog.moreIn.replace("{topic}", topicHeading.toLowerCase()) }}>
+          <ul className="grid-even">
+            {related.map((x) => (
+              <li key={x.id}>
+                <PostCard post={x} locale={locale} />
+              </li>
+            ))}
+          </ul>
+        </Section>
       ) : null}
     </>
   );

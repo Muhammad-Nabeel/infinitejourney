@@ -249,7 +249,7 @@ export function CountriesAdmin({ initial, configured }: { initial: InsuranceCoun
             <Field label="SEO title" count={<Count n={d.seo_title.length} max={seoLimits.title} />} hint='Empty = the standard title; " | Infinite Journey" is added when it fits.'>
               <input value={d.seo_title} onChange={(e) => set({ seo_title: e.target.value })} placeholder={defaultTitle(code, name, d.region)} className={inputCls} />
             </Field>
-            <Field label="SEO description" count={<Count n={d.seo_description.length} max={seoLimits.descriptionMax} min={seoLimits.descriptionMin} />} hint="Empty = the standard description with the current starting price.">
+            <Field label="SEO description" count={<Count n={d.seo_description.length} max={seoLimits.descriptionMax} min={seoLimits.descriptionMin} />} hint="Empty = the standard description. {price} is replaced by the current starting price.">
               <textarea value={d.seo_description} onChange={(e) => set({ seo_description: e.target.value })} rows={3} placeholder={defaultDescription(code, name, d.region, null)} className={inputCls} />
             </Field>
           </div>

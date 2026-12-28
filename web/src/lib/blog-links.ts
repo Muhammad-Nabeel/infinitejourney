@@ -62,8 +62,9 @@ export function serviceLinksForPost(post: PostTopic, visas: VisaLink[], tours: T
       .filter((t) => mentions(text, t.name) || countries.has(visaCountry(t.visa_slug) ?? ""))
       .map((t) => ({ href: tourPath(t), label: `${t.name} tour package` })),
     // Only route pages that are indexed (they have a written intro); Lahore first, where most customers fly from.
+    // An Umrah post gets the airports of Makkah and Madinah, not Riyadh.
     routes
-      .filter((r) => r.intro?.length && countries.has(cityBySlug(r.to)?.country ?? ""))
+      .filter((r) => r.intro?.length && countries.has(cityBySlug(r.to)?.country ?? "") && !(umrah && r.to === "riyadh"))
       .sort((a, b) => Number(b.from === "lahore") - Number(a.from === "lahore"))
       .map((r) => ({ href: routePath(r), label: `Flights ${routeName(r)}` })),
   ];

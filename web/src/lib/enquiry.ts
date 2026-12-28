@@ -1,5 +1,5 @@
 /*
- * The enquiry form (/enquiry). Every request on the site is sent here first, so it is saved in Admin → Leads with the
+ * The enquiry form (/enquiry). Every request on the site is sent here first, so it is saved in Admin → Bookings with the
  * customer's name and phone; an adviser then follows up on WhatsApp. No "server-only": pages and client components
  * both link to it.
  */
@@ -16,3 +16,6 @@ export function enquiryPath(kind: EnquiryKind, src: string, details: Record<stri
   for (const [k, v] of Object.entries(details)) if (`${v ?? ""}`.trim()) params.append(k, `${v}`.trim());
   return `/enquiry?${params}`;
 }
+
+/** The page a request came from, when it is a path on this site (with its query, for a results page); else the fallback. */
+export const localPath = (src: string, fallback: string) => (/^\/(?!\/)[\w\-/]*(\?[\w\-.~%&=+]*)?$/.test(src) ? src : fallback);

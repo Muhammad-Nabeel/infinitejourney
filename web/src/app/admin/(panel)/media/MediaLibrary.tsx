@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import {
   BadgeCheck, Building2, ChevronDown, Compass, Copy, Download, ExternalLink, FolderOpen, ImageUp, LayoutPanelTop, Loader2,
-  MapPin, MoonStar, Newspaper, Plane, Stamp, Trash2, Briefcase, type LucideIcon,
+  MapPin, MoonStar, Newspaper, Plane, Shapes, Stamp, Trash2, Briefcase, type LucideIcon,
 } from "lucide-react";
 import type { Brand } from "@/lib/brand";
 import { fileNameOf, formatFileSize, imageExtension, maxUploadBytes, mediaTypeList, mediaTypes, type MediaFile, type MediaType } from "@/lib/media/folders";
@@ -18,6 +18,7 @@ import { deleteMedia, listMedia, setLogo, uploadMedia } from "./actions";
 const icons: Record<MediaType, LucideIcon> = {
   "website-logo": BadgeCheck,
   "page-banners": LayoutPanelTop,
+  icons: Shapes,
   "umrah-images": MoonStar,
   "tour-images": Briefcase,
   "destination-images": MapPin,
@@ -225,7 +226,7 @@ export function MediaLibrary({
                     <div className={`relative flex aspect-[4/3] items-center justify-center ${isLogo ? "bg-slate-100" : "bg-slate-50"}`}>
                       {imageExtension.test(file.key) ? (
                         // eslint-disable-next-line @next/next/no-img-element -- admin preview straight from Storage
-                        <img src={file.url} alt={name} loading="lazy" className={isLogo ? "max-h-full max-w-full object-contain p-3" : "size-full object-cover"} />
+                        <img src={file.url} alt={name} loading="lazy" className={isLogo || type === "icons" ? "max-h-full max-w-full object-contain p-3" : "size-full object-cover"} />
                       ) : (
                         <span className="text-xs font-medium uppercase text-slate-400">{name.split(".").pop()}</span>
                       )}

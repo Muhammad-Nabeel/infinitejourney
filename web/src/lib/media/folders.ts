@@ -9,6 +9,7 @@ export type ImageTarget = "photo" | "logo" | "icon" | "favicon";
 export const mediaTypes = {
   "website-logo": { label: "Logo", prefix: "website/logo/", target: "logo", description: "Upload logos and choose the ones shown in the header and footer." },
   "page-banners": { label: "Page Banners", prefix: "website/banners/", target: "photo", description: "Hero photos for the home, Umrah, tours, visa and other pages. Choose them in Page Content." },
+  icons: { label: "Icons", prefix: "website/icons/", target: "icon", description: "The site's icon set in the two blues of the logo. Copy a URL to use an icon anywhere." },
   "umrah-images": { label: "Umrah Images", prefix: "umrah/", target: "photo", description: "Images for Umrah package pages." },
   "tour-images": { label: "Tour Package Images", prefix: "tours/", target: "photo", description: "Card and gallery images for tour package pages." },
   "destination-images": { label: "Destination Images", prefix: "destinations/", target: "photo", description: "Images for destination pages and promotional sections." },

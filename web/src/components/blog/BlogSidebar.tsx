@@ -30,7 +30,7 @@ export function BlogSidebar({ posts, currentSlug, t }: { posts: SidebarPost[]; c
 
   const item = (p: SidebarPost) => (
     <li key={p.slug}>
-      <Link href={p.href} className="block rounded-lg px-2 py-2 hover:bg-sand">
+      <Link href={p.href} className="block rounded-lg px-2 py-2 hover:bg-accent-soft">
         <span className="line-clamp-2 text-sm font-medium text-navy-900">{p.title}</span>
         {p.date ? <span className="text-xs text-slate-500">{p.date}</span> : null}
       </Link>

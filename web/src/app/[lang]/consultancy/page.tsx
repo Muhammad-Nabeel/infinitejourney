@@ -9,7 +9,7 @@ import { getPageGuide } from "@/lib/page-guides";
 import { PageGuideBlocks } from "@/components/PageGuide";
 
 export async function generateMetadata() {
-  return seoMeta("consultancy", { image: "/images/europe.jpg" });
+  return seoMeta("consultancy", { image: "/images/banners/consultancy.jpg" });
 }
 
 // Hub layout (docs/FRONTEND_REDESIGN_PLAN.md §4a): what we do beside the consultation form → country cards →
@@ -29,7 +29,7 @@ export default async function ConsultancyPage() {
           "consultancy-form": (b) => <ConsultancyForm b={b} t={t} locale={locale} />,
           "consultancy-countries": (b) => <ConsultancyCountries b={b} locale={locale} />,
         }}
-        after={[(tone) => <FaqSection title={t.common.faq} faqs={faqs} tone={tone} />]}
+        after={<FaqSection title={t.common.faq} faqs={faqs} />}
       />
     </>
   );

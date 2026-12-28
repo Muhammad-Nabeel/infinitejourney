@@ -2,7 +2,7 @@ import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { seoMeta } from "@/lib/seo";
 import { HotelSearchForm } from "@/components/search/HotelSearchForm";
 import { SearchCard } from "@/components/search/styles";
-import { Breadcrumbs, PageHero } from "@/components/ui";
+import { Breadcrumbs, SearchHero } from "@/components/ui";
 import { FaqSection } from "@/components/ij";
 import { LatestGuides } from "@/components/home/HomeSections";
 import { DestinationsRow } from "@/components/hubs/HubSections";
@@ -12,7 +12,7 @@ import { getPageGuide } from "@/lib/page-guides";
 import { PageGuideBlocks } from "@/components/PageGuide";
 
 export async function generateMetadata() {
-  return seoMeta("hotels", { image: "/images/dubai.jpg" });
+  return seoMeta("hotels", { image: "/images/banners/hotels.jpg" });
 }
 
 // Hub layout (docs/FRONTEND_REDESIGN_PLAN.md §4a): the hotel search in the hero → the page's sections from
@@ -25,20 +25,22 @@ export default async function HotelsPage() {
   return (
     <>
       <Breadcrumbs locale={locale} items={[{ name: t.common.home, path: "/" }, { name: t.nav.hotels, path: "/hotels" }]} />
-      <PageHero {...banner}>
+      <SearchHero {...banner}>
         <SearchCard>
           <HotelSearchForm t={t.search} s={t.hotelSearch} locale={locale} />
         </SearchCard>
-      </PageHero>
+      </SearchHero>
       <PageGuideBlocks
         guide={guide}
         locale={locale}
         auto={{}}
-        after={[
-          (tone) => <DestinationsRow {...props} tone={tone} />,
-          (tone) => <LatestGuides {...props} eyebrow={null} tone={tone} />,
-          (tone) => <FaqSection title={t.common.faq} faqs={faqs} tone={tone} />,
-        ]}
+        after={
+          <>
+            <DestinationsRow {...props} />
+            <LatestGuides {...props} />
+            <FaqSection title={t.common.faq} faqs={faqs} />
+          </>
+        }
       />
     </>
   );

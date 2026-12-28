@@ -7,7 +7,7 @@ import { umrahPages } from "@/data/umrah";
 import { getPublishedPosts } from "@/lib/blog";
 import { blogCategoryKeys, categoryIndexMin, categoryPath } from "@/lib/blog-categories";
 import { policies } from "@/data/policies";
-import { toolList } from "@/components/sections";
+import { toolList } from "@/data/tools";
 import { fromHubs, hubIndexable, toHubs } from "@/lib/route-helpers";
 import { getSitePages } from "@/lib/site-pages";
 import { getIndexableCountries, orNone } from "@/lib/insurance-data";

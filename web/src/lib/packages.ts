@@ -99,18 +99,13 @@ function toView(r: UmrahPackageRow): PackageView {
     faqs: r.faqs, // Umrah: + the Umrah FAQs from admin, added by the page
     stars: r.stars ?? undefined,
     distance: r.distance || undefined,
-    visaSlug: hajj ? "saudi-visit-visa" : umrahVisaSlug,
+    visaSlug: hajj ? undefined : umrahVisaSlug, // a Hajj visa comes with the operator's package; the visit visa is not valid for Hajj
     parents: hajj ? [] : [{ name: "Umrah", path: "/umrah-packages" }],
   };
 }
 
 /** The Umrah packages shown on the website, in admin order. */
 export const umrahPackages = async () => (await getActivePackages()).filter((r) => r.kind === "umrah").map(toView);
-
-/** What the Umrah search needs to list a package. */
-export type UmrahChoice = Pick<PackageView, "key" | "name" | "path" | "nights" | "durationLabel" | "stars" | "fromPKR" | "priceBasis">;
-export const umrahChoices = (list: PackageView[]): UmrahChoice[] =>
-  list.map(({ key, name, path, nights, durationLabel, stars, fromPKR, priceBasis }) => ({ key, name, path, nights, durationLabel, stars, fromPKR, priceBasis }));
 
 /** The Hajj package (/hajj-packages). Undefined only when the database has none. */
 export async function hajjView(): Promise<PackageView | undefined> {

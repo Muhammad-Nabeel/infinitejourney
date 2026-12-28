@@ -3,7 +3,7 @@ import { href } from "@/lib/i18n";
 import { collectionSchema, seoMeta } from "@/lib/seo";
 import { umrahVisaSlug } from "@/lib/visas";
 import { getVisas } from "@/lib/visas-data";
-import { Breadcrumbs, JsonLd, PageHero } from "@/components/ui";
+import { Breadcrumbs, JsonLd, SearchHero } from "@/components/ui";
 import { FaqSection } from "@/components/ij";
 import { SearchCard } from "@/components/search/styles";
 import { VisaSearchForm } from "@/components/search/VisaSearchForm";
@@ -14,7 +14,7 @@ import { getPageGuide } from "@/lib/page-guides";
 import { PageGuideBlocks } from "@/components/PageGuide";
 
 export async function generateMetadata() {
-  return seoMeta("visa", { image: "/images/visa.jpg" });
+  return seoMeta("visa", { image: "/images/banners/visa.jpg" });
 }
 
 // The visas offered as one-click choices in the search, with the short name shown on the pill
@@ -27,7 +27,7 @@ const popular: [slug: string, name: string][] = [
 ];
 
 // Hub layout (docs/FRONTEND_REDESIGN_PLAN.md §4a): the visa search in the hero → the page's sections from
-// Admin → Page Content (country cards by region, guide) → FAQ.
+// Admin → Page Content (country cards, guide) → FAQ.
 export default async function VisaIndex() {
   const t = await getDictionary();
   const locale = await getLocale();
@@ -43,16 +43,16 @@ export default async function VisaIndex() {
     <>
       {listed ? <JsonLd data={collectionSchema({ name: banner.title, description: banner.sub, path: href(locale, "/visa"), items: visas.map((v) => ({ name: v.label, path: href(locale, `/visa/${v.slug}`) })) })} /> : null}
       <Breadcrumbs locale={locale} items={[{ name: t.common.home, path: "/" }, { name: t.nav.visa, path: "/visa" }]} />
-      <PageHero {...banner}>
+      <SearchHero {...banner}>
         <SearchCard>
           <VisaSearchForm s={t.visaSearch} visas={choices} popular={popularChoices} />
         </SearchCard>
-      </PageHero>
+      </SearchHero>
       <PageGuideBlocks
         guide={guide}
         locale={locale}
-        auto={{ "visa-countries": (b) => <VisaRegions b={b} locale={locale} /> }}
-        after={[(tone) => <FaqSection title={t.common.faq} faqs={faqs} tone={tone} />]}
+        auto={{ "visa-countries": (b) => <VisaRegions b={b} t={t} locale={locale} /> }}
+        after={<FaqSection title={t.common.faq} faqs={faqs} />}
       />
     </>
   );

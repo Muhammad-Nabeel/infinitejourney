@@ -4,8 +4,8 @@ Dec 21, 2026 · Open items that need a person: a decision, an approval, informat
 
 ## 1. Decide first
 
-- [ ] **Does Infinite Journey sell travel insurance?** The docs disagree. [FRONTEND_REDESIGN_PLAN.md](FRONTEND_REDESIGN_PLAN.md) §6 says no (decided Dec 16), which is why `/travel-insurance` was not built. [ADMIN_DRIVEN_SITE_PLAN.md](ADMIN_DRIVEN_SITE_PLAN.md) Phase 0 says yes, arranged on WhatsApp. The new page (Step 1, built Dec 21) promises quotes and policies, so it must not go live unless the answer is yes. If yes, update §6 of the redesign plan. If no, revert the page and keep the `/flights#insurance` band.
-- [ ] **Commit the travel insurance page.** Built and tested locally, not committed. Several of its files also contain other uncommitted redesign work, so commit the insurance changes on their own (`develop-nabeel`, push to `origin` and `nabeel`).
+- [x] **Does Infinite Journey sell travel insurance?** Yes (27 Dec 2026): searched, compared and booked on the site with the same form as EasyTrip. Staff confirm each booking and payment.
+- [x] **Commit the frontend, insurance and SEO content work of 27/28 Dec** (`develop-nabeel`, push to `origin` and `nabeel`).
 - [ ] **Transport in the header** (fix list M3 / M6). It still links to `/umrah-packages#transport`. Build a real page as for insurance, or remove it from the header. Then make the header, footer and sitemap list the same pages.
 - [ ] **`experimental.inlineCss`**: keep it or not. It speeds up the first paint on real phones, but `/` grows from 29 to 53 KB. Measure on a Netlify preview first (see TODO.md, "LCP render delay").
 
@@ -30,3 +30,26 @@ Dec 21, 2026 · Open items that need a person: a decision, an approval, informat
 - [ ] **Umrah transport cards:** the bus and train icons were lost when the cards moved to Page Content. Put them back or accept that.
 - [ ] **After the redesign goes live:** field data in PageSpeed Insights ("real users") and the Core Web Vitals report in Search Console. That is what Google ranks on, not the Lighthouse lab score.
 - [ ] **Each new page type:** Lighthouse on mobile, the Rich Results Test, and view source with JavaScript off (redesign plan §7.4).
+
+## 5. After the content update (2026-12-28)
+
+**Confirm**
+
+- [ ] **United Insurance and embassies.** We did not find it on the insurer lists that embassies publish. The German mission in Pakistan has such a list. Confirm before selling Schengen policies; the site does not say "embassy approved".
+- [ ] **Turkey sticker visa:** the visa centre accepts only its own insurance. The site says so; staff should too.
+- [ ] **Hajj 2027:** the last booking date we know is 30 November 2026.
+- [ ] **Service promises:** ziyarat, wheelchair help, halal and prayer stops, group tickets, and a road trip instead of a cancelled Skardu or Gilgit flight.
+- [ ] **Airlines per route and the baggage table** (`/tools/baggage-allowance`), checked from public sources in December 2026.
+- [ ] **Day plans of the 6 northern Pakistan tours** (samples written for the site).
+
+**Provide**
+
+- [ ] Photos for Baku and the 6 northern tours; logos for flynas, flyadeal, Riyadh Air and Azerbaijan Airlines.
+- [ ] Rates for the Umrah cost calculator, and the company bank account in Admin → Settings (shown after an insurance booking).
+
+**Update when the season or a rule changes**
+
+- [ ] Umrah season and Ramadan dates: `page-guides.ts` (`season`), `service-faqs.ts`, `data/umrah.ts`, `data/visa-guides.ts`, `data/flight-hub-texts.ts`, and the Umrah visa's Google description.
+- [ ] Hajj dates and prices: the Hajj row in Admin → Umrah Packages.
+- [ ] Visa fees quoted in texts: UK £135, Schengen €90 / €45, Canada CAD 100 / 500.
+- [ ] Airline and baggage facts: twice a year, with the summer and winter timetables.

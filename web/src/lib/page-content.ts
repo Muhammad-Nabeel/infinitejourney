@@ -19,7 +19,7 @@ export const contentPages = [
   { key: "insurance", label: "Travel insurance", path: "/travel-insurance", sections: true, faqs: "insurance" },
   { key: "deals", label: "Deals", path: "/deals", sections: true, faqs: null },
   { key: "blog", label: "Blog", path: "/blog", sections: false, faqs: null },
-  { key: "home", label: "Home", path: "/", sections: false, faqs: null },
+  { key: "home", label: "Home", path: "/", sections: false, faqs: "home" },
 ] as const satisfies readonly { key: string; label: string; path: string; sections: boolean; faqs: FaqKey | null }[];
 
 export type ContentKey = (typeof contentPages)[number]["key"];

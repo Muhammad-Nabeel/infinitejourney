@@ -18,7 +18,7 @@ import {
   type CountrySummary,
   type InsuranceCountry,
 } from "@/lib/insurance";
-import { defaultDescription, defaultFaqs, defaultIntro, defaultRequirements, defaultTitle } from "@/lib/insurance-country-content";
+import { countryDescription, defaultFaqs, defaultIntro, defaultRequirements, defaultTitle } from "@/lib/insurance-country-content";
 import { getActiveCountries, getActivePlans, getCountryPage, getIndexableCountries, orNone } from "@/lib/insurance-data";
 import { formCountries, formDurations } from "@/lib/insurance-form";
 import { umrahVisaSlug } from "@/lib/visas";
@@ -28,7 +28,7 @@ import { FaqSection } from "@/components/ij";
 import { BookingCard, DetailSection, DetailTitle, TickList } from "@/components/ij/DetailKit";
 import { GuideText } from "@/components/PageGuide";
 import { InsuranceSearchForm } from "@/components/search/InsuranceSearchForm";
-import { Amount } from "@/components/insurance/InsuranceSections";
+import { Amount } from "@/components/insurance/Amount";
 
 /*
  * /travel-insurance/<country>, as EasyTrip's country pages (travel-app/src/app/travel-insurance/[slug]/page.tsx) on our
@@ -52,7 +52,6 @@ const COVER = [
   "Emergency medical treatment and hospital stays abroad, up to the plan's limit",
   "COVID-19 treatment in hospital (and quarantine within hospital premises)",
   "Medical evacuation and repatriation to Pakistan",
-  "A policy letter in your name for your visa file",
 ];
 const RELATED = 12;
 
@@ -73,11 +72,15 @@ async function visaFor(c: Pick<InsuranceCountry, "code" | "name">) {
   return visas.find((v) => v.country === (alias[c.code] ?? c.name) && v.slug !== umrahVisaSlug);
 }
 
-/** Other countries in the same region, starting after this one, so links spread across the list. */
+/**
+ * Other countries on the same price region: first the pages with their own text (they are in Google), then the rest,
+ * starting after this one so the links spread across the list.
+ */
 function related(all: CountrySummary[], c: InsuranceCountry) {
   const same = all.filter((x) => x.region === c.region);
   const i = same.findIndex((x) => x.code === c.code);
-  return [...same.slice(i + 1), ...same.slice(0, Math.max(i, 0))].slice(0, RELATED);
+  const others = [...same.slice(i + 1), ...same.slice(0, Math.max(i, 0))];
+  return [...others.filter((x) => x.indexable), ...others.filter((x) => !x.indexable)].slice(0, RELATED);
 }
 
 export async function generateMetadata({ params }: Props) {
@@ -90,7 +93,7 @@ export async function generateMetadata({ params }: Props) {
     locale: await getLocale(),
     path: countryPath(c),
     title: c.seo_title || defaultTitle(c.code, c.name, c.region),
-    description: c.seo_description || defaultDescription(c.code, c.name, c.region, from),
+    description: countryDescription(c, from),
     // Admin → Insurance Countries → "Show in Google".
     noindex: !c.indexable,
   });
@@ -141,7 +144,7 @@ export default async function InsuranceCountryPage({ params }: Props) {
 
       <div className="container-page grid gap-10 pb-14 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="min-w-0 space-y-14">
-          <DetailSection id="compare" title={`Compare ${c.name} travel insurance`} sub={`Choose how long you will be away and who is travelling to see every plan that covers ${c.name}, priced for your travellers.`}>
+          <DetailSection id="compare" title={`Compare ${c.name} travel insurance`} sub={`Choose your starting date to see every plan that covers ${c.name}. You can then narrow the list by trip length, individual or family, insurer and medical cover, and book online.`}>
             <div className="rounded-[var(--radius-card)] bg-white shadow-[var(--shadow-lift)] ring-1 ring-slate-200">
               <InsuranceSearchForm t={t.search} s={t.insuranceSearch} locale={locale} countries={formCountries(countries)} durations={formDurations(plans)} initial={{ country: c.code }} />
             </div>
@@ -150,13 +153,13 @@ export default async function InsuranceCountryPage({ params }: Props) {
           {individual.length ? (
             <DetailSection id="prices" title={`${c.name} travel insurance prices`} sub="The cheapest plan for each trip length. Search your trip to see every plan.">
               <div className="overflow-x-auto rounded-[var(--radius-card)] ring-1 ring-slate-200">
-                <table className="w-full min-w-[420px] text-sm">
+                <table className="w-full text-sm">
                   <caption className="sr-only">{c.name} travel insurance starting prices</caption>
-                  <thead className="bg-sand">
+                  <thead className="bg-accent-soft/70">
                     <tr>
-                      <th scope="col" className="px-4 py-3 text-start font-semibold">Trip length</th>
-                      <th scope="col" className="px-4 py-3 text-end font-semibold">Individual (per person)</th>
-                      <th scope="col" className="px-4 py-3 text-end font-semibold">Family</th>
+                      <th scope="col" className="px-3 py-3 text-start font-semibold sm:px-4">Trip length</th>
+                      <th scope="col" className="px-3 py-3 text-end font-semibold sm:px-4">Per person</th>
+                      <th scope="col" className="px-3 py-3 text-end font-semibold sm:px-4">Family plan</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-200">
@@ -164,9 +167,9 @@ export default async function InsuranceCountryPage({ params }: Props) {
                       const fam = family.get(row.duration);
                       return (
                         <tr key={row.duration}>
-                          <th scope="row" className="px-4 py-3 text-start font-medium">{durationLabel(row.duration)}</th>
-                          <td className="px-4 py-3 text-end"><Amount value={row.price} currency={row.currency} /></td>
-                          <td className="px-4 py-3 text-end">{fam ? <Amount value={fam.price} currency={fam.currency} /> : "—"}</td>
+                          <th scope="row" className="px-3 py-3 text-start font-medium sm:px-4">{durationLabel(row.duration)}</th>
+                          <td className="px-3 py-3 text-end whitespace-nowrap sm:px-4"><Amount value={row.price} currency={row.currency} /></td>
+                          <td className="px-3 py-3 text-end whitespace-nowrap sm:px-4">{fam ? <Amount value={fam.price} currency={fam.currency} /> : "—"}</td>
                         </tr>
                       );
                     })}
@@ -174,7 +177,7 @@ export default async function InsuranceCountryPage({ params }: Props) {
                 </table>
               </div>
               <p className="mt-4 text-sm text-slate-600">
-                Individual prices are for travellers up to 65. {ages ? ageLoadingText(ages) : ""} A family plan covers a husband, wife and up to 3 children under 18.
+                Prices per person are for travellers up to 65. {ages ? ageLoadingText(ages) : ""} A family plan covers a husband, wife and up to 3 children under 18.
               </p>
             </DetailSection>
           ) : null}
@@ -191,7 +194,7 @@ export default async function InsuranceCountryPage({ params }: Props) {
           </DetailSection>
 
           <DetailSection id="cover" title="What the plans cover">
-            <TickList items={COVER} cols={2} />
+            <TickList items={[...COVER, isSchengenMember(c.code) ? "A policy letter in your name for your visa file" : "A policy letter in your name"]} cols={2} />
           </DetailSection>
 
           {c.details ? (
@@ -235,9 +238,9 @@ export default async function InsuranceCountryPage({ params }: Props) {
             { label: "Plans", value: "Individual or family" },
             ...(insurers.length ? [{ label: "Insurer", value: insurers.join(", ") }] : []),
           ]}
-          notes={["Compare plans and prices before you pay", "Policy sent on WhatsApp and email", "Your adviser helps before and after you buy"]}
+          notes={["Book online, pay by bank transfer or at our office", "Policy sent on WhatsApp and email", "Your adviser helps before and after you buy"]}
         >
-          <a href="#compare" className="btn-primary w-full justify-center">Compare plans</a>
+          <a href="#compare" className="btn-primary w-full justify-center">Compare and book</a>
           <Link rel="nofollow" href={href(locale, enquiryPath("insurance", href(locale, countryPath(c)), { Destination: c.name }))} className="btn-outline mt-3 w-full justify-center">Send a request</Link>
         </BookingCard>
       </div>

@@ -40,7 +40,7 @@ export const autoSources = {
   "insurance-schengen": { label: "Links to the Schengen country insurance pages and the Schengen visa guide (Insurance Countries)", full: false, heading: "Schengen visa insurance by country", uses: "both" },
   "insurance-destinations": { label: "Popular destinations (Insurance Countries marked popular)", full: false, heading: "Popular destinations", uses: "both" },
   "insurance-countries": { label: "Every country, grouped by price region (Insurance Countries)", full: false, heading: "Travel insurance by country", uses: "both" },
-  "visa-countries": { label: "Visa countries, grouped by region with their own headings", full: false, heading: "", uses: "both" },
+  "visa-countries": { label: "Visa countries, with their region as a label", full: false, heading: "Visit visas by country", uses: "both" },
   "tours-international": { label: "International tour cards", full: false, heading: "International tours", uses: "both" },
   "tours-pakistan": { label: "Northern Pakistan tour cards (linked as /tours#pakistan)", full: false, heading: "Northern Pakistan", uses: "both" },
   "consultancy-form": { label: "Consultation form, with this block's title and text beside it (lists get ticks)", full: true, heading: "What we do", uses: "both" },

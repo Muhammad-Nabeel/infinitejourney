@@ -1,4 +1,3 @@
-import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { seoMeta } from "@/lib/seo";
 import { getContact } from "@/lib/contact";
@@ -6,7 +5,8 @@ import { fullAddress, whatsappDisplay } from "@/lib/contact-info";
 import { getBusiness } from "@/lib/business";
 import { waLink } from "@/lib/whatsapp";
 import { QuoteForm } from "@/components/client/QuoteForm";
-import { Breadcrumbs, Faq } from "@/components/ui";
+import { Breadcrumbs, PageHero } from "@/components/ui";
+import { FaqSection, Icon3d } from "@/components/ij";
 import { WhatsAppIcon } from "@/components/brand-icons";
 import { OfficeMap } from "@/components/OfficeMap";
 import { getFaqs } from "@/lib/service-faqs";
@@ -23,18 +23,17 @@ export default async function ContactPage() {
   return (
     <>
       <Breadcrumbs locale={locale} items={[{ name: t.common.home, path: "/" }, { name: t.nav.contact, path: "/contact" }]} />
-      <section className="container-page grid gap-10 py-10 lg:grid-cols-2">
+      <PageHero title={page.heading} sub={page.replyPromise} image="/images/office.jpg" />
+      <section className="container-page grid gap-10 py-10 sm:pt-14 lg:grid-cols-2">
         <div>
-          <h1 className="text-3xl font-bold sm:text-4xl">{page.heading}</h1>
-          <p className="mt-3 text-lg text-slate-700">{page.replyPromise}</p>
-          <ul className="mt-8 space-y-5">
-            <li className="flex gap-3"><Phone className="mt-1 size-5 text-brand" aria-hidden /><div><p className="font-semibold">Phone (UAN)</p><a href={`tel:${contact.phoneE164}`} dir="ltr" className="text-lg hover:underline">{contact.phoneDisplay}</a></div></li>
-            <li className="flex gap-3"><WhatsAppIcon className="mt-1 size-5 text-wa-dark" /><div><p className="font-semibold">WhatsApp</p><a href={waLink(contact.whatsapp, "Assalam o Alaikum, I have a travel enquiry.")} target="_blank" rel="noopener" className="text-lg hover:underline" dir="ltr">{whatsappDisplay(contact)}</a></div></li>
-            <li className="flex gap-3"><Mail className="mt-1 size-5 text-brand" aria-hidden /><div><p className="font-semibold">Email</p><a href={`mailto:${contact.email}`} className="hover:underline">{contact.email}</a></div></li>
-            <li className="flex gap-3"><MapPin className="mt-1 size-5 text-brand" aria-hidden /><div><p className="font-semibold">Office</p><p>{fullAddress(contact)}</p></div></li>
-            <li className="flex gap-3"><Clock className="mt-1 size-5 text-brand" aria-hidden /><div><p className="font-semibold">Office hours</p><p>{contact.hours.display}</p></div></li>
+          <ul className="space-y-5">
+            <li className="flex items-center gap-4"><Icon3d name="phone" className="size-12" /><div><p className="font-semibold">Phone (UAN)</p><a href={`tel:${contact.phoneE164}`} dir="ltr" className="text-lg hover:underline">{contact.phoneDisplay}</a></div></li>
+            <li className="flex items-center gap-4"><span className="grid size-12 shrink-0 place-items-center"><WhatsAppIcon className="size-9 text-wa-dark" /></span><div><p className="font-semibold">WhatsApp</p><a href={waLink(contact.whatsapp, "Assalam o Alaikum, I have a travel enquiry.")} target="_blank" rel="noopener" className="text-lg hover:underline" dir="ltr">{whatsappDisplay(contact)}</a></div></li>
+            <li className="flex items-center gap-4"><Icon3d name="email" className="size-12" /><div><p className="font-semibold">Email</p><a href={`mailto:${contact.email}`} className="hover:underline">{contact.email}</a></div></li>
+            <li className="flex items-center gap-4"><Icon3d name="location" className="size-12" /><div><p className="font-semibold">Office</p><p>{fullAddress(contact)}</p></div></li>
+            <li className="flex items-center gap-4"><Icon3d name="clock" className="size-12" /><div><p className="font-semibold">Office hours</p><p>{contact.hours.display}</p></div></li>
           </ul>
-          <div className="mt-8 rounded-[var(--radius-card)] bg-sand p-5 text-sm text-slate-700">
+          <div className="mt-8 rounded-[var(--radius-card)] bg-accent-soft/70 p-5 text-sm text-slate-700">
             <p className="font-semibold text-navy-900">Payment</p>
             <p className="mt-1">Pay at our DHA Lahore office or by bank transfer. Only pay into the company account below; we will never ask you to pay into a personal account.</p>
             {bankAccount ? (
@@ -62,7 +61,7 @@ export default async function ContactPage() {
           ]}
         />
       </section>
-      <Faq title={t.common.faq} faqs={await getFaqs("general")} />
+      <FaqSection title={t.common.faq} faqs={await getFaqs("general")} />
       <OfficeMap contact={contact} waLabel={t.top.whatsapp} />
     </>
   );

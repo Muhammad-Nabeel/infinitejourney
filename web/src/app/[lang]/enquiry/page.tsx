@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, BedDouble, CircleHelp, Landmark, Map, Plane, ShieldCheck, Tag } from "lucide-react";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
-import { enquiryKinds, type EnquiryKind } from "@/lib/enquiry";
+import { enquiryKinds, localPath, type EnquiryKind } from "@/lib/enquiry";
 import { href } from "@/lib/i18n";
 import { pageMeta } from "@/lib/seo";
 import { EnquiryForm } from "@/components/client/EnquiryForm";
@@ -42,8 +42,7 @@ export default async function EnquiryPage({ searchParams }: PageProps<"/[lang]/e
   }
 
   // Back to the page the search was made on (a local path, with its query for a results page), else the service page
-  const rawSrc = sp.get("src") ?? "";
-  const src = /^\/(?!\/)[\w\-/]*(\?[\w\-.~%&=+]*)?$/.test(rawSrc) ? rawSrc : href(locale, servicePath[kind]);
+  const src = localPath(sp.get("src") ?? "", href(locale, servicePath[kind]));
   const Icon = icons[kind];
   const kindLabel = t.enquiry.kinds[kind];
   const text = kind === "insurance" || kind === "question" ? { ...t.enquiry, ...t.enquiry[kind] } : t.enquiry;

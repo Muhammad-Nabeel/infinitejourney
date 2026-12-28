@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Check, ShieldCheck } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { href, type Locale } from "@/lib/i18n";
 import {
   ageLoadingText,
@@ -9,7 +9,6 @@ import {
   durationLabel,
   insuranceRegions,
   isSchengenMember,
-  money,
   planPrice,
   regionLabel,
   sharedAgeLoadings,
@@ -19,7 +18,8 @@ import {
   type InsuranceRegion,
 } from "@/lib/insurance";
 import { BlockSection, type AutoBlock } from "../PageGuide";
-import { Price } from "../client/switchers";
+import { Icon3d, LinkCard } from "../ij";
+import { Amount } from "./Amount";
 import { isRemoteImage } from "@/lib/image-ref";
 import { canOptimizeUpload } from "@/lib/storage/upload-hosts";
 import { getVisa } from "@/lib/visas-data";
@@ -30,11 +30,6 @@ import { getVisa } from "@/lib/visas-data";
  * insurance-guide.tsx). A section with no data is not rendered (docs/ADMIN_DRIVEN_SITE_PLAN.md rule 7).
  * SEO (docs/FRONTEND_REDESIGN_PLAN.md §7): every price and link is in the server HTML; each link says where it goes.
  */
-
-/** PKR goes through the site's currency switcher; any other currency is shown as stored. */
-export function Amount({ value, currency }: { value: number; currency: string }) {
-  return currency === "PKR" ? <Price pkr={value} /> : <>{money(value, currency)}</>;
-}
 
 /** Trip lengths shown in the tables (the search offers all of them). */
 const TABLE_DURATIONS: InsuranceDuration[] = ["7D", "15D", "31D", "92D", "180D", "1Y", "2Y"];
@@ -56,7 +51,7 @@ export function InsurancePlanCards({ b, plans }: { b: AutoBlock; plans: Insuranc
             return individual || family ? [{ d, individual, family }] : [];
           });
           return (
-            <li key={p.id} className="flex flex-col rounded-[var(--radius-card)] bg-white p-6 shadow-sm ring-1 ring-slate-200">
+            <li key={p.id} className="card flex h-full flex-col p-6">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   {p.insurer_logo ? (
@@ -65,7 +60,7 @@ export function InsurancePlanCards({ b, plans }: { b: AutoBlock; plans: Insuranc
                   <p className="text-sm text-slate-600">{p.insurer}</p>
                   <H className="text-xl font-semibold">{p.name} plan</H>
                 </div>
-                {p.discount_percent ? <span className="chip border-wa/30 bg-wa/10 text-wa-dark">{p.discount_percent}% off</span> : <ShieldCheck className="size-7 shrink-0 text-brand" aria-hidden />}
+                {p.discount_percent ? <span className="chip border-wa/30 bg-wa/10 text-wa-dark">{p.discount_percent}% off</span> : <Icon3d name="insurance" className="size-12" />}
               </div>
               <p className="mt-3 text-2xl font-bold text-navy-900">{p.coverage}</p>
               <p className="text-sm text-slate-600">medical cover · {p.regions.map(regionLabel).join(", ")}</p>
@@ -125,7 +120,7 @@ export function InsurancePriceTable({ b, plans }: { b: AutoBlock; plans: Insuran
       <div className="overflow-x-auto rounded-[var(--radius-card)] bg-white ring-1 ring-slate-200">
         <table className="w-full min-w-[640px] text-sm">
           <caption className="sr-only">Starting travel insurance prices per person by region and trip length</caption>
-          <thead className="bg-sand text-navy-900">
+          <thead className="bg-accent-soft/70 text-navy-900">
             <tr>
               <th scope="col" className="px-4 py-3 text-start font-semibold">Region</th>
               {cols.map((d) => (
@@ -195,22 +190,12 @@ export function InsuranceDestinations({ b, countries, plans, locale }: { b: Auto
   const H = sub(b);
   return (
     <BlockSection block={b} tone={b.tone}>
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="grid-even">
         {list.map((c) => {
           const f = from.get(c.region);
           return (
             <li key={c.code}>
-              <Link href={href(locale, countryPath(c))} className="group flex h-full items-center justify-between gap-3 rounded-2xl bg-white px-5 py-4 ring-1 ring-slate-200 transition hover:ring-brand">
-                <span>
-                  <H className="font-semibold group-hover:text-brand-dark">{c.name} travel insurance</H>
-                  {f ? (
-                    <span className="block text-sm text-slate-600">
-                      From <Amount value={f.price} currency={f.currency} /> · {durationLabel(f.duration)}
-                    </span>
-                  ) : null}
-                </span>
-                <ArrowRight className="btn-arrow size-4 shrink-0 text-brand-dark rtl:rotate-180" aria-hidden />
-              </Link>
+              <LinkCard heading={H} href={href(locale, countryPath(c))} title={`${c.name} travel insurance`} text={f ? <>From <Amount value={f.price} currency={f.currency} /> · {durationLabel(f.duration)}</> : undefined} />
             </li>
           );
         })}

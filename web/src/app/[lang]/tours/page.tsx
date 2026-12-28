@@ -1,7 +1,7 @@
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { href } from "@/lib/i18n";
 import { collectionSchema, seoMeta } from "@/lib/seo";
-import { Breadcrumbs, JsonLd, PageHero } from "@/components/ui";
+import { Breadcrumbs, JsonLd, SearchHero } from "@/components/ui";
 import { FaqSection } from "@/components/ij";
 import { SearchCard } from "@/components/search/styles";
 import { TourSearchForm } from "@/components/search/TourSearchForm";
@@ -13,7 +13,7 @@ import { getPageGuide } from "@/lib/page-guides";
 import { PageGuideBlocks } from "@/components/PageGuide";
 
 export async function generateMetadata() {
-  return seoMeta("tours", { image: "/images/turkey.jpg" });
+  return seoMeta("tours", { image: "/images/banners/tours.jpg" });
 }
 
 // Hub layout (docs/FRONTEND_REDESIGN_PLAN.md §4a): the tour search in the hero → the page's sections from
@@ -32,11 +32,11 @@ export default async function ToursPage() {
     <>
       {listed.length ? <JsonLd data={collectionSchema({ name: banner.title, description: banner.sub, path: href(locale, "/tours"), items: listed.map((p) => ({ name: p.name, path: href(locale, p.path) })) })} /> : null}
       <Breadcrumbs locale={locale} items={[{ name: t.common.home, path: "/" }, { name: t.nav.tours, path: "/tours" }]} />
-      <PageHero {...banner}>
+      <SearchHero {...banner}>
         <SearchCard>
           <TourSearchForm t={t.search} s={t.tourSearch} locale={locale} tours={choices} filterCards={listed.length > 0} />
         </SearchCard>
-      </PageHero>
+      </SearchHero>
       <PageGuideBlocks
         guide={guide}
         locale={locale}
@@ -44,7 +44,7 @@ export default async function ToursPage() {
           "tours-international": (b) => <TourCards b={b} items={abroad} locale={locale} />,
           "tours-pakistan": (b) => <TourCards b={b} items={pakistan} locale={locale} />,
         }}
-        after={[(tone) => <FaqSection title={t.common.faq} faqs={faqs} tone={tone} />]}
+        after={<FaqSection title={t.common.faq} faqs={faqs} />}
       />
     </>
   );

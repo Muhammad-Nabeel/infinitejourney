@@ -2,7 +2,7 @@ import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { seoMeta } from "@/lib/seo";
 import { InsuranceSearchForm } from "@/components/search/InsuranceSearchForm";
 import { SearchCard } from "@/components/search/styles";
-import { Breadcrumbs, PageHero } from "@/components/ui";
+import { Breadcrumbs, SearchHero } from "@/components/ui";
 import { FaqSection } from "@/components/ij";
 import { getBanner } from "@/lib/page-banners";
 import { getFaqs } from "@/lib/service-faqs";
@@ -36,11 +36,11 @@ export default async function TravelInsurancePage() {
   return (
     <>
       <Breadcrumbs locale={locale} items={[{ name: t.common.home, path: "/" }, { name: t.nav.insurance, path: "/travel-insurance" }]} />
-      <PageHero {...banner}>
+      <SearchHero {...banner}>
         <SearchCard>
-          <InsuranceSearchForm t={t.search} s={t.insuranceSearch} locale={locale} countries={formCountries(countries)} durations={formDurations(plans)} />
+          <InsuranceSearchForm t={t.search} s={t.insuranceSearch} locale={locale} countries={formCountries(countries)} durations={formDurations(plans)} steps />
         </SearchCard>
-      </PageHero>
+      </SearchHero>
       <PageGuideBlocks
         guide={guide}
         locale={locale}
@@ -51,7 +51,7 @@ export default async function TravelInsurancePage() {
           "insurance-destinations": (b) => <InsuranceDestinations b={b} countries={countries} plans={plans} locale={locale} />,
           "insurance-countries": (b) => <InsuranceCountryList b={b} countries={countries} locale={locale} />,
         }}
-        after={[(tone) => <FaqSection title={t.common.faq} faqs={faqs} tone={tone} />]}
+        after={<FaqSection title={t.common.faq} faqs={faqs} />}
       />
     </>
   );
