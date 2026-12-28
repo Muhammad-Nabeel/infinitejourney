@@ -11,13 +11,19 @@ type Payload = {
 declare global {
   interface Window {
     gtag?: (...args: unknown[]) => void;
+    dataLayer?: unknown[];
     fbq?: (...args: unknown[]) => void;
   }
 }
 
-/** Analytics event to GA4 and Meta Pixel (no-op if not configured). */
+/** Analytics event to GA4 (directly or through Google Tag Manager) and Meta Pixel (no-op if not configured). */
 export function track(event: string, params: Record<string, unknown> = {}) {
-  window.gtag?.("event", event, params);
+  if (window.gtag) window.gtag("event", event, params);
+  else if (window.dataLayer) {
+    window.dataLayer.push({ event, ...params });
+    // Tag Manager keeps every value until it is replaced: clear them, or a lead's details would be sent with the next click.
+    window.dataLayer.push(Object.fromEntries(Object.keys(params).map((k) => [k, undefined])));
+  }
   if (event === "generate_lead") window.fbq?.("track", "Lead", params);
 }
 

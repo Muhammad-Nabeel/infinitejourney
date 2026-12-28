@@ -1,6 +1,6 @@
 "use server";
 
-import { randomUUID } from "node:crypto";
+import { createPrivateKey, randomUUID } from "node:crypto";
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import nodemailer from "nodemailer";
@@ -9,8 +9,10 @@ import { businessTag, getBusiness, saveBusiness, type Business } from "@/lib/bus
 import { brandTag, saveBrand, type Brand } from "@/lib/brand";
 import { isImageRef } from "@/lib/image-ref";
 import { contactTag, saveContact } from "@/lib/contact";
+import { getGa4Report } from "@/lib/ga4";
 import { toWhatsAppDigits, weekDays, type Contact } from "@/lib/contact-info";
 import { site } from "@/lib/site";
+import { ga4IdPattern, gtmIdPattern, siteTagCacheTag } from "@/lib/site-tag";
 import { currencies, getSettings, paymentMethods, saveSettings, sabreBaseUrls, tracingRates, type Branch, type Currency, type Settings } from "@/lib/settings";
 import type { AreaId } from "./areas";
 
@@ -45,19 +47,55 @@ export async function saveBrandDetails(fd: FormData) {
   back("brand", { ok: "Brand saved. The website shows it now." });
 }
 
-/* ---------- 2. Site Analytics ---------- */
+/* ---------- 2. Site Analytics (the tag is read by the public site) ---------- */
 
 export async function saveAnalytics(fd: FormData) {
   await requireAdmin();
   const mode = str(fd, "mode") === "ga4" ? "ga4" : "gtm";
   const gtmId = str(fd, "gtmId").toUpperCase();
   const ga4Id = str(fd, "ga4Id").toUpperCase();
-  if (gtmId && !/^GTM-[A-Z0-9]+$/.test(gtmId)) back("analytics", { error: "GTM Container ID looks like GTM-XXXXXXX." });
-  if (ga4Id && !/^G-[A-Z0-9]+$/.test(ga4Id)) back("analytics", { error: "GA4 Measurement ID looks like G-XXXXXXXXXX." });
-  if (mode === "gtm" && !gtmId) back("analytics", { error: "Google Tag Manager mode needs a GTM Container ID." });
-  if (mode === "ga4" && !ga4Id) back("analytics", { error: "Google Analytics 4 mode needs a GA4 Measurement ID." });
+  if (gtmId && !gtmIdPattern.test(gtmId)) back("analytics", { error: "GTM Container ID looks like GTM-XXXXXXX." });
+  if (ga4Id && !ga4IdPattern.test(ga4Id)) back("analytics", { error: "GA4 Measurement ID looks like G-XXXXXXXXXX." });
+  // Both empty turns tracking off.
+  if (mode === "gtm" && !gtmId && ga4Id) back("analytics", { error: "Google Tag Manager mode needs a GTM Container ID." });
+  if (mode === "ga4" && !ga4Id && gtmId) back("analytics", { error: "Google Analytics 4 mode needs a GA4 Measurement ID." });
   await saveSettings("analytics", { mode, gtmId, ga4Id });
-  back("analytics", { ok: "Site analytics saved." });
+  updateTag(siteTagCacheTag);
+  revalidatePath("/", "layout");
+  back("analytics", { ok: gtmId || ga4Id ? "Site analytics saved. Every page of the website loads the tag now." : "Tracking is off: the website loads no Google tag." });
+}
+
+/** Saves the service account the dashboard reads GA4 with, then asks GA4 for a report to prove that it works. */
+export async function saveGa4Reports(fd: FormData) {
+  await requireAdmin();
+  const fail = (error: string) => back("analytics", { error });
+  const propertyId = str(fd, "propertyId").replace(/^properties\//, "");
+  // The key box takes the private key, or the whole .json key file, which also holds the email.
+  const pasted = str(fd, "privateKey").replace(/\\n/g, "\n").replace(/\r/g, "");
+  const key = pasted.match(/-----BEGIN PRIVATE KEY-----[\s\S]+?-----END PRIVATE KEY-----/)?.[0] ?? "";
+  const clientEmail = pasted.match(/"client_email"\s*:\s*"([^"]+)"/)?.[1] ?? str(fd, "clientEmail");
+
+  if (!propertyId && !clientEmail && !pasted) {
+    await saveSettings("ga4Reports", { propertyId, clientEmail, privateKey: "" });
+    back("analytics", { ok: "Dashboard reports disconnected." });
+  }
+  if (!/^\d+$/.test(propertyId)) fail("The Property ID is a number, e.g. 123456789 (GA4 → Admin → Property details). It is not the G- Measurement ID.");
+  if (!/^[^\s@]+@[^\s@]+$/.test(clientEmail)) fail("Enter the service account email, or paste the whole .json key file.");
+  if (pasted) {
+    try {
+      createPrivateKey(key);
+    } catch {
+      fail("That key is not complete. Open the downloaded .json file, copy everything in it and paste it again.");
+    }
+  }
+  const privateKey = key || (await getSettings()).ga4Reports.privateKey;
+  if (!privateKey) fail("Paste the service account key.");
+
+  const value = { propertyId, clientEmail, privateKey };
+  await saveSettings("ga4Reports", value);
+  const result = await getGa4Report(value);
+  if (!result.ok) fail(`Saved, but the connection does not work yet. ${result.reason}`);
+  else back("analytics", { ok: `Connected. GA4 counted ${result.report.visitors.toLocaleString("en")} visitors in the last 30 days; the dashboard shows the details.` });
 }
 
 /* ---------- 3. Google Sign-In ---------- */

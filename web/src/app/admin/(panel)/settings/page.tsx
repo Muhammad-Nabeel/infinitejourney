@@ -47,7 +47,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/admin/s
         <div className="min-w-0">
           <div className="mb-4">
             <Note>
-              Settings are saved here, but the public website does not read them yet (except Brand, Contact Details and Business Details): it still uses the values in its code and environment
+              Settings are saved here, but the public website does not read them yet (except Brand, Site Analytics, Contact Details and Business Details): it still uses the values in its code and environment
               variables. Each area is connected as its feature is built. Test Connection and Send test error work now.
             </Note>
           </div>

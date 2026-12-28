@@ -1,5 +1,5 @@
 import {
-  Briefcase, CalendarCheck, Car, ChartColumn, FileText, Files, Globe, Handshake, Images, Inbox, Landmark, LayoutDashboard,
+  Briefcase, CalendarCheck, Car, ChartColumn, FileText, Files, Globe, Handshake, Images, Landmark, LayoutDashboard,
   Map, MapPin, MapPinned, MessagesSquare, Newspaper, Plane, Route, Search, Settings, ShieldCheck, Stamp, Star, Ticket,
   type LucideIcon,
 } from "lucide-react";
@@ -21,8 +21,7 @@ export const adminNav: { group: string; items: NavItem[] }[] = [
     group: "Overview",
     items: [
       { href: "/admin", label: "Dashboard", icon: LayoutDashboard, built: true },
-      { href: "/admin/bookings", label: "Bookings", icon: CalendarCheck, built: false, description: "Booking requests from checkout (Cash on Delivery and Pay at Branch)." },
-      { href: "/admin/leads", label: "Leads", icon: Inbox, built: true },
+      { href: "/admin/bookings", label: "Bookings", icon: CalendarCheck, built: true },
       { href: "/admin/tracking-report", label: "Tracking Report", icon: ChartColumn, built: true },
     ],
   },

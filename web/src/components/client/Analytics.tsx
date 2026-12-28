@@ -3,17 +3,17 @@
 import Script from "next/script";
 import { useEffect } from "react";
 import { track } from "@/lib/client";
+import type { SiteTag } from "@/lib/site-tag";
 
-const GA = process.env.NEXT_PUBLIC_GA_ID;
 const PIXEL = process.env.NEXT_PUBLIC_META_PIXEL_ID;
 const CLARITY = process.env.NEXT_PUBLIC_CLARITY_ID;
 
 /**
- * GA4, Meta Pixel and Microsoft Clarity, each loaded only when its ID is set.
- * GA4 loads after hydration; Pixel and Clarity load once the page is idle (lazyOnload), off the LCP path.
+ * GA4 or Google Tag Manager (Admin → Settings → Site Analytics), Meta Pixel and Microsoft Clarity (env), each loaded
+ * only when its ID is set. Google's tag loads after hydration; Pixel and Clarity load once the page is idle (lazyOnload), off the LCP path.
  * Events: search (search_*), generate_lead (forms), whatsapp_click, phone_click.
  */
-export function Analytics() {
+export function Analytics({ tag }: { tag: SiteTag | null }) {
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       const a = (e.target as HTMLElement | null)?.closest?.("a");
@@ -28,11 +28,16 @@ export function Analytics() {
 
   return (
     <>
-      {GA ? (
+      {tag?.type === "gtm" ? (
+        <Script id="gtm" strategy="afterInteractive">
+          {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${tag.id}');`}
+        </Script>
+      ) : null}
+      {tag?.type === "ga4" ? (
         <>
-          <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA}`} strategy="afterInteractive" />
+          <Script src={`https://www.googletagmanager.com/gtag/js?id=${tag.id}`} strategy="afterInteractive" />
           <Script id="ga4" strategy="afterInteractive">
-            {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.gtag=gtag;gtag('js',new Date());gtag('config','${GA}');`}
+            {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.gtag=gtag;gtag('js',new Date());gtag('config','${tag.id}');`}
           </Script>
         </>
       ) : null}

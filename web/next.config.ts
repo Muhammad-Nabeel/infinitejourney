@@ -36,7 +36,11 @@ const nextConfig: NextConfig = {
     },
   },
   async redirects() {
-    return old.map(([source, destination]) => ({ source, destination, permanent: true }));
+    return [
+      ...old.map(([source, destination]) => ({ source, destination, permanent: true })),
+      // Leads and bookings are the same thing: one admin page (Dec 28, 2026).
+      { source: "/admin/leads", destination: "/admin/bookings", permanent: false },
+    ];
   },
   // Staging (plan: new.infinitejourney.com.pk): NEXT_PUBLIC_NOINDEX=1 adds a noindex header to every page.
   async headers() {

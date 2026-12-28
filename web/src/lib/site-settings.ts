@@ -18,15 +18,17 @@ export const settingTag = (key: string) => `site-settings-${key}`;
  * The saved value, or null when the row is missing, Supabase is not set, or the database cannot be reached
  * (callers then use their code defaults: the site never fails because of this).
  * The admin form passes fresh: true to see what is stored right now.
+ * field: only this part of the value, for a row that also holds secrets a public page must not cache.
  */
-export async function readSetting<T>(key: string, { fresh = false, strict = false } = {}): Promise<Partial<T> | null> {
+export async function readSetting<T>(key: string, { fresh = false, strict = false, field = "" } = {}): Promise<Partial<T> | null> {
   if (!siteSettingsConfigured) return null;
-  if (strict) return fetchSetting<T>(key, true, true);
-  if (fresh || !isBuild) return fetchSetting<T>(key, fresh);
+  if (strict) return fetchSetting<T>(key, field, true, true);
+  if (fresh || !isBuild) return fetchSetting<T>(key, field, fresh);
   // `next build` renders ~300 pages, each reading the same few rows. A failed read is not kept in the
   // data cache, so without this every page would ask (and wait) again: once per key per build worker.
-  let p = buildReads.get(key);
-  if (!p) buildReads.set(key, (p = fetchSetting(key, false)));
+  const id = `${key}.${field}`;
+  let p = buildReads.get(id);
+  if (!p) buildReads.set(id, (p = fetchSetting(key, field, false)));
   return p as Promise<Partial<T> | null>;
 }
 
@@ -36,11 +38,11 @@ const buildReads = new Map<string, Promise<unknown>>();
 const TIMEOUT_MS = 8000;
 
 /** strict: throw instead of returning null when the database cannot be read (before a save that merges into it). */
-async function fetchSetting<T>(key: string, fresh: boolean, strict = false): Promise<Partial<T> | null> {
+async function fetchSetting<T>(key: string, field: string, fresh: boolean, strict = false): Promise<Partial<T> | null> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     const read = (async () => {
-      const res = await fetch(`${sbUrl}/rest/v1/site_settings?key=eq.${encodeURIComponent(key)}&select=value`, {
+      const res = await fetch(`${sbUrl}/rest/v1/site_settings?key=eq.${encodeURIComponent(key)}&select=${field ? `value:value->${field}` : "value"}`, {
         headers,
         ...(fresh ? { cache: "no-store" as const } : { cache: "force-cache" as const, next: { tags: [settingTag(key)] } }),
       });

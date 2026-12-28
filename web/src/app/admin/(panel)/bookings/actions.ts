@@ -11,5 +11,5 @@ export async function updateStatus(formData: FormData) {
   const status = `${formData.get("status") ?? ""}` as LeadStatus;
   if (!id || !leadStatuses.includes(status)) return;
   await setLeadStatus(id, status);
-  revalidatePath("/admin/leads");
+  revalidatePath("/admin/bookings");
 }

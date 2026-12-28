@@ -24,7 +24,7 @@ npm run build && npm start
 | `src/data/testimonials.ts` | YouTube video testimonials |
 | `src/lib/dictionaries/` | English and Urdu interface text |
 | `src/app/[lang]/…` | Page templates |
-| `/admin/leads` | Leads list (Basic auth) |
+| `/admin/bookings` | Bookings: every request from the website, also called leads |
 
 The `src/data` files have the same shape as CMS tables, so moving them into Sanity, Payload or Strapi later only changes the import, not the pages.
 
@@ -53,12 +53,12 @@ The `src/data` files have the same shape as CMS tables, so moving them into Sani
 Every search box, quote form and WhatsApp button does two things: it opens WhatsApp with the details already typed, and it logs a **lead** with the page it came from (`POST /api/leads`).
 - Leads are stored in **Supabase** when `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are set; run `supabase/schema.sql` once to create the table. Otherwise they go to `.data/leads.json`, which works on a VPS but **not on Vercel**.
 - Staff get an email for each lead when `RESEND_API_KEY` and `LEAD_ALERT_EMAIL` are set.
-- `/admin/leads` lists leads with status (new → quoted → booked → travelled / lost) and shows which pages bring bookings. Sign in with an account from the Supabase `users` table; add one with `scripts/set-admin-user.mts`.
+- `/admin/bookings` lists them with status (new → quoted → booked → travelled / lost) and shows which pages bring bookings. Sign in with an account from the Supabase `users` table; add one with `scripts/set-admin-user.mts`.
 
 ## Settings (environment variables)
 
 See `.env.example`. Every feature is optional and switches on when its key is set:
-- Analytics: GA4, Meta Pixel and Microsoft Clarity. Events tracked: `search_*`, `generate_lead`, `whatsapp_click`, `phone_click`.
+- Analytics: Meta Pixel and Microsoft Clarity. GA4 or Google Tag Manager is set in Admin → Settings → Site Analytics instead, and so is the service account that lets the admin dashboard show GA4 numbers. Events tracked: `search_*`, `customize_umrah`, `generate_lead`, `whatsapp_click`, `phone_click`.
 - Live Google reviews: `GOOGLE_PLACES_API_KEY` and `GOOGLE_PLACE_ID`. Without them, no rating is shown (nothing fake).
 - Staging: `NEXT_PUBLIC_NOINDEX=1` blocks search engines on new.infinitejourney.com.pk.
 

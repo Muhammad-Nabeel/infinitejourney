@@ -10,7 +10,7 @@ import { readSetting, siteSettingsConfigured, writeSetting } from "./site-settin
  * (local dev without a database). Not Netlify Blobs: on the live site a Blobs read hung until the function timed out,
  * so /admin never loaded after sign-in.
  *
- * Secret fields (client secrets, SMTP password, Turnstile secret) are stored here but never sent
+ * Secret fields (client secrets, SMTP password, Turnstile secret, Google key) are stored here but never sent
  * to the browser: the admin page only shows whether one is saved. See publicView().
  */
 
@@ -51,7 +51,10 @@ export type Branch = {
 };
 
 export type Settings = {
+  /** The tag on public pages: site-tag.ts. */
   analytics: { mode: "ga4" | "gtm"; gtmId: string; ga4Id: string };
+  /** Service account the admin dashboard reads GA4 reports with: ga4.ts. */
+  ga4Reports: { propertyId: string; clientEmail: string; privateKey: string };
   googleSignIn: { enabled: boolean; clientId: string; clientSecret: string };
   formProtection: { enabled: boolean; siteKey: string; secretKey: string };
   errorTracking: { enabled: boolean; dsn: string; environment: string; tracesSampleRate: string };
@@ -79,7 +82,8 @@ export type Settings = {
 };
 
 export const defaultSettings: Settings = {
-  analytics: { mode: "gtm", gtmId: "", ga4Id: process.env.NEXT_PUBLIC_GA_ID ?? "" },
+  analytics: { mode: "ga4", gtmId: "", ga4Id: process.env.NEXT_PUBLIC_GA_ID ?? "" },
+  ga4Reports: { propertyId: "", clientEmail: "", privateKey: "" },
   googleSignIn: { enabled: false, clientId: "", clientSecret: "" },
   formProtection: { enabled: false, siteKey: "", secretKey: "" },
   errorTracking: { enabled: false, dsn: "", environment: "production", tracesSampleRate: "0" },
@@ -147,6 +151,7 @@ export async function saveSettings<K extends Exclude<keyof Settings, "updatedAt"
 export function publicView(s: Settings) {
   return {
     ...s,
+    ga4Reports: { ...s.ga4Reports, privateKey: "", hasPrivateKey: Boolean(s.ga4Reports.privateKey) },
     googleSignIn: { ...s.googleSignIn, clientSecret: "", hasClientSecret: Boolean(s.googleSignIn.clientSecret) },
     formProtection: { ...s.formProtection, secretKey: "", hasSecretKey: Boolean(s.formProtection.secretKey) },
     sabre: { ...s.sabre, clientSecret: "", hasClientSecret: Boolean(s.sabre.clientSecret) },

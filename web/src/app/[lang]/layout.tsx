@@ -17,6 +17,7 @@ import { getBusiness } from "@/lib/business";
 import { getContact } from "@/lib/contact";
 import { getBrand } from "@/lib/brand";
 import { getSeo } from "@/lib/seo-settings";
+import { getSiteTag } from "@/lib/site-tag";
 import { ContactProvider } from "@/components/client/ContactProvider";
 
 const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-poppins", display: "swap" });
@@ -48,7 +49,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const t = await getDictionary();
-  const [business, contact, brand, seo] = await Promise.all([getBusiness(), getContact(), getBrand(), getSeo()]);
+  const [business, contact, brand, seo, tag] = await Promise.all([getBusiness(), getContact(), getBrand(), getSeo(), getSiteTag()]);
 
   return (
     <html lang={lang} dir={dir(lang)} className={`${poppins.variable} ${lang === "ur" ? nastaliq.variable : ""}`}>
@@ -65,7 +66,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <WhatsAppFloat label={t.top.whatsapp} />
         <MobileActionBar phone={contact.phoneE164} phoneLabel={contact.phoneDisplay} callLabel={t.top.call} waLabel={t.top.whatsapp} />
         <RevealObserver />
-        <Analytics />
+        <Analytics tag={tag} />
         </ContactProvider>
         </RatesProvider>
       </body>
