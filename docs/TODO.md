@@ -112,7 +112,7 @@ The page exists and is fully editable before any insurance data does.
 - [x] Hero has a quote form (`web/src/components/search/InsuranceSearchForm.tsx`: plan type, travellers by age band, destination, trip length, month) that goes to `/enquiry?kind=insurance` like the other searches. Its destinations are a fixed list until Step 3; Step 4 adds the plan results.
 - [x] Schema: `BreadcrumbList`, `FAQPage` when there are FAQs, as the other hubs. No `WebPage` (EasyTrip has one): redesign plan §7 rule 24 says no new schema types without a separate decision.
 - [x] Header Insurance link and a footer services link (`web/src/components/Chrome.tsx`), and `go.insurance` (`web/src/lib/page-guides.ts`) → `/travel-insurance`. `/flights#insurance` band is a teaser linking to it.
-- [x] Local DB `page_guides` row: the 4 saved "Plan the rest of your trip" cards (visa, tours, hotels, consultancy) repointed from `/flights#insurance` to `/travel-insurance`. **Live still has the old links** until the row is pushed (`web/scripts/push-db-to-live.sh`).
+- [x] Local DB `page_guides` row: the 4 saved "Plan the rest of your trip" cards (visa, tours, hotels, consultancy) repointed from `/flights#insurance` to `/travel-insurance`. Pushed to the live database on 2026-12-28; the live pages change with the deploy.
 - [x] Sitemap entry (`check:seo-html` reads its pages from the sitemap).
 - **Done when:** banner, sections, FAQs and SEO for the page can all be changed in admin, and `check:seo` / `check:seo-html` pass.
 - **Result (2026-12-21):** production build against the local DB; `check:seo` and `check:seo-html` pass (no new issues, no lost internal links); lint and types clean. Browser test, 26 checks passed: form validation and focus, picks, family plan, travellers, enquiry details, Change search link, flights teaser, header active state, no sideways scroll at 390px, admin Page Content shows the page, a save shows on the site without a deploy, reset restores the default, no console errors. Test edits undone in the local DB.
@@ -228,14 +228,14 @@ One section at a time; commit each before starting the next.
 **Still to do:**
 - [x] Reword "Three hotel levels" (`umrahSub` in both dictionaries): done with the change below.
 - [ ] Management: departure dates, and prices for full packages with hotels if we want to show them.
-- [ ] Release (Step 7): push the table to live **before** deploying, or the build stops.
+- [ ] Release (Step 7): the table is on live since 2026-12-28; the deploy is still to do.
 
 **Changed 2026-12-24: packages by length of stay instead of three hotel levels.** The Economy, Standard and Premium packages are deleted. In their place are five packages (5, 10, 15, 21 and 28 days), priced per person in PKR with the visa included. They were first called "Umrah Visa"; an Umrah package already includes the visa, so the visa is no longer sold or named on its own. Addresses: `/umrah-packages/10-day-umrah-package`. The cards show the price and a "Get a quote" button that opens `/enquiry` with the package filled in.
 - **Prices** are only in the database, not in `umrah-seed.sql`. They were converted once from SAR, so they do not follow the exchange rate: update them in Admin → Umrah Packages.
 - **No hotel in the price:** a new choice under Room sharing, `none`. Such a package needs no hotels, and its price says "per person".
 - **Text:** the Umrah page, its FAQs and the homepage say that flights, hotels and transport are quoted separately (code defaults and the stored rows).
 - **Old addresses** forward (308) to `/umrah-packages` (`retiredSlugs` in `web/src/lib/umrah-packages.ts`), and admin refuses to use them again.
-- [ ] At release, delete the three old packages in the live admin: `push-db-to-live.sh` does not delete rows.
+- [x] Delete the three old packages on live (`push-db-to-live.sh` does not delete rows): done 2026-12-28.
 
 **Changed 2026-12-24 (later): the prices moved to the Visa section.** The five prices by length of stay are now visa types on a visa of their own, "Umrah visa" (`/visa/umrah-visa`, Admin → Visa Settings). `/visa/saudi-visit-visa` keeps its address and is only about visit visas ("Saudi Arabia visit visa"); the two pages link to each other.
 - **Visa search:** "Umrah visa" is the first choice and opens `/visa/umrah-visa`, with the list of fees. The request form on a visa with several types asks which one. Flight and insurance pages for Saudi Arabia still link to the visit visa; Umrah pages link to the Umrah visa.
@@ -266,7 +266,7 @@ One section at a time; commit each before starting the next.
 - [ ] Management: real prices and departure dates.
 - [ ] The 6 Pakistan tours have no hotels, inclusions, day-by-day plan, FAQs or photos, but the /tours/pakistan page and its Google description promise a day-by-day plan and hotels.
 - [ ] Baku has no photo, so it is missing from the homepage.
-- [ ] Release (Step 7): push the table to live **before** deploying, or the build stops.
+- [ ] Release (Step 7): the table is on live since 2026-12-28; the deploy is still to do.
 
 ### Step 3: Visa Settings (`visas`) — built 2026-12-24, not live yet
 
@@ -276,7 +276,7 @@ One section at a time; commit each before starting the next.
 
 **Result (2026-12-24):** Admin → Visa Settings (`web/src/app/admin/(panel)/visa/`), table `visas`, `web/src/lib/visas.ts` (rules) and `visas-data.ts` (reads and writes). `web/src/data/visas.ts` is gone.
 - **Prices:** each visa has a list of visa types. Staff enter our rate (B2B) and the service charge; the website shows only the sum. While either is empty the page says the fee is on request, as before. A price needs the date it was checked.
-- **Rates:** the 21 rates of the B2B price list (13 countries, confirmed 2026-12-24) are in the **local database only**. They are trade prices, so they are not in `visas-seed.sql` or anywhere else in the repository; `push-db-to-live.sh` copies them to live.
+- **Rates:** the 21 rates of the B2B price list (13 countries, confirmed 2026-12-24) are in the **databases only** (local, and live since 2026-12-24). They are trade prices, so they are not in `visas-seed.sql` or anywhere else in the repository; `push-db-to-live.sh` copies them to live.
 - **Hidden drafts:** Indonesia, Sri Lanka, Kenya, Vietnam, Cambodia, Bahrain, Nepal and Tajikistan have their types and rates, but no page until someone writes the summary, documents and steps. Kenya needed a new region, Africa.
 - **Dates:** `revised_on` ("Last updated", sitemap) moves only when the page's text or customer price changes. A visa that has one has been live, so its address is locked.
 - **Hidden visas:** links to them disappear from flight routes, packages, Umrah topic pages, insurance pages, blog posts and the link cards in Page Content.
@@ -285,7 +285,7 @@ One section at a time; commit each before starting the next.
 **Still to do:**
 - [ ] Management: the service charge per visa type. No price shows until it is entered.
 - [ ] Management: documents, steps and processing times for the 8 drafts, and visa types and rates for the 8 visas the price list doesn't cover (Dubai, Saudi Arabia, UK, Schengen, Turkey, Canada, Australia, Japan).
-- [ ] Release (Step 7): push the table to live **before** deploying, or the build stops.
+- [ ] Release (Step 7): the table is on live since 2026-12-28; the deploy is still to do.
 
 ### Step 4: Airline Partners (`airlines`), then Flight Routes (`flight_routes`)
 
@@ -312,6 +312,8 @@ Airlines first, because routes refer to them by IATA code.
 - [ ] With approval, run `push-db-to-live.sh`, then deploy straight away. The tables must be on live first, because the build reads them.
 - [ ] On live: check the pages, save one item in admin, check the sitemap, and run Lighthouse and the Rich Results Test on one page of each type.
 - [ ] Tick the section off in `ADMIN_DRIVEN_SITE_PLAN.md`.
+
+**State on 2026-12-28:** the live database has everything the local one has, compared row by row. The code is on `main` but not deployed. Until it is, don't save anything in the live admin: a save makes the live pages load the new texts, whose banner photos and `/travel-insurance` links only exist in the new version.
 
 ### Not planned now
 
