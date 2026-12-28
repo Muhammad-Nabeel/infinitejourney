@@ -11,7 +11,8 @@ Dec 21, 2026 · Open items that need a person: a decision, an approval, informat
 
 ## 2. Approve: database (live)
 
-- [ ] **Push the local `page_guides` row to live** (`web/scripts/push-db-to-live.sh`). Locally, the "Plan the rest of your trip" cards on visa, tours, hotels and consultancy now link to `/travel-insurance`; live still links to `/flights#insurance`. Push only after the insurance page itself is deployed, or those links point at a page that doesn't exist yet.
+- [x] **Copy the local database to live** (28 Dec 2026, `web/scripts/push-db-to-live.sh`), including the `page_guides` row, tours, visas and Umrah packages.
+- [ ] **Deploy the new version.** Until then, don't save anything in the live admin: the live pages would load texts whose photos and `/travel-insurance` links don't exist there yet.
 
 ## 3. From management
 
