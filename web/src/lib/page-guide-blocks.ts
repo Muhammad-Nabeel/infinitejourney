@@ -12,29 +12,35 @@ export const guidePages = [
   { key: "visa", label: "Visa", path: "/visa", auto: ["visa-countries"] },
   { key: "tours", label: "Tours", path: "/tours", auto: ["tours-international", "tours-pakistan"] },
   { key: "consultancy", label: "Visa consultancy", path: "/consultancy", auto: ["consultancy-form", "consultancy-countries"] },
+  { key: "insurance", label: "Travel insurance", path: "/travel-insurance", auto: ["insurance-plans", "insurance-prices", "insurance-schengen", "insurance-destinations", "insurance-countries"] },
   { key: "deals", label: "Deals", path: "/deals", auto: ["deals"] },
 ] as const;
 
 export type GuideKey = (typeof guidePages)[number]["key"];
 
 /**
- * What each automatic block shows. full = renders its own full-width section (coloured background or
- * its own layout); the others sit with neighbouring blocks in one page-width section.
+ * What each automatic block shows. full = drew its own full-width section before the redesign; since Phase 3
+ * (docs/FRONTEND_REDESIGN_PLAN.md) every block is a band of its own, so it no longer changes the layout.
  * heading = the heading shown when the block's title is left empty ("" = none). translated = the section
  * has its own translated heading (Urdu pages), used instead of heading when the title is empty.
  * uses = which of the block's own fields the page shows (both = title and text).
  */
 export const autoSources = {
-  "umrah-tiers": { label: "Umrah packages by hotel level (from the Umrah tiers)", full: true, heading: "Umrah packages", translated: true, uses: "both" },
+  "umrah-tiers": { label: "Umrah packages (Admin → Umrah Packages)", full: true, heading: "Umrah packages", translated: true, uses: "both" },
   "umrah-hajj-heritage": { label: "Hajj package and Islamic heritage tours", full: false, heading: "Hajj and Islamic heritage tours", uses: "both" },
   "umrah-finder": { label: "Links to the Umrah pages by length, month and departure city", full: false, heading: "Find your Umrah package", uses: "both" },
-  "umrah-quote": { label: "Umrah quote form", full: true, heading: "", uses: "none" },
+  "umrah-quote": { label: "Umrah quote form (shown in the banner at the top of the page; this block no longer shows anything where it is placed)", full: true, heading: "", uses: "none" },
   "how-to-book": { label: "How to book: four steps, reply promise and opening hours", full: true, heading: "How to book", translated: true, uses: "title" },
   "flight-routes": { label: "Flight routes, grouped (Domestic, Gulf, UK…) with their own headings", full: false, heading: "", uses: "both" },
   "flight-hubs": { label: "Links to the flights-from-city pages", full: false, heading: "Flights by departure city", uses: "both" },
-  "insurance-quote": { label: "Travel insurance text with a WhatsApp quote box (menu link: /flights#insurance)", full: true, heading: "Travel insurance", uses: "both" },
+  "insurance-quote": { label: "Travel insurance text with a link to the travel insurance page and a WhatsApp quote box (linked as /flights#insurance)", full: true, heading: "Travel insurance", uses: "both" },
   "airline-logos": { label: "Airline logos linking to each airline page", full: true, heading: "Airlines we book", translated: true, uses: "title" },
-  "visa-countries": { label: "Visa countries, grouped by region with their own headings", full: false, heading: "", uses: "both" },
+  "insurance-plans": { label: "Travel insurance plan cards: cover, regions and starting price (Insurance Plans)", full: false, heading: "Our travel insurance plans", uses: "both" },
+  "insurance-prices": { label: "Starting prices by region and trip length, with the age rule (Insurance Plans)", full: false, heading: "Travel insurance prices", uses: "both" },
+  "insurance-schengen": { label: "Links to the Schengen country insurance pages and the Schengen visa guide (Insurance Countries)", full: false, heading: "Schengen visa insurance by country", uses: "both" },
+  "insurance-destinations": { label: "Popular destinations (Insurance Countries marked popular)", full: false, heading: "Popular destinations", uses: "both" },
+  "insurance-countries": { label: "Every country, grouped by price region (Insurance Countries)", full: false, heading: "Travel insurance by country", uses: "both" },
+  "visa-countries": { label: "Visa countries, with their region as a label", full: false, heading: "Visit visas by country", uses: "both" },
   "tours-international": { label: "International tour cards", full: false, heading: "International tours", uses: "both" },
   "tours-pakistan": { label: "Northern Pakistan tour cards (linked as /tours#pakistan)", full: false, heading: "Northern Pakistan", uses: "both" },
   "consultancy-form": { label: "Consultation form, with this block's title and text beside it (lists get ticks)", full: true, heading: "What we do", uses: "both" },

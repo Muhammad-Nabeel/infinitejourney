@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { uploadBases } from "./src/lib/storage/upload-hosts";
+import { retiredSlugs } from "./src/lib/umrah-packages";
 
 /**
  * 301/308 redirects from the old HTML site, so Google rankings carry over.
@@ -23,6 +24,8 @@ const old: [string, string][] = [
   // Hajj moved out from under Umrah (Dec 2026).
   ["/umrah-packages/hajj-package", "/hajj-packages"],
   ["/ur/umrah-packages/hajj-package", "/ur/hajj-packages"],
+  // The Economy, Standard and Premium packages, replaced by Umrah visa prices (Dec 2026).
+  ...retiredSlugs.flatMap((s): [string, string][] => [[`/umrah-packages/${s}`, "/umrah-packages"], [`/ur/umrah-packages/${s}`, "/ur/umrah-packages"]]),
 ];
 
 const nextConfig: NextConfig = {
@@ -33,7 +36,11 @@ const nextConfig: NextConfig = {
     },
   },
   async redirects() {
-    return old.map(([source, destination]) => ({ source, destination, permanent: true }));
+    return [
+      ...old.map(([source, destination]) => ({ source, destination, permanent: true })),
+      // Leads and bookings are the same thing: one admin page (Dec 28, 2026).
+      { source: "/admin/leads", destination: "/admin/bookings", permanent: false },
+    ];
   },
   // Staging (plan: new.infinitejourney.com.pk): NEXT_PUBLIC_NOINDEX=1 adds a noindex header to every page.
   async headers() {
@@ -48,8 +55,12 @@ const nextConfig: NextConfig = {
       : { formats: ["image/avif" as const, "image/webp" as const] }),
     remotePatterns: uploadBases().map((base) => new URL(`${base}/**`)),
   },
-  // /admin/media uploads go through a server action. Netlify functions take about 6 MB per request.
   experimental: {
+    // CSS in a <style> tag instead of a render-blocking <link>: on a throttled phone the hero photo waited ~0.8 s
+    // for the stylesheet (LCP 2.6 -> 1.6 s with this on). Cost: the first HTML carries the CSS twice (<style> and
+    // RSC payload), about +24 KB Brotli on the homepage. See docs/FRONTEND_REDESIGN_PLAN.md (Phase 3 results).
+    inlineCss: true,
+    // /admin/media uploads go through a server action. Netlify functions take about 6 MB per request.
     serverActions: { bodySizeLimit: "6mb" },
   },
 };

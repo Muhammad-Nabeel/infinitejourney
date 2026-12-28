@@ -14,16 +14,17 @@ npm run build && npm start
 |---|---|
 | `src/lib/site.ts` | **Business settings**: phone, address, hours, licences, stats, bank account, currency rates, reply promise |
 | `src/data/routes.ts` | Flight route pages: one row = one page (`/flights/lahore-to-dubai`) |
-| `src/data/umrah.ts` | Umrah tiers, landing pages (`/umrah-packages/14-nights`, `/from-karachi`, `/ramadan`), FAQs, calculator rates |
-| `src/data/visas.ts` | Visa pages (`/visa/dubai-visit-visa`) |
-| `src/data/tours.ts` | Tours (`/tours/turkey`, `/tours/pakistan/hunza`) |
+| Admin → Umrah Packages (table `umrah_packages`) | Umrah packages (`/umrah-packages/<address>`; the search lists the ones shown) and the Hajj package (`/hajj-packages`) |
+| `src/data/umrah.ts` | Umrah landing pages (`/umrah-packages/14-nights`, `/from-karachi`, `/ramadan`), FAQs, calculator rates |
+| Admin → Visa Settings (table `visas`) | Visa pages (`/visa/dubai-visit-visa`) |
+| Admin → Tour Packages (table `tour_packages`) | Tours (`/tours/turkey`, `/tours/pakistan/hunza`) |
 | `src/data/deals.ts` | Group departures and deals (homepage strip and `/deals`) |
 | `src/data/blog.ts` | Blog posts |
 | `src/data/policies.ts` | Terms, privacy, refund, cookie and Umrah terms |
 | `src/data/testimonials.ts` | YouTube video testimonials |
 | `src/lib/dictionaries/` | English and Urdu interface text |
 | `src/app/[lang]/…` | Page templates |
-| `/admin/leads` | Leads list (Basic auth) |
+| `/admin/bookings` | Bookings: every request from the website, also called leads |
 
 The `src/data` files have the same shape as CMS tables, so moving them into Sanity, Payload or Strapi later only changes the import, not the pages.
 
@@ -33,9 +34,9 @@ The `src/data` files have the same shape as CMS tables, so moving them into Sani
 - A route without an `intro` is live for visitors but marked **noindex** and left out of the sitemap. This follows the plan's rule against thin pages. Write a 300 to 600 word intro by hand and the page gets indexed.
 - `fareFromPKR` must be a **real** fare, with the date it was checked in `fareChecked`. While it is `null`, the page shows "Ask for today's fare".
 
-**Package pages** (`/tours/{slug}`, `/umrah-packages/{tier}-umrah-package`, `/umrah-packages/hajj-package`) are built from `tours.ts` and `umrah.ts`. Each package has `images` (the first is the cover; add real trip photos), `nights`, `hotels`, `includes`, `excludes`, `itinerary` (day by day), `departures` (real group dates, `YYYY-MM-DD`) and `faqs`. Cards link to these pages, and each page's WhatsApp button fills in the package name, date and number of travellers.
+**Package pages** (`/tours/{slug}`, `/umrah-packages/{slug}`, `/hajj-packages`) come from Admin → Tour Packages and Admin → Umrah Packages: photos (the first is the cover; add real trip photos), nights, hotels, what is included, day-by-day plan, real group dates and FAQs. Cards link to these pages, and each page's request form carries the package name, date and number of travellers.
 
-**Show prices.** Set `fromPKR`, `sharing` and `checked` on the Umrah tiers (`umrah.ts`) or on tours. Every price shows "per person" and the room sharing.
+**Show prices.** Enter the price in the package's editor, with the room sharing and the date it was checked. Every price shows "per person" and the room sharing.
 
 **Add a deal.** Add a row to `deals.ts`. Expired deals hide themselves.
 
@@ -52,12 +53,12 @@ The `src/data` files have the same shape as CMS tables, so moving them into Sani
 Every search box, quote form and WhatsApp button does two things: it opens WhatsApp with the details already typed, and it logs a **lead** with the page it came from (`POST /api/leads`).
 - Leads are stored in **Supabase** when `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are set; run `supabase/schema.sql` once to create the table. Otherwise they go to `.data/leads.json`, which works on a VPS but **not on Vercel**.
 - Staff get an email for each lead when `RESEND_API_KEY` and `LEAD_ALERT_EMAIL` are set.
-- `/admin/leads` lists leads with status (new → quoted → booked → travelled / lost) and shows which pages bring bookings. Sign in with an account from the Supabase `users` table; add one with `scripts/set-admin-user.mts`.
+- `/admin/bookings` lists them with status (new → quoted → booked → travelled / lost) and shows which pages bring bookings. Sign in with an account from the Supabase `users` table; add one with `scripts/set-admin-user.mts`.
 
 ## Settings (environment variables)
 
 See `.env.example`. Every feature is optional and switches on when its key is set:
-- Analytics: GA4, Meta Pixel and Microsoft Clarity. Events tracked: `search_*`, `generate_lead`, `whatsapp_click`, `phone_click`.
+- Analytics: Meta Pixel and Microsoft Clarity. GA4 or Google Tag Manager is set in Admin → Settings → Site Analytics instead, and so is the service account that lets the admin dashboard show GA4 numbers. Events tracked: `search_*`, `customize_umrah`, `generate_lead`, `whatsapp_click`, `phone_click`.
 - Live Google reviews: `GOOGLE_PLACES_API_KEY` and `GOOGLE_PLACE_ID`. Without them, no rating is shown (nothing fake).
 - Staging: `NEXT_PUBLIC_NOINDEX=1` blocks search engines on new.infinitejourney.com.pk.
 

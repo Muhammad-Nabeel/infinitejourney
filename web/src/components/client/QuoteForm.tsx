@@ -1,10 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { enquireOnWhatsApp, track } from "@/lib/client";
-import { waMessage } from "@/lib/whatsapp";
-import { useWaLink } from "@/components/client/ContactProvider";
-import { WhatsAppIcon } from "../brand-icons";
+import { track } from "@/lib/client";
 
 export type QField = {
   name: string;
@@ -19,13 +16,10 @@ export type QField = {
 type Props = {
   kind: string;
   title: string;
-  intro: string; // first line of the WhatsApp message
   fields: QField[];
   submitLabel: string;
   note?: string;
-  /** "whatsapp": open WhatsApp with details (default). "direct": send to staff and show a thank-you. */
-  mode?: "whatsapp" | "direct";
-  labels?: { sending: string; thanks: string; error: string };
+  labels: { sending: string; thanks: string; error: string; ref: string };
 };
 
 function pretty(type: QField["type"], v: string) {
@@ -36,10 +30,13 @@ function pretty(type: QField["type"], v: string) {
   return v;
 }
 
-/** "Get a quote" form used on Umrah, tour, hotel, visa and contact pages. */
-export function QuoteForm({ kind, title, intro, fields, submitLabel, note, mode = "whatsapp", labels }: Props) {
-  const waLink = useWaLink();
+/**
+ * Form on the visa, consultancy and contact pages. It is saved in Admin → Bookings and shows a reference number; an
+ * adviser then follows up on WhatsApp or by phone. Ask for a name and phone in `fields`.
+ */
+export function QuoteForm({ kind, title, fields, submitLabel, note, labels }: Props) {
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
+  const [ref, setRef] = useState("");
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -56,11 +53,6 @@ export function QuoteForm({ kind, title, intro, fields, submitLabel, note, mode 
       else if (v) details[f.label] = v;
     }
 
-    if (mode === "whatsapp") {
-      enquireOnWhatsApp({ kind, details, name, phone, email }, waLink(waMessage(intro, { Name: name, ...details }, location.pathname)));
-      return;
-    }
-
     setState("sending");
     try {
       const res = await fetch("/api/leads", {
@@ -68,7 +60,9 @@ export function QuoteForm({ kind, title, intro, fields, submitLabel, note, mode 
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ kind, details, name, phone, email, page: location.pathname, locale: document.documentElement.lang }),
       });
-      if (!res.ok) throw new Error();
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; ref?: string };
+      if (!res.ok || !data.ok) throw new Error();
+      setRef(data.ref ?? "");
       track("generate_lead", { lead_type: kind, page: location.pathname });
       setState("done");
       form.reset();
@@ -92,20 +86,19 @@ export function QuoteForm({ kind, title, intro, fields, submitLabel, note, mode 
             ) : f.type === "textarea" ? (
               <textarea name={f.name} rows={4} defaultValue={f.defaultValue} required={f.required} className="field" />
             ) : (
-              <input name={f.name} type={f.type ?? "text"} defaultValue={f.defaultValue} required={f.required} min={f.type === "number" ? 1 : undefined} className="field" />
+              <input name={f.name} type={f.type ?? "text"} defaultValue={f.defaultValue} required={f.required} min={f.type === "number" ? 1 : undefined} {...(f.type === "tel" ? { pattern: "(\\D*\\d){7,}\\D*", title: "At least 7 digits", autoComplete: "tel" } : f.name === "name" ? { autoComplete: "name" } : {})} className="field" />
             )}
           </label>
         ))}
       </div>
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <button type="submit" disabled={state === "sending"} className={mode === "whatsapp" ? "btn-wa" : "btn-primary"}>
-          {mode === "whatsapp" ? <WhatsAppIcon /> : null}
-          {state === "sending" ? labels?.sending ?? "Sending…" : submitLabel}
+        <button type="submit" disabled={state === "sending"} className="btn-primary">
+          {state === "sending" ? labels.sending : submitLabel}
         </button>
         {note ? <span className="text-sm text-slate-500">{note}</span> : null}
       </div>
       <p role="status" className="mt-3 text-sm">
-        {state === "done" ? <span className="text-wa-dark">{labels?.thanks}</span> : state === "error" ? <span className="text-red-600">{labels?.error}</span> : null}
+        {state === "done" ? <span className="text-wa-dark">{labels.thanks}{ref ? <> {labels.ref}: <span dir="ltr" className="font-mono font-semibold">{ref}</span></> : null}</span> : state === "error" ? <span className="text-red-600">{labels.error}</span> : null}
       </p>
     </form>
   );

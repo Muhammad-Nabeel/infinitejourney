@@ -62,7 +62,7 @@ export function BlogHub({
         ) : null}
 
         {posts.length ? (
-          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid-even">
             {posts.map((p) => (
               <li key={p.id}>
                 <PostCard post={p} locale={locale} heading="h2" />

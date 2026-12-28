@@ -1,32 +1,25 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
-import { enquireOnWhatsApp } from "@/lib/client";
-import { waMessage } from "@/lib/whatsapp";
-import { useWaLink } from "@/components/client/ContactProvider";
-import { WhatsAppIcon } from "../brand-icons";
+import { enquiryPath, type EnquiryKind } from "@/lib/enquiry";
+import { href, type Locale } from "@/lib/i18n";
 
 const fmt = (d: string) => new Date(d).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "long", year: "numeric" });
 
-/** WhatsApp button that pre-fills the package name, travel date and number of travellers. */
-export function PackageEnquiry({ packageName, departures, priceBasis }: { packageName: string; departures: string[]; priceBasis: string }) {
-  const waLink = useWaLink();
+/** Travel date and travellers for a package, then the enquiry form with them filled in. */
+export function PackageEnquiry({ kind, packageName, departures, priceBasis, label, locale }: { kind: EnquiryKind; packageName: string; departures: string[]; priceBasis: string; label: string; locale: Locale }) {
+  const router = useRouter();
   const upcoming = departures.filter((d) => new Date(d) >= new Date(new Date().toDateString()));
   const [date, setDate] = useState(upcoming[0] ?? "");
-  const [own, setOwn] = useState(upcoming.length === 0);
+  // Hajj has fixed days: no date to choose.
+  const [own, setOwn] = useState(upcoming.length === 0 && kind !== "hajj");
   const [travellers, setTravellers] = useState(2);
 
   function send() {
-    const details = {
-      Package: packageName,
-      Date: date ? fmt(date) : "Flexible",
-      Travellers: travellers,
-    };
-    enquireOnWhatsApp(
-      { kind: "package", details },
-      waLink(waMessage(`Assalam o Alaikum, I'm interested in the ${packageName} package.`, details, location.pathname)),
-    );
+    const details = { Package: packageName, ...(kind === "hajj" && !date ? {} : { Date: date ? fmt(date) : "Flexible" }), Travellers: travellers };
+    router.push(href(locale, enquiryPath(kind, location.pathname, details)));
   }
 
   return (
@@ -57,10 +50,10 @@ export function PackageEnquiry({ packageName, departures, priceBasis }: { packag
         <span className="label">Travellers</span>
         <input type="number" min={1} max={50} className="field" value={travellers} onChange={(e) => setTravellers(Math.max(1, Math.floor(+e.target.value || 1)))} />
       </label>
-      <button type="button" onClick={send} className="btn-wa group mt-1 w-full">
-        <WhatsAppIcon /> Ask on WhatsApp <ArrowRight className="size-4 transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" aria-hidden />
+      <button type="button" onClick={send} className="btn-primary group mt-1 w-full">
+        {label} <ArrowRight className="size-4 transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" aria-hidden />
       </button>
-      <p className="text-xs text-slate-500">Opens WhatsApp with “{packageName}”, your date and {travellers} traveller{travellers > 1 ? "s" : ""} filled in. Prices are {priceBasis}.</p>
+      <p className="text-xs text-slate-500">Next, add your name and phone number. Prices are {priceBasis}.</p>
     </div>
   );
 }

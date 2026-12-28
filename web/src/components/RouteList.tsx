@@ -1,22 +1,37 @@
-import Link from "next/link";
-import { href } from "@/lib/i18n";
+import { getDictionary } from "@/lib/dictionaries";
+import { flagOf } from "@/lib/flags";
+import { href, type Locale } from "@/lib/i18n";
 import { routeSlug, type Route } from "@/data/routes";
 import { routePath, routeView } from "@/lib/route-helpers";
 import { Price } from "./client/switchers";
-export function RouteList({ routes: list, locale }: { routes: Route[]; locale: "en" | "ur" }) {
+import { LinkCard } from "./ij";
+
+/**
+ * Flight routes as cards, on every page that lists them: the destination's flag, the airport codes, the route in words
+ * (the anchor text) and the flight time. With `airline` (IATA code) each card says how that airline flies the route.
+ */
+export async function RouteList({ routes: list, locale, airline, heading }: { routes: Route[]; locale: Locale; airline?: string; heading?: "h3" | "h4" }) {
+  const t = await getDictionary();
   return (
-    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid-even">
       {list.map((r) => {
         const v = routeView(r);
+        const own = v.airlineRows.find((a) => a.code === airline);
+        const flight = !own ? v.timeText : own.nonStop ? ["Non-stop", r.duration].filter(Boolean).join(" · ") : "1 stop";
         return (
           <li key={routeSlug(r)}>
-            <Link href={href(locale, routePath(r))} className="card flex items-center justify-between gap-3 p-4 hover:border-brand hover:shadow-md">
-              <span>
-                <span className="block font-semibold">{v.from.name} → {v.to.name}</span>
-                <span className="text-sm text-slate-500">{v.from.airport}–{v.to.airport} · {v.stopsText}{r.duration ? ` · ${r.duration}` : ""}</span>
-              </span>
-              {r.fareFromPKR ? <span className="text-sm font-semibold"><Price pkr={r.fareFromPKR} /></span> : null}
-            </Link>
+            <LinkCard
+              heading={heading}
+              href={href(locale, routePath(r))}
+              flag={flagOf(v.to.country)}
+              label={
+                <span dir="ltr">
+                  <abbr title={v.from.name} className="no-underline">{v.from.airport}</abbr> – <abbr title={v.to.name} className="no-underline">{v.to.airport}</abbr>
+                </span>
+              }
+              title={t.home.routeLabel.replace("{from}", v.from.name).replace("{to}", v.to.name)}
+              text={r.fareFromPKR ? <>{flight} · {t.common.from} <Price pkr={r.fareFromPKR} /></> : flight}
+            />
           </li>
         );
       })}

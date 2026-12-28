@@ -71,7 +71,7 @@ function Analytics({ s }: { s: S }) {
     <>
       <Card
         title="Website Tracking Tag"
-        description="The tag loaded on every public page (flights, hotels, Umrah, tours, visa and payment). Reporting credentials for the admin dashboard are stored separately."
+        description="Records visits on every public page. This is live: saving updates the website straight away. Clear both IDs to turn tracking off."
       >
         <form action={act.saveAnalytics}>
           <fieldset>
@@ -87,10 +87,10 @@ function Analytics({ s }: { s: S }) {
           </fieldset>
           <div className="mt-5">
             <Grid>
-              <Field label="GTM Container ID" hint="Loaded on every page. All tags run inside this container.">
+              <Field label="GTM Container ID" hint="Used in Google Tag Manager mode. All tags run inside this container.">
                 <Input name="gtmId" defaultValue={s.analytics.gtmId} placeholder="GTM-XXXXXXX" />
               </Field>
-              <Field label="GA4 Measurement ID" hint="In GTM mode the site does not load this directly; use it in the GA4 tags inside the GTM container.">
+              <Field label="GA4 Measurement ID" hint="Used in Google Analytics 4 mode. In Tag Manager mode, enter it in the container's Google tag instead.">
                 <Input name="ga4Id" defaultValue={s.analytics.ga4Id} placeholder="G-XXXXXXXXXX" />
               </Field>
             </Grid>
@@ -100,8 +100,45 @@ function Analytics({ s }: { s: S }) {
           </Actions>
         </form>
       </Card>
+      <div className="mt-6">
+        <DashboardReports s={s} />
+      </div>
       <AnalyticsGuide />
     </>
+  );
+}
+
+const reportSteps = [
+  "In Google Cloud Console, open or create a project and enable the “Google Analytics Data API”.",
+  "Under IAM & Admin → Service accounts, create an account (no role needed). Open it → Keys → Add key → JSON. A .json file downloads.",
+  "In GA4 → Admin → Property access management, add the service account's email as a Viewer.",
+  "Enter the Property ID below, paste everything in the .json file into the key box, and save.",
+];
+
+function DashboardReports({ s }: { s: S }) {
+  const v = s.ga4Reports;
+  return (
+    <Card title="Dashboard Reports" description="Lets Admin → Dashboard show visitors, sessions and traffic sources from GA4. It only reads reports; the tracking tag above records the visits.">
+      <ol className="mb-5 list-decimal space-y-1 ps-5 text-sm text-slate-700">
+        {reportSteps.map((step) => <li key={step}>{step}</li>)}
+      </ol>
+      <form action={act.saveGa4Reports}>
+        <Grid>
+          <Field label="GA4 Property ID" hint="A number, in GA4 → Admin → Property details.">
+            <Input name="propertyId" inputMode="numeric" defaultValue={v.propertyId} placeholder="123456789" />
+          </Field>
+          <Field label="Service account email" hint="Filled in from the .json file when you paste it below.">
+            <Input name="clientEmail" defaultValue={v.clientEmail} placeholder="…@….iam.gserviceaccount.com" />
+          </Field>
+          <Field label="Service account key" hint={v.hasPrivateKey ? "A key is saved. Leave blank to keep it. To disconnect, clear the two fields above." : "The whole .json file, or only its private_key. Never shown again after saving."} wide>
+            <textarea name="privateKey" rows={4} autoComplete="off" spellCheck={false} placeholder={v.hasPrivateKey ? "•••••••• saved" : ""} className={`${inputCls} font-mono`} />
+          </Field>
+        </Grid>
+        <Actions>
+          <Primary>Save and test connection</Primary>
+        </Actions>
+      </form>
+    </Card>
   );
 }
 

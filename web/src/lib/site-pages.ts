@@ -41,11 +41,13 @@ export type SitePages = {
 
 /** Date the policy drafts were written; changes by itself when admin edits a policy's text. */
 const POLICIES_UPDATED = "2026-11-29";
+/** Policies whose default text changed later. */
+const POLICY_REVISED: Record<string, string> = { "privacy-policy": "2026-12-27", "terms-and-conditions": "2026-12-27" };
 
 export const defaultSitePages: SitePages = {
   about: {
     story: [
-      "{brand} is a travel agency in {city} that arranges Umrah packages, domestic and international air tickets, visit visas, hotel bookings and tour packages for travellers from Pakistan. Our team works from our office at {address}.",
+      "{brand} is a travel agency in {city} that arranges customized Umrah packages, domestic and international air tickets, visit visas, travel insurance, hotel bookings and tour packages for travellers from Pakistan. Our team works from our office at {address}.",
       "Every booking has one named adviser. The same person answers your first question, sends your quote, books your trip and stays with you on WhatsApp until you are home, so you never have to explain your plans twice.",
       "## How we work",
       [
@@ -65,7 +67,7 @@ export const defaultSitePages: SitePages = {
   },
   contact: { heading: "Contact Infinite Journey in DHA Lahore", replyPromise: site.replyPromise },
   policies: Object.fromEntries(
-    policies.map((p: Policy) => [p.slug, { title: p.title, description: p.description, body: blocksToText(p.body), updated: POLICIES_UPDATED }]),
+    policies.map((p: Policy) => [p.slug, { title: p.title, description: p.description, body: blocksToText(p.body), updated: POLICY_REVISED[p.slug] ?? POLICIES_UPDATED }]),
   ),
 };
 

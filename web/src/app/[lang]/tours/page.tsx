@@ -1,47 +1,51 @@
 import { getDictionary, getLocale } from "@/lib/dictionaries";
-import { seoMeta } from "@/lib/seo";
+import { href } from "@/lib/i18n";
+import { collectionSchema, seoMeta } from "@/lib/seo";
+import { Breadcrumbs, JsonLd, SearchHero } from "@/components/ui";
+import { FaqSection } from "@/components/ij";
+import { SearchCard } from "@/components/search/styles";
+import { TourSearchForm } from "@/components/search/TourSearchForm";
+import { TourCards, tourKind } from "@/components/hubs/HubSections";
 import { domesticTours, internationalTours } from "@/lib/packages";
-import { Breadcrumbs, PageHero, Faq } from "@/components/ui";
-import { PackageCard } from "@/components/PackageCard";
 import { getBanner } from "@/lib/page-banners";
 import { getFaqs } from "@/lib/service-faqs";
 import { getPageGuide } from "@/lib/page-guides";
-import { GuideHeading, PageGuideBlocks } from "@/components/PageGuide";
-import type { GuideBlock } from "@/lib/page-guide-blocks";
-import type { Locale } from "@/lib/i18n";
+import { PageGuideBlocks } from "@/components/PageGuide";
 
 export async function generateMetadata() {
-  return seoMeta("tours", { image: "/images/turkey.jpg" });
+  return seoMeta("tours", { image: "/images/banners/tours.jpg" });
 }
 
+// Hub layout (docs/FRONTEND_REDESIGN_PLAN.md §4a): the tour search in the hero → the page's sections from
+// Admin → Page Content (international and Pakistan tour cards, guide) → FAQ. The search's trip type and length only
+// hide cards: every tour stays in the HTML.
 export default async function ToursPage() {
   const t = await getDictionary();
   const locale = await getLocale();
+  const [banner, guide, faqs, abroad, pakistan] = await Promise.all([getBanner("tours"), getPageGuide("tours"), getFaqs("tours"), internationalTours(), domesticTours()]);
+  const shown = (source: string) => guide.blocks.some((b) => b.type === "auto" && b.source === source && !b.hidden);
+  const listed = [...(shown("tours-international") ? abroad : []), ...(shown("tours-pakistan") ? pakistan : [])];
+  // Every tour can be asked about, even when Admin hides its cards
+  const choices = [...abroad, ...pakistan].map((p) => ({ name: p.name, kind: tourKind(p), nights: p.nights }));
+
   return (
     <>
+      {listed.length ? <JsonLd data={collectionSchema({ name: banner.title, description: banner.sub, path: href(locale, "/tours"), items: listed.map((p) => ({ name: p.name, path: href(locale, p.path) })) })} /> : null}
       <Breadcrumbs locale={locale} items={[{ name: t.common.home, path: "/" }, { name: t.nav.tours, path: "/tours" }]} />
-      <PageHero {...await getBanner("tours")} />
+      <SearchHero {...banner}>
+        <SearchCard>
+          <TourSearchForm t={t.search} s={t.tourSearch} locale={locale} tours={choices} filterCards={listed.length > 0} />
+        </SearchCard>
+      </SearchHero>
       <PageGuideBlocks
-        guide={await getPageGuide("tours")}
+        guide={guide}
         locale={locale}
         auto={{
-          "tours-international": (b) => <TourList block={b} items={internationalTours()} locale={locale} />,
-          "tours-pakistan": (b) => <TourList block={b} items={domesticTours()} locale={locale} />,
+          "tours-international": (b) => <TourCards b={b} items={abroad} locale={locale} />,
+          "tours-pakistan": (b) => <TourCards b={b} items={pakistan} locale={locale} />,
         }}
+        after={<FaqSection title={t.common.faq} faqs={faqs} />}
       />
-      <Faq title={t.common.faq} faqs={await getFaqs("tours")} />
-    </>
-  );
-}
-
-function TourList({ block, items, locale }: { block: GuideBlock; items: ReturnType<typeof internationalTours>; locale: Locale }) {
-  if (!items.length) return null;
-  return (
-    <>
-      <GuideHeading block={block} />
-      <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {items.map((p) => <li key={p.key} data-reveal><PackageCard p={p} locale={locale} /></li>)}
-      </ul>
     </>
   );
 }

@@ -1,22 +1,26 @@
 import { notFound } from "next/navigation";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
-import { fitDescription, pageMeta } from "@/lib/seo";
-import { tourBySlug, tours } from "@/data/tours";
-import { domesticTours, tourPackage } from "@/lib/packages";
+import { pageMeta } from "@/lib/seo";
+import { domesticTours, tourBySlug } from "@/lib/packages";
 import { PackageDetail } from "@/components/PackageDetail";
 
-export const dynamicParams = false;
-export const generateStaticParams = () => tours.filter((t) => t.domestic).map((t) => ({ slug: t.slug }));
+/** Rebuilt once a day, so departure dates that have passed drop off the page. */
+export const revalidate = 86400;
+
+/** Tours come from Admin → Tour Packages. One added after the deploy is built on its first visit. */
+export async function generateStaticParams() {
+  return (await domesticTours()).map((p) => ({ slug: p.path.split("/").at(-1)! }));
+}
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/tours/pakistan/[slug]">) {
-  const tour = tourBySlug((await params).slug, true);
+  const tour = await tourBySlug((await params).slug, true);
   if (!tour) return {};
-  return pageMeta({ locale: await getLocale(), path: `/tours/pakistan/${tour.slug}`, title: `${tour.name} Tour Packages from Lahore & Islamabad`, description: fitDescription(tour.summary, [`Best time: ${tour.bestTime}.`, `Best time: ${tour.bestTime.replace(/\s*\(.*\)|;.*$/g, "")}.`], "Get a quote on WhatsApp.") });
+  return pageMeta({ locale: await getLocale(), path: tour.p.path, ...tour.meta, image: tour.p.images[0] });
 }
 
 export default async function DomesticTourPage({ params }: PageProps<"/[lang]/tours/pakistan/[slug]">) {
-  const tour = tourBySlug((await params).slug, true);
+  const tour = await tourBySlug((await params).slug, true);
   if (!tour) notFound();
-  const p = tourPackage(tour);
-  return <PackageDetail p={p} t={await getDictionary()} locale={await getLocale()} related={domesticTours().filter((x) => x.key !== p.key)} />;
+  const { p } = tour;
+  return <PackageDetail p={p} t={await getDictionary()} locale={await getLocale()} related={(await domesticTours()).filter((x) => x.key !== p.key)} />;
 }

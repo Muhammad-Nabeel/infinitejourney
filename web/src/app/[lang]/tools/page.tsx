@@ -1,7 +1,7 @@
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { seoMeta } from "@/lib/seo";
-import { Breadcrumbs } from "@/components/ui";
-import { ToolsGrid } from "@/components/sections";
+import { Breadcrumbs, PageHero } from "@/components/ui";
+import { HomeTools } from "@/components/home/HomeSections";
 
 export async function generateMetadata() {
   return seoMeta("tools");
@@ -13,8 +13,8 @@ export default async function ToolsPage() {
   return (
     <>
       <Breadcrumbs locale={locale} items={[{ name: t.common.home, path: "/" }, { name: t.nav.tools, path: "/tools" }]} />
-      <div className="container-page pt-8"><h1 className="text-3xl font-bold sm:text-4xl">{t.home.toolsTitle}</h1></div>
-      <ToolsGrid t={t} locale={locale} />
+      <PageHero title={t.home.toolsTitle} image="/images/plane-sunrise.jpg" />
+      <HomeTools t={t} locale={locale} hub />
     </>
   );
 }

@@ -61,7 +61,7 @@ html[lang="ur"] :where(h1, h2, h3) {
     @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
   }
   .card {
-    @apply rounded-[var(--radius-card)] border border-slate-200 bg-white shadow-sm;
+    @apply rounded-2xl border border-slate-200 bg-white;
   }
   /* Every button on the site looks like "Get fares" (decided Dec 16, 2026): the logo's sky blue (accent) with white
      text (4.5:1), a pill. The class names only say what a button does (WhatsApp, secondary, header call to action).
@@ -113,8 +113,16 @@ html[lang="ur"] :where(h1, h2, h3) {
   .label {
     @apply mb-1 block text-sm font-medium text-slate-700;
   }
+  /* The bright layout of the homepage, on every page: all white, tight spacing; space, photos and colour separate
+     the sections, not tinted bands. A little more room under the hero and above the footer. */
   .section {
-    @apply py-14 sm:py-20;
+    @apply py-8 sm:py-11;
+  }
+  .hero + .section {
+    @apply pt-10 sm:pt-14;
+  }
+  main > .section:last-child {
+    @apply pb-14 sm:pb-20;
   }
   .h2 {
     @apply text-2xl font-bold tracking-tight sm:text-3xl;
@@ -124,6 +132,21 @@ html[lang="ur"] :where(h1, h2, h3) {
   }
   .prose-ij h2 {
     @apply mt-10 mb-3 text-xl font-bold sm:text-2xl;
+  }
+  /* The same ∞ rule as InfinityRule (ij/motifs.tsx), for headings in staff-written text, which cannot hold a component. */
+  .prose-ij h2::after {
+    content: "";
+    display: block;
+    width: 5.25rem;
+    height: 1.25rem;
+    margin-top: 0.5rem;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231e90ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E") right center / 1.25rem no-repeat,
+      linear-gradient(to right, var(--color-horizon-from), var(--color-horizon-to)) left center / 3.5rem 2px no-repeat;
+  }
+  /* Urdu: the line starts from the right. */
+  [dir="rtl"] .prose-ij h2::after {
+    transform: scaleX(-1);
   }
   .prose-ij h3 {
     @apply mt-6 mb-2 text-lg font-semibold;
@@ -172,7 +195,7 @@ html[lang="ur"] :where(h1, h2, h3) {
     @apply border border-slate-200 px-3 py-2 text-start align-top;
   }
   .prose-ij th {
-    @apply bg-sand font-semibold text-navy-900;
+    @apply bg-accent-soft font-semibold text-navy-900;
   }
   .prose-ij :where(pre, code) {
     @apply rounded bg-slate-100 text-sm;
@@ -183,12 +206,12 @@ html[lang="ur"] :where(h1, h2, h3) {
 
   /* ---------- Redesign building blocks (src/components/ij/) ---------- */
 
-  /* Bands: sections alternate night, sand and white. Each sets its own text colours. */
+  /* Bands: white everywhere; night only for the reviews. Each sets its own text colours. */
   .band-night {
     @apply bg-night text-white;
   }
   .band-sand {
-    @apply bg-sand text-navy-900;
+    @apply bg-white text-navy-900;
   }
   .band-white {
     @apply bg-white text-navy-900;
@@ -206,6 +229,14 @@ html[lang="ur"] :where(h1, h2, h3) {
     background: inherit;
     border-radius: 50% 50% 0 0 / 100% 100% 0 0;
     pointer-events: none;
+  }
+
+  /* Staff text (Admin → Page Content) on a night band. */
+  .band-night .prose-ij :where(p, ul) {
+    @apply text-white/80;
+  }
+  .band-night .prose-ij a {
+    @apply text-horizon-to;
   }
 
   /* Eyebrow above a section's h2: a <p>, never a heading (plan §7 rule 3). */
@@ -251,42 +282,6 @@ html[lang="ur"] :where(h1, h2, h3) {
     @apply outline-2 outline-offset-2 outline-brand;
   }
 
-  /* Photo card: text sits on the photo over a navy scrim. */
-  .card-photo {
-    @apply relative isolate flex flex-col justify-end overflow-hidden rounded-[var(--radius-card)] bg-navy-900 text-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-lift)];
-  }
-  .card-photo:focus-within {
-    @apply -translate-y-1 shadow-[var(--shadow-lift)];
-  }
-
-  /* Boarding-pass card for flight routes: main part, dashed tear line with notches, stub. */
-  .card-pass {
-    @apply relative grid grid-cols-[1fr_auto] overflow-hidden rounded-[var(--radius-card)] border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-brand hover:shadow-[var(--shadow-lift)];
-  }
-  .card-pass-stub {
-    @apply relative flex min-w-14 flex-col items-center justify-center gap-0.5 border-s-2 border-dashed border-slate-300 bg-accent-soft px-3 py-4 text-center;
-  }
-  .card-pass-stub::before,
-  .card-pass-stub::after {
-    content: "";
-    position: absolute;
-    inset-inline-start: calc(-0.6rem - 1px);
-    width: 1.2rem;
-    height: 1.2rem;
-    border-radius: 999px;
-    @apply border border-slate-200 bg-sand;
-  }
-  .card-pass-stub::before {
-    top: -0.6rem;
-  }
-  .card-pass-stub::after {
-    bottom: -0.6rem;
-  }
-  .band-white .card-pass-stub::before,
-  .band-white .card-pass-stub::after {
-    @apply bg-white;
-  }
-
   /* Icon inside an outlined ring: one colour, never pastel tiles. */
   .icon-ring {
     @apply inline-flex size-12 shrink-0 items-center justify-center rounded-full border-2 border-brand/30 text-brand-dark;
@@ -322,6 +317,72 @@ html[lang="ur"] :where(h1, h2, h3) {
     @apply w-[80%] shrink-0 snap-start sm:w-auto;
   }
 
+  /* Card grid with 3 equal columns (2 on tablets). A last row that is not full is centred, so no gap is left at the side.
+     With .snap-row it is still a swipeable row on phones. */
+  .grid-even:not(.snap-row) {
+    @apply grid gap-4 lg:gap-6;
+  }
+  @media (min-width: 40rem) {
+    .grid-even {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .grid-even > li {
+      grid-column: span 2;
+    }
+  }
+  @media (min-width: 40rem) and (max-width: 63.99rem) {
+    .grid-even > li:last-child:nth-child(odd) {
+      grid-column: 2 / span 2;
+    }
+  }
+  @media (min-width: 64rem) {
+    .grid-even {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    .grid-even > li:last-child:nth-child(3n + 1) {
+      grid-column: 3 / span 2;
+    }
+    .grid-even > li:nth-last-child(2):nth-child(3n + 1) {
+      grid-column: 2 / span 2;
+    }
+  }
+
+  /* While the tour search hides some cards, the rest simply flow (the centring counts hidden cards too). */
+  .grid-even:has(> li[hidden]) > li {
+    grid-column: span 2 !important;
+  }
+
+  /* Sideways card row (client/Slider.tsx): cards of one width, four on large screens. Room above for the hover lift. */
+  .slider-row {
+    @apply -mx-4 -mt-2 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pt-2 pb-6 sm:mx-0 sm:px-0 lg:gap-5;
+    scrollbar-width: none;
+    scroll-padding-inline: 1rem;
+  }
+  .slider-row::-webkit-scrollbar {
+    display: none;
+  }
+  .slider-row > li {
+    @apply w-[80%] shrink-0 snap-start sm:w-[45%] lg:w-[calc((100%-3.75rem)/4)];
+  }
+  @media (min-width: 40rem) {
+    .slider-row {
+      scroll-padding-inline: 0;
+    }
+  }
+
+  /* Navy shade over a hero photo: dark behind the centred white text, clear at the sides so the photo stays bright.
+     On phones the text fills the width, so the shade does too. */
+  .hero-shade {
+    background: linear-gradient(to bottom, rgb(0 20 42 / 0.58), rgb(0 20 42 / 0.56) 70%, rgb(0 20 42 / 0.3));
+  }
+  @media (width >= 64rem) {
+    .hero-shade {
+      background:
+        radial-gradient(ellipse 39rem 30rem at 50% 48%, rgb(0 20 42 / 0.58) 55%, transparent 100%) no-repeat,
+        linear-gradient(to bottom, rgb(0 20 42 / 0.26), rgb(0 20 42 / 0.05));
+    }
+  }
+
   /* Horizon glow along the bottom edge of a night hero. Decorative; absolutely positioned (no layout shift). */
   .horizon-glow {
     @apply pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-horizon-to to-transparent;
@@ -332,19 +393,6 @@ html[lang="ur"] :where(h1, h2, h3) {
   .panel-horizon {
     @apply relative isolate overflow-hidden rounded-[2rem] bg-gradient-to-r from-horizon-from to-horizon-to text-night shadow-[var(--shadow-lift)] rtl:bg-gradient-to-l;
   }
-}
-
-/* Numbered eyebrows ("01 · Umrah") on pages that opt in with .eyebrow-count. A CSS counter numbers only the sections
-   that are rendered, so a hidden section (no deals, no reviews) never leaves a gap. The number is decoration, not text. */
-.eyebrow-count {
-  counter-reset: ij-section;
-}
-.eyebrow-count .eyebrow::before {
-  counter-increment: ij-section;
-  content: counter(ij-section, decimal-leading-zero) " · ";
-}
-html[lang="ur"] .eyebrow-count .eyebrow::before {
-  content: counter(ij-section, urdu) " · ";
 }
 
 /* Urdu: letter spacing and capitals break Nastaliq joining. */
@@ -411,4 +459,9 @@ html[lang="ur"] .eyebrow {
   body {
     padding-bottom: calc(4.25rem + env(safe-area-inset-bottom, 0px));
   }
+}
+
+/* Package pages bring their own booking bar (price + Call + Get a quote) in place of the site-wide one. */
+body:has([data-booking-bar]) [data-action-bar] {
+  display: none;
 }

@@ -3,38 +3,42 @@ import { abs, absImage } from "@/lib/seo";
 import { href, isTranslated, locales } from "@/lib/i18n";
 import { routes, routeSlug, routesFrom, routesTo } from "@/data/routes";
 import { airlines } from "@/data/airlines";
-import { umrahPages, umrahTiers } from "@/data/umrah";
-import { visas } from "@/data/visas";
-import { tours, tourHref } from "@/data/tours";
+import { umrahPages } from "@/data/umrah";
 import { getPublishedPosts } from "@/lib/blog";
 import { blogCategoryKeys, categoryIndexMin, categoryPath } from "@/lib/blog-categories";
 import { policies } from "@/data/policies";
-import { toolList } from "@/components/sections";
+import { toolList } from "@/data/tools";
 import { fromHubs, hubIndexable, toHubs } from "@/lib/route-helpers";
 import { getSitePages } from "@/lib/site-pages";
+import { getIndexableCountries, orNone } from "@/lib/insurance-data";
+import { domesticTours, hajjView, internationalTours, umrahPackages } from "@/lib/packages";
+import { getVisas } from "@/lib/visas-data";
 
 /** Every indexable page in English, plus its Urdu version once translated, with hreflang alternates. New data rows appear automatically. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [pages, posts] = await Promise.all([getSitePages(), getPublishedPosts()]);
+  const [pages, posts, insurance, visas, packages, hajj, abroad, pakistan] = await Promise.all([getSitePages(), getPublishedPosts(), orNone(getIndexableCountries()), getVisas(), umrahPackages(), hajjView(), internationalTours(), domesticTours()]);
   /** A post's date as shown on it: "Updated", else "Published". */
   const postDate = (p: (typeof posts)[number]) => p.revised_on ?? p.published_on;
   const newest = (list: typeof posts) => list.map(postDate).filter((d): d is string => Boolean(d)).sort().at(-1);
   const day = (d: string | undefined | null) => (d ? new Date(`${d}T00:00:00Z`) : undefined);
   const paths: { path: string; priority: number; lastModified?: Date; images?: string[] }[] = [
     { path: "/", priority: 1 },
-    { path: "/umrah-packages", priority: 0.95 },
-    { path: "/hajj-packages", priority: 0.85 },
+    // The hub lists the packages with their prices, so it changes when one of them does.
+    { path: "/umrah-packages", priority: 0.95, lastModified: day(packages.map((p) => p.updated).filter((d): d is string => Boolean(d)).sort().at(-1)) },
+    ...(hajj ? [{ path: "/hajj-packages", priority: 0.85, lastModified: day(hajj.updated) }] : []),
     { path: "/flights", priority: 0.9 },
     { path: "/visa", priority: 0.9 },
     { path: "/tours", priority: 0.8 },
     { path: "/tours/pakistan", priority: 0.7 },
     { path: "/hotels", priority: 0.7 },
     { path: "/consultancy", priority: 0.7 },
+    { path: "/travel-insurance", priority: 0.7 },
     { path: "/deals", priority: 0.7 },
     { path: "/tools", priority: 0.6 },
     { path: "/about-us", priority: 0.5 },
     { path: "/contact", priority: 0.5 },
-    ...umrahTiers.map((t) => ({ path: `/umrah-packages/${t.slug}`, priority: 0.9 })),
+    // Umrah packages (Admin → Umrah Packages): a date once their own text or price has changed.
+    ...packages.map((p) => ({ path: p.path, priority: 0.9, lastModified: day(p.updated) })),
     ...umrahPages.map((p) => ({ path: `/umrah-packages/${p.slug}`, priority: 0.85 })),
     // Route pages only once they have a hand-written intro (others are noindex)
     ...routes.filter((r) => r.intro?.length).map((r) => ({ path: `/flights/${routeSlug(r)}`, priority: 0.8 })),
@@ -43,8 +47,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...toHubs().filter((c) => hubIndexable(routesTo(c.slug).length)).map((c) => ({ path: `/flights/to-${c.slug}`, priority: 0.6 })),
     ...airlines.filter((a) => routes.some((r) => r.airlines.includes(a.iata))).map((a) => ({ path: `/airlines/${a.slug}`, priority: 0.5 })),
     // Visa pages and blog posts: the date shown on the page.
-    ...visas.map((v) => ({ path: `/visa/${v.slug}`, priority: 0.8, lastModified: new Date(`${v.updated}T00:00:00Z`) })),
-    ...tours.map((t) => ({ path: tourHref(t), priority: 0.7 })),
+    ...visas.map((v) => ({ path: `/visa/${v.slug}`, priority: 0.8, lastModified: day(v.updated) })),
+    // Tours (Admin → Tour Packages): as the Umrah packages.
+    ...[...abroad, ...pakistan].map((p) => ({ path: p.path, priority: 0.7, lastModified: day(p.updated) })),
     ...toolList.map((t) => ({ path: `/tools/${t.slug}`, priority: 0.6 })),
     // Blog (Admin → Blog): the hub while it has posts, topic hubs once they list enough posts to be indexed
     // (others are noindex), and each post with its cover image.
@@ -54,6 +59,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .filter(({ list }) => list.length >= categoryIndexMin)
       .map(({ k, list }) => ({ path: categoryPath(k), priority: 0.5, lastModified: day(newest(list)) })),
     ...posts.map((p) => ({ path: `/blog/${p.slug}`, priority: 0.6, lastModified: day(postDate(p)), images: p.cover_image ? [absImage(p.cover_image)] : undefined })),
+    // Travel insurance country pages marked "Show in Google" in Admin → Insurance Countries; their "Last updated" date.
+    ...insurance.map((c) => ({ path: `/travel-insurance/${c.slug}`, priority: 0.6, lastModified: new Date(c.revised_at) })),
     // Policies: the "Last updated" date shown on the page (changes when admin edits the text).
     ...policies.map((p) => ({ path: `/${p.slug}`, priority: 0.2, lastModified: new Date(`${pages.policies[p.slug].updated}T00:00:00Z`) })),
   ];

@@ -1,6 +1,6 @@
 # Front-End Redesign Plan: EasyTrip's sections, Infinite Journey's own look
 
-Dec 16, 2026 · @Nabeel · **Status: approved. Phases 0, 1 and 2 done, merged into `develop-nabeel`.**
+Dec 16, 2026 · @Nabeel · **Status: approved. Phases 0–3 done; Phase 4 under way (package pages done), on `develop-nabeel`.**
 
 ## Goal
 
@@ -311,8 +311,82 @@ Every phase must also pass `npm run check:seo-html` (§7.4), and its link diff m
 - **SEO:** one `<h1>`, then `h2 → h3 → h4` with no skipped levels. FAQ schema is unchanged (same flight FAQs). `check:seo-html`: no new issues, no lost internal links. The homepage's 8 "View all" links (EN + UR) are fixed, so 46 known issues remain. The homepage gained 21 internal links: 13 airlines, `/hajj-packages`, `/tours/pakistan` and the 6 Pakistan tours.
 - **Performance (Lighthouse mobile, `next start` on localhost, 3 runs each):** before 85–88 (LCP 3.7–3.9 s), after 90–91 (LCP 3.4–3.5 s). CLS 0, SEO 100.
   - The LCP is the Admin hero banner. It was served full size from Supabase Storage (`unoptimized`, 129 KB WebP). Uploads now go through next/image's optimizer (`web/src/lib/storage/upload-hosts.ts`, shared with `next.config.ts`), and phones get a 19 KB AVIF. With the Cloudflare loader on (`NEXT_PUBLIC_CF_IMAGES=1`), uploads stay unoptimized, because a full URL would need Cloudflare's "any origin" setting.
-  - Still open: LCP is 3.4 s, over the 2.5 s budget. Most of it is render delay (about 2.5 s after the image arrives), probably client JavaScript. The search placeholder text fails contrast (`slate-400` on white, 2.6:1; accessibility 97). Neither is new in Phase 2. Re-measure on the Netlify preview before acting.
+  - Still open: LCP is 3.4 s, over the 2.5 s budget. Most of it is render delay (about 2.5 s after the image arrives). *Diagnosed Dec 18:* the delay comes from Lighthouse's simulation, not from the page. Lighthouse counts every script that started running before the first paint as something LCP waited for. With the JS held back 300 ms, the same page gets LCP 1.5 s and performance 100. Real Chrome with throttling applied gets LCP 2.5 s; there the photo waits for the stylesheet, not the JS. The search placeholder text fails contrast (`slate-400` on white, 2.6:1; accessibility 97). Neither is new in Phase 2. Re-measure on the Netlify preview before acting.
 - **Content (not code):** the current hero banner has words baked into the photo ("Flights", "Book your perfect flight"). Rule 7 asks for text as HTML, so a banner without text would be better. Reviews render only when `GOOGLE_PLACES_API_KEY` + `GOOGLE_PLACE_ID` or `NEXT_PUBLIC_GOOGLE_REVIEWS_URL` are set.
+
+### Phase 3 results (Dec 18, 2026)
+
+- **Built:** every hub in §4a except `/hajj-packages`, which is a detail page and moves to `DetailKit` in Phase 4.
+  - `web/src/components/PageGuide.tsx`: each Admin → Page Content block is now its own band. A titled block is a `<section>` with its title as the `<h2>`; an untitled one is a plain band whose content brings its own headings. Bands alternate white and sand; "How to book" and "Travel insurance" are always night. Before, consecutive blocks shared one `<section>` with several `<h2>`s.
+  - `web/src/components/hubs/HubSections.tsx`: the automatic blocks on the ij blocks. Routes are `PassCard`s by region, tours, visas, Umrah tiers and Hajj are `PhotoCard`s, plus departure-city chips, the night insurance band, the Umrah finder, the consultancy form and the deals section.
+  - `PageHero` (`web/src/components/ui.tsx`) is the night-sky hero on every page that uses it, detail pages included. It has a `side` slot, used by the Umrah planner.
+  - Hero tools: the flight search (`/flights`), the hotel search (`/hotels`), the Umrah quote form beside the text (`/umrah-packages`), filter chips (`/tours`) and a country finder (`/visa`).
+  - Cross-sell rows under the guide on `/flights` and `/hotels`: six tours abroad, then the latest travel guides. The FAQ is `FaqSection` on every hub.
+  - `/tours/pakistan` (not admin-driven): tour cards, the best-time table (`<th scope>` rows) and related links, as sections.
+- **Decisions made while building:**
+  - **Admin order is kept.** Staff still order the sections. Destinations, guides and the FAQ follow the last staff section.
+  - **Umrah planner:** the existing quote form sits beside the hero text as one panel, not a multi-step wizard. The `umrah-quote` block now shows nothing where it is placed; its Admin label says so. `#quote` lands on the hero form, and the "Get a quote" hero button is gone, because the form is right there.
+  - **Tour filters:** trip type (Islamic heritage / Holidays abroad / Northern Pakistan) and length (up to 5 / 6–7 / 8+ nights). The data has no region field, so trip type stands in for region. A list with no match hides its section. Nothing changes the URL. `/tours/pakistan` has no chips: its 6 tours are 4–6 nights.
+  - **Visa finder:** the browser's `<datalist>` suggestions and a "Show visa" button that opens the first match. It gives no custom combobox ARIA to get wrong, and a miss is announced.
+  - **Airlines on `/flights`:** every airline with a logo, as before, so no link is lost. The homepage still shows only airlines with routes.
+  - **Main listings stack on phones** (`SnapGrid stack`); cross-sell rows stay swipeable.
+  - **Hero photo:** `preload` + `fetchPriority="high"` (Next 16's `preload` replaces the deprecated `priority`); the homepage hero now uses the same since Dec 18. *Corrected Dec 18:* this does not load the photo sooner. React 19 already emits the same `<link rel="preload" as="image" fetchPriority="high">` for any `<img fetchPriority="high">`. A homepage build with and without `preload` differs only in the `loading="eager"` attribute. The 0.2–0.4 s LCP gap first measured on the hubs was run-to-run noise, not a missing preload.
+  - **Old sections removed:** `DealsStrip`, `ToursGrid`, `PopularRoutes`, `HowToBook`, `AirlineLogos` and `LatestPosts` had no users left in `sections.tsx`.
+- **SEO:**
+  - **Rule 25:** `CollectionPage` + `ItemList` added on `/flights` (routes), `/umrah-packages` (tiers and finder pages), `/tours`, `/tours/pakistan` and `/visa`. It is left out when the listing block is hidden. `/deals` has no item pages, so it gets none.
+  - The Umrah `TouristTrip`s, the breadcrumbs and the FAQ schema are unchanged.
+  - `check:seo-html`: no new issues and no lost internal links on all 194 pages. `/flights` and `/hotels` each gained 9 links (6 tours and 3 guides). Each hub has one `<h1>`, no duplicate ids, and `#insurance`, `#transport`, `#pakistan` and `#quote` still land below the sticky header.
+  - New strings are in the `hub` block of both dictionaries. Staff English text on `/ur` is still marked `lang="en"`.
+- **Performance (Lighthouse mobile, `next start` on localhost, 2 runs each; before → after):**
+
+  | Hub | Performance | LCP |
+  | --- | --- | --- |
+  | `/flights` | 90–95 → 93–94 | 2.9–3.3 → 3.0–3.2 s |
+  | `/umrah-packages` | 90–95 → 93 | 2.9–3.4 → 3.2 s |
+  | `/tours` | 93 → 91 | 2.9–3.1 → 3.4 s |
+  | `/visa` | 89–93 → 91–92 | 3.1–3.7 → 3.4 s |
+  | `/hotels` | 93 → 92 | 3.1 → 3.3 s |
+  | `/consultancy` | 93 → 93–97 | 3.1–3.2 → 2.4–3.2 s |
+  | `/deals` | 96–99 → 95 | 2.1–2.7 → 2.8–2.9 s |
+  | `/tours/pakistan` | 96 → 95–96 | 2.7 → 2.7–2.8 s |
+
+  SEO and accessibility are 100 on every hub, and CLS is 0. Script size is unchanged (+1–2 KB for the filter and finder). On `/tours` and `/visa`, more card photos now load early: the shorter landscape cards put 8 photos inside the lazy-load distance instead of 5. The LCP budget (2.5 s) was missed before too. Most of it is render delay (about 2–2.4 s after the photo arrives), the same as on the homepage and from the same cause: Lighthouse's simulation counts the JS (on `/visa`, LCP 3.36 → 1.52 s with the JS held back).
+  - **CSS inlined (Dec 18):** `experimental.inlineCss` in `next.config.ts` puts the CSS in a `<style>` tag, so the hero no longer waits for a stylesheet request. Homepage, real Chrome with throttling applied, 3–4 runs: FCP 2.53–2.61 → 1.06–1.10 s, LCP 2.53–2.61 → 1.60–1.63 s. Lighthouse's simulated LCP does not improve (3.4 → 3.5 s, performance 89–92 → 86–88), because it still counts the JS and now the bigger HTML. Cost: the first HTML carries the CSS twice (`<style>` and the RSC payload, a known Next limitation), so `/` grows from 29 to 53 KB Brotli. Every page shares one stylesheet, so client-side navigations reuse the inlined copy and fetch no CSS. Browser-tested: hard loads, client-side navigation and Back, the date picker, `/ur` pages, admin; no console errors. To be confirmed on the Netlify preview and with field data.
+- **Browser-tested:** the filter chips (combined filters, empty sections hidden and restored, reset, no URL change) and the finder (a miss, a match by name, a match by "uae", the Enter key). No console errors. Screenshots at 1366 and 390 px, English and Urdu.
+- **Not checked yet:** the Rich Results Test on the Netlify preview (the JSON-LD parses and has the expected types locally).
+
+### Phase 4 results, part 1: package pages (Dec 19, 2026)
+
+- **Built:** `DetailKit` (`web/src/components/ij/DetailKit.tsx`): title block, gallery, main-column blocks (`DetailSection`, `FactGrid`, `TickList`, `Timeline`) and the sticky `BookingCard`. `PackageDetail` is rebuilt on it, so this covers every page that uses it: the 3 Umrah tiers, `/hajj-packages`, the 10 international tours and the 6 Pakistan tours. The 11 Umrah topic pages (`/umrah-packages/7-nights`, `/ramadan`, `/from-lahore`, …) moved to the hub's bands too.
+  - **Package page order:** breadcrumbs → title (badge, `<h1>`, summary, duration and city chips) → gallery → main column (At a glance, Highlights, What's included, Day-by-day plan, Hotels, Dates) beside the sticky booking card → FAQ (sand) → "You may also like" (3 `PhotoCard`s) → booking bar on phones.
+  - **Gallery:** 1 large photo + 4 small (5+ photos), + 2 (3–4 photos), + 1 (2 photos), or one wide photo. Pages with no photos (the Pakistan tours) show no gallery. Every photo is in the HTML; the ones that do not fit are `display:none` and, being lazy, not downloaded. The first photo is the page's only high-priority image.
+  - **Lightbox** (`client/GalleryLightbox.tsx`): a native `<dialog>`, opened from any photo or the "N photos" chip. The large photo loads only when it is opened. Escape, a backdrop click or Close shut it, focus returns to the photo, and the arrow keys step (reversed on `/ur`).
+  - **Booking bar on phones** (`client/PackageBookingBar.tsx`): price or "Price on request", Call, and WhatsApp with the package name filled in. It replaces the site-wide Call/WhatsApp bar on these pages with CSS only (`body:has([data-booking-bar]) [data-action-bar]`), at the same height, so the body padding still fits.
+  - **Umrah topic pages:** night hero with the quote form beside the text (preset for the topic, as before) → the topic's own text → the three hotel levels (`UmrahTierCards`, as on the hub) → FAQ → related pages as chips.
+  - **Removed:** `PackageCard` and the old `UmrahTiers` section had no users left.
+- **Decisions made while building:**
+  - **No separate enquiry band.** The booking card is the enquiry form. On phones it follows the main column (`#book`), which is where the plan's enquiry section sits, so the form is not on the page twice.
+  - **"Last updated" is not shown yet.** Rule 26 allows it only where the data has a real date, and the package data has none. It comes with `updated_at` in admin Phase 3. "Price checked" still shows next to the price when `checked` is set.
+  - **Facts are built from the data.** `PackageView` gained `stars` and `distance` (Umrah). Other facts come from fields that were already there: duration, cities, best time, price basis, departures.
+  - **The itinerary is joined by a dashed horizon-blue line**, not a `FlightArc`: the arc is drawn horizontally and does not fit a vertical list.
+  - New strings are in a `detail` block in both dictionaries. Package data (names, days, hotels) stays English, with `dir="auto"` on `/ur`.
+- **SEO:**
+  - Compared with a build of `88ad1b6` on all 62 changed pages (31 English + 31 `/ur`): `<title>`, canonical, robots and `<h1>` are identical. The TouristTrip, BreadcrumbList and FAQPage JSON-LD is identical. No internal link was lost or added.
+  - Each page has one `<h1>`, then `h2 → h3` with no skipped levels. Itinerary days are an `<ol>` with an `<h3>` each (rule 7.2). "Included" and "Not included" are now `<h3>`s under one `<h2>`, "What's included".
+  - `check:seo-html`: no new issues and no lost internal links on 194 pages. The 22 "View all" links on the Umrah topic pages (English and Urdu) are gone, so 24 known issues remain (46 before).
+- **Performance (Lighthouse mobile, `next start` on localhost, 3 runs each; before → after):**
+
+  | Page | Performance | LCP | Accessibility |
+  | --- | --- | --- | --- |
+  | `/umrah-packages/standard-umrah-package` | 84–96 → 88–90 | 2.3–3.6 → 3.1 s | 100 → 100 |
+  | `/umrah-packages/14-nights` | 91–92 → 89–91 | 3.1 → 3.2 s | 100 → 100 |
+  | `/hajj-packages` | 92–93 → 84–90 | 2.9 → 3.1–3.5 s | 96–100 → 100 |
+  | `/tours/uk` | 87–93 → 84–93 | 2.8–3.2 → 2.9–3.2 s | 96–100 → 100 |
+
+  CLS is 0 and SEO 100 everywhere. Scripts +1 KiB (lightbox and booking bar). The HTML is about 5 KiB larger compressed (68 vs 63 KiB on a tier page): 16 more inline SVG icons (8 of them ∞ rules) and the markup of the new blocks, each sent twice (HTML and RSC payload). Before and after, the LCP element is the first gallery photo. Its render delay (~2 s) is the Lighthouse simulation artifact described in Phase 3. The extra ~0.15 s is the photo's simulated load delay, from the larger HTML.
+- **Browser-tested** (headless Chrome): the lightbox (click, chip, arrow keys in English and Urdu, Escape, backdrop, Close, focus return), the booking bar swap at 390 px and its WhatsApp message, the sticky card at 1366 px, no sideways scroll, and no console errors on the Umrah, Hajj and tour pages. Screenshots at 1366 and 390 px, and `/ur` at 1366 px.
+- **Content (not code):** on the Umrah tiers, "Highlights" repeats the distance (now also under At a glance) and the first three inclusions. The highlights could say something of their own.
+- **Next in Phase 4:** `/visa/[slug]`, `/flights/[slug]`, `/airlines/[airline]`.
 
 ## 10. Questions to answer before coding
 
@@ -320,4 +394,4 @@ Every phase must also pass `npm run check:seo-html` (§7.4), and its link diff m
 2. ~~**§6**~~ **Decided Dec 16:** IJ sells neither travel insurance nor transport, so the pages are not built. The Insurance and Transport header items stay, as on the live site (decided later on Dec 16), and link to sections of `/flights` and `/umrah-packages`.
 3. ~~**Design direction**~~ **Decided:** the §1 look (approved with the plan).
 4. ~~**Branch**~~ **Decided:** `redesign/frontend` for Phases 0–2; merged into `develop-nabeel` and deleted on Dec 16, 2026. Later phases are built on `develop-nabeel`.
-5. **Existing review schema (found while writing §7, not caused by the redesign):** `localBusinessSchema` in `src/lib/seo.ts` adds an `aggregateRating` built from Google reviews. Google's guidelines don't allow review markup a business puts on its own Organization/LocalBusiness ("self-serving"), or ratings taken from another site. At best the stars are ignored; at worst it gets a structured-data manual action. *Recommended: remove it in a separate small SEO PR, not inside the redesign.* Your call.
+5. ~~**Existing review schema**~~ **Decided Dec 18:** removed in a separate small SEO PR (with Meta Pixel and Clarity moved to `lazyOnload`). The layout no longer fetches Google reviews just for the schema; the visible reviews widget is unchanged. Original note: **(found while writing §7, not caused by the redesign):** `localBusinessSchema` in `src/lib/seo.ts` adds an `aggregateRating` built from Google reviews. Google's guidelines don't allow review markup a business puts on its own Organization/LocalBusiness ("self-serving"), or ratings taken from another site. At best the stars are ignored; at worst it gets a structured-data manual action. *Recommended: remove it in a separate small SEO PR, not inside the redesign.* Your call.

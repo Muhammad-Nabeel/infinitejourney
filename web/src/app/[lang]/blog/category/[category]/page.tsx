@@ -32,7 +32,7 @@ export default async function BlogCategoryPage({ params }: PageProps<"/[lang]/bl
   return (
     <>
       <Breadcrumbs locale={locale} items={[{ name: t.common.home, path: "/" }, { name: t.nav.blog, path: "/blog" }, { name: c.label, path }]} />
-      <PageHero title={c.heading} sub={c.intro} />
+      <PageHero title={c.heading} sub={c.intro} image="/images/plane-sunrise.jpg" />
       <BlogHub t={t} locale={locale} all={all} posts={all.filter((p) => p.category === category)} active={category} schema={{ name: c.heading, description: c.description, path }} />
     </>
   );

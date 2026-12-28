@@ -1,3 +1,4 @@
+import { InfinityRule } from "./ij/motifs";
 import { Clock, MapPin, Navigation } from "lucide-react";
 import { fullAddress, mapEmbedSrc, type Contact } from "@/lib/contact-info";
 import { waLink } from "@/lib/whatsapp";
@@ -7,7 +8,8 @@ import { WhatsAppIcon } from "./brand-icons";
 export function OfficeMap({ contact, waLabel }: { contact: Contact; waLabel: string }) {
   return (
     <section className="section container-page">
-      <h2 className="h2 mb-6">Visit our office in {contact.address.city}</h2>
+      <h2 className="h2">Visit our office in {contact.address.city}</h2>
+      <InfinityRule className="mt-4 mb-6" />
       <div className="relative overflow-hidden rounded-[var(--radius-card)] border border-slate-200 bg-white shadow-[var(--shadow-lift)]">
         <iframe src={mapEmbedSrc(contact)} title="Map of the Infinite Journey office" loading="lazy" className="block h-80 w-full border-0 sm:h-[28rem]" referrerPolicy="no-referrer-when-downgrade" />
         <div className="border-t border-slate-200 p-6 lg:absolute lg:start-6 lg:top-6 lg:w-80 lg:rounded-[var(--radius-card)] lg:border lg:bg-white/95 lg:shadow-lg lg:backdrop-blur">

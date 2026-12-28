@@ -1,13 +1,13 @@
 import Link from "next/link";
-import { ArrowLeft, BedDouble, Landmark, Map, Plane } from "lucide-react";
+import { ArrowLeft, BedDouble, CircleHelp, Landmark, Map, Plane, ShieldCheck, Tag } from "lucide-react";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
+import { enquiryKinds, localPath, type EnquiryKind } from "@/lib/enquiry";
 import { href } from "@/lib/i18n";
 import { pageMeta } from "@/lib/seo";
 import { EnquiryForm } from "@/components/client/EnquiryForm";
 
-const kinds = { flights: Plane, hotels: BedDouble, umrah: Landmark, tours: Map } as const;
-type Kind = keyof typeof kinds;
-const servicePath: Record<Kind, string> = { flights: "/flights", hotels: "/hotels", umrah: "/umrah-packages", tours: "/tours" };
+const icons: Record<EnquiryKind, typeof Plane> = { flights: Plane, hotels: BedDouble, umrah: Landmark, hajj: Landmark, tours: Map, insurance: ShieldCheck, deals: Tag, question: CircleHelp };
+const servicePath: Record<EnquiryKind, string> = { flights: "/flights", hotels: "/hotels", umrah: "/umrah-packages", hajj: "/hajj-packages", tours: "/tours", insurance: "/travel-insurance", deals: "/deals", question: "/contact" };
 const reserved = new Set(["kind", "src"]);
 
 // One URL per search, never worth indexing: noindex (crawlable, so Google sees the tag) and not in the sitemap.
@@ -22,7 +22,7 @@ export default async function EnquiryPage({ searchParams }: PageProps<"/[lang]/e
   const sp = new URLSearchParams();
   for (const [k, v] of Object.entries(await searchParams)) for (const x of [v].flat()) if (x !== undefined) sp.append(k, x);
 
-  const kind = sp.get("kind") as Kind | null;
+  const kind = enquiryKinds.find((k) => k === sp.get("kind"));
   const details: Record<string, string> = {};
   for (const [k, v] of sp) {
     if (reserved.has(k) || Object.keys(details).length >= 20) continue;
@@ -31,7 +31,7 @@ export default async function EnquiryPage({ searchParams }: PageProps<"/[lang]/e
     if (key && value) details[key] = value;
   }
 
-  if (!kind || !(kind in kinds) || !Object.keys(details).length) {
+  if (!kind || !Object.keys(details).length) {
     return (
       <section className="container-page py-20 text-center">
         <h1 className="text-3xl font-bold">{t.enquiry.emptyTitle}</h1>
@@ -41,11 +41,11 @@ export default async function EnquiryPage({ searchParams }: PageProps<"/[lang]/e
     );
   }
 
-  // Back to the page the search was made on (a local path only), else the service page
-  const rawSrc = sp.get("src") ?? "";
-  const src = /^\/(?!\/)[\w\-/]*$/.test(rawSrc) ? rawSrc : href(locale, servicePath[kind]);
-  const Icon = kinds[kind];
+  // Back to the page the search was made on (a local path, with its query for a results page), else the service page
+  const src = localPath(sp.get("src") ?? "", href(locale, servicePath[kind]));
+  const Icon = icons[kind];
   const kindLabel = t.enquiry.kinds[kind];
+  const text = kind === "insurance" || kind === "question" ? { ...t.enquiry, ...t.enquiry[kind] } : t.enquiry;
 
   return (
     <section className="bg-slate-50 py-10 sm:py-14">
@@ -69,7 +69,7 @@ export default async function EnquiryPage({ searchParams }: PageProps<"/[lang]/e
         </aside>
 
         <div className="card p-6">
-          <EnquiryForm t={t.enquiry} kind={kind} kindLabel={kindLabel} details={details} src={src} locale={locale} />
+          <EnquiryForm t={text} kind={kind} kindLabel={kindLabel} details={details} src={src.split("?")[0]} locale={locale} />
         </div>
       </div>
     </section>

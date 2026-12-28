@@ -1,81 +1,63 @@
-import Link from "next/link";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { href } from "@/lib/i18n";
-import { seoMeta, tripSchema } from "@/lib/seo";
-import { umrahPages, umrahTiers } from "@/data/umrah";
-import { UmrahQuote } from "@/components/UmrahQuote";
-import { Breadcrumbs, Faq, JsonLd, PageHero } from "@/components/ui";
-import { HowToBook, UmrahTiers } from "@/components/sections";
-import { PackageCard } from "@/components/PackageCard";
-import { hajjView, internationalTours } from "@/lib/packages";
+import { collectionSchema, seoMeta, tripSchema } from "@/lib/seo";
+import { umrahPages } from "@/data/umrah";
+import { umrahPackages } from "@/lib/packages";
+import { SearchCard } from "@/components/search/styles";
+import { UmrahSearchForm } from "@/components/search/UmrahSearchForm";
+import { Breadcrumbs, JsonLd, SearchHero } from "@/components/ui";
+import { FaqSection } from "@/components/ij";
+import { HowToBookSteps } from "@/components/home/HomeSections";
+import { HajjHeritage, UmrahFinder, UmrahTierCards } from "@/components/hubs/HubSections";
 import { getBanner } from "@/lib/page-banners";
 import { getFaqs } from "@/lib/service-faqs";
 import { getPageGuide } from "@/lib/page-guides";
-import { GuideHeading, PageGuideBlocks } from "@/components/PageGuide";
+import { PageGuideBlocks } from "@/components/PageGuide";
 
 export async function generateMetadata() {
-  return seoMeta("umrah", { image: "/images/umrah.jpg" });
+  return seoMeta("umrah", { image: "/images/banners/umrah.jpg" });
 }
 
+// Hub layout (docs/FRONTEND_REDESIGN_PLAN.md §4a): "Customize your Umrah package" in the hero → the page's sections from
+// Admin → Page Content (Hajj and heritage tours, finder, how to book, guide) → FAQ. We sell customized Umrah only: the
+// packages block and its schema show nothing unless a package is switched on in Admin → Umrah Packages.
 export default async function UmrahPage() {
   const t = await getDictionary();
   const locale = await getLocale();
-  const groups = [
-    { title: "By length", items: umrahPages.filter((p) => p.kind === "nights") },
-    { title: "By month", items: umrahPages.filter((p) => p.kind === "month") },
-    { title: "By departure city", items: umrahPages.filter((p) => p.kind === "city") },
+  const [banner, guide, faqs, packages] = await Promise.all([getBanner("umrah"), getPageGuide("umrah"), getFaqs("umrah"), umrahPackages()]);
+  const props = { t, locale };
+  const tiersShown = guide.blocks.some((b) => b.type === "auto" && b.source === "umrah-tiers" && !b.hidden);
+  const finderShown = guide.blocks.some((b) => b.type === "auto" && b.source === "umrah-finder" && !b.hidden);
+  const listed = [
+    ...(tiersShown ? packages.map((p) => ({ name: `${p.name} package`, path: href(locale, p.path) })) : []),
+    ...(finderShown ? umrahPages.map((p) => ({ name: p.title, path: href(locale, `/umrah-packages/${p.slug}`) })) : []),
   ];
 
   return (
     <>
-      <JsonLd data={umrahTiers.map((tier) => tripSchema({ name: `${tier.name} Umrah package (${tier.stars}-star, ${tier.nights} nights)`, description: `${tier.distance}. Includes ${tier.includes.join(", ")}.`, image: "/images/umrah.jpg", path: `/umrah-packages/${tier.slug}`, pricePKR: tier.fromPKR }))} />
+      {packages.length ? <JsonLd data={packages.map((p) => tripSchema({ name: `${p.name} package (${p.stars ? `${p.stars}-star, ` : ""}${p.nights} nights)`, description: `${p.distance ? `${p.distance}. ` : ""}Includes ${p.includes.join(", ")}.`, image: p.images[0], path: p.path, pricePKR: p.fromPKR }))} /> : null}
+      {listed.length ? <JsonLd data={collectionSchema({ name: banner.title, description: banner.sub, path: href(locale, "/umrah-packages"), items: listed })} /> : null}
       <Breadcrumbs locale={locale} items={[{ name: t.common.home, path: "/" }, { name: t.nav.umrah, path: "/umrah-packages" }]} />
-      <PageHero {...await getBanner("umrah")}>
-        <a href="#quote" className="btn-primary">{t.common.getQuote}</a>
-      </PageHero>
+      {/* The page's tool, under the hero text as on /flights (EasyTrip's Umrah configurator). #quote lands on it. */}
+      <SearchHero {...banner}>
+        <SearchCard id="quote">
+          <UmrahSearchForm t={t.search} s={t.umrahSearch} locale={locale} />
+        </SearchCard>
+      </SearchHero>
 
       <PageGuideBlocks
-        guide={await getPageGuide("umrah")}
+        guide={guide}
         locale={locale}
         auto={{
-          "umrah-tiers": (b) => <UmrahTiers t={t} locale={locale} title={b.title} sub={b.text} viewAll={false} />,
-          "umrah-hajj-heritage": (b) => (
-            <>
-              <GuideHeading block={b} />
-              <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {[hajjView(), ...internationalTours().filter((p) => p.badge === "Islamic heritage")].map((p) => (
-                  <li key={p.key} data-reveal><PackageCard p={p} locale={locale} /></li>
-                ))}
-              </ul>
-            </>
-          ),
-          "umrah-finder": (b) => (
-            <>
-              <GuideHeading block={b} />
-              <div className="grid gap-8 md:grid-cols-3">
-                {groups.map((g) => (
-                  <div key={g.title}>
-                    <h3 className="mb-3 font-semibold text-slate-600">{g.title}</h3>
-                    <ul className="space-y-2">
-                      {g.items.map((p) => (
-                        <li key={p.slug}><Link href={href(locale, `/umrah-packages/${p.slug}`)} className="card block p-4 font-medium hover:border-brand hover:text-brand-dark">{p.title}</Link></li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            </>
-          ),
-          "umrah-quote": () => (
-            <section className="bg-sand py-14">
-              <div className="container-page max-w-3xl"><UmrahQuote t={t} /></div>
-            </section>
-          ),
-          "how-to-book": (b) => <HowToBook t={t} title={b.title} />,
+          "umrah-tiers": (b) => <UmrahTierCards b={b} {...props} />,
+          "umrah-hajj-heritage": (b) => <HajjHeritage b={b} {...props} />,
+          "umrah-finder": (b) => <UmrahFinder b={b} {...props} />,
+          // The card in the hero takes the request; this block keeps its place in Admin but shows nothing here.
+          "umrah-quote": () => null,
+          "how-to-book": (b) => <HowToBookSteps {...props} id={b.id} title={b.title} tone={b.tone} />,
         }}
+        after={<FaqSection title={t.common.faq} faqs={faqs} />}
       />
-
-      <Faq title={t.common.faq} faqs={await getFaqs("umrah")} />
     </>
   );
 }

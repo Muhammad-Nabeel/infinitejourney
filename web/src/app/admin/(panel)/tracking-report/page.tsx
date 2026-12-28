@@ -21,12 +21,12 @@ export default async function TrackingReport() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       <h1 className="text-2xl font-bold text-navy-900">Tracking Report</h1>
-      <p className="mt-1 text-sm text-slate-600">Pages that bring enquiries and bookings, from {all.length} leads.</p>
+      <p className="mt-1 text-sm text-slate-600">Pages that bring bookings, from {all.length} in total.</p>
 
       <div className="mt-6 overflow-x-auto rounded-xl bg-white ring-1 ring-slate-200">
         <table className="w-full min-w-[600px] text-left text-sm">
           <thead className="bg-slate-50 text-slate-600">
-            <tr><th className="p-3">Page</th><th className="p-3">Enquiry types</th><th className="p-3 text-right">Leads</th><th className="p-3 text-right">Booked</th><th className="p-3 text-right">Rate</th></tr>
+            <tr><th className="p-3">Page</th><th className="p-3">Types</th><th className="p-3 text-right">Bookings</th><th className="p-3 text-right">Booked</th><th className="p-3 text-right">Rate</th></tr>
           </thead>
           <tbody>
             {rows.map(([page, v]) => (
@@ -38,7 +38,7 @@ export default async function TrackingReport() {
                 <td className="p-3 text-right tabular-nums">{Math.round((v.booked / v.leads) * 100)}%</td>
               </tr>
             ))}
-            {!rows.length ? <tr><td colSpan={5} className="p-6 text-center text-slate-500">No leads yet.</td></tr> : null}
+            {!rows.length ? <tr><td colSpan={5} className="p-6 text-center text-slate-500">No bookings yet.</td></tr> : null}
           </tbody>
         </table>
       </div>
