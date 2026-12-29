@@ -8,16 +8,17 @@ import { getBusiness } from "@/lib/business";
 import { getReplyPromise } from "@/lib/site-pages";
 import { getPublishedPostsOrNone } from "@/lib/blog";
 import { enquiryPath } from "@/lib/enquiry";
+import { isRemoteImage } from "@/lib/image-ref";
 import { site } from "@/lib/site";
 import { waLink } from "@/lib/whatsapp";
 import { domesticTours, hajjView, internationalTours, umrahPackages } from "@/lib/packages";
 import { umrahVisaSlug } from "@/lib/visas";
 import { getVisas } from "@/lib/visas-data";
-import { routes, routeSlug } from "@/data/routes";
-import { flyingAirlines } from "@/data/airlines";
+import { activityPath, getActivities, getReviews } from "@/lib/catalog-views";
+import { getFlights } from "@/lib/flights-data";
+import { orNone } from "@/lib/insurance-data";
 import { toolList } from "@/data/tools";
 import { activeDeals } from "@/data/deals";
-import { testimonials } from "@/data/testimonials";
 import { umrahPageBySlug } from "@/data/umrah";
 import { FlightArc, IconCard, InfinityRule, Section, SnapGrid, TripCard, type IconName, type Tone } from "../ij";
 import { Slider } from "../client/Slider";
@@ -114,17 +115,21 @@ export async function WhyBook({ t, locale }: Props) {
   );
 }
 
-/* ---------- 3. Customer reviews (Google). Review text is HTML; no review schema is added (plan §7.2, §10.5). ---------- */
+/* ---------- 3. Customer reviews: Google, and Admin → Reviews. Review text is HTML; no review schema is added (plan §7.2, §10.5). ---------- */
 export async function ReviewsBand({ t }: Props) {
-  const g = await getGoogleReviews();
+  const [g, own] = await Promise.all([getGoogleReviews(), orNone(getReviews())]);
   const url = g?.url || site.googleReviewsUrl;
-  if (!g && !testimonials.length && !url) return null;
-  const quotes = g?.reviews.filter((r) => r.text) ?? [];
+  if (!g && !own.length && !url) return null;
+  const testimonials = own.filter((r) => r.youtube_id);
+  const quotes = [
+    ...own.filter((r) => r.body && !r.youtube_id).map((r) => ({ author: r.city ? `${r.name}, ${r.city}` : r.name, rating: r.rating, text: r.body, note: [r.trip, r.is_verified ? t.home.reviewsVerified : ""].filter(Boolean).join(" · ") })),
+    ...(g?.reviews ?? []).filter((r) => r.text).map((r) => ({ author: r.author, rating: r.rating, text: r.text, note: `${r.when} · Google` })),
+  ];
 
   return (
-    <Section id="reviews" tone="night" title={t.home.reviewsTitle} sub={g ? undefined : t.home.reviewsSub}>
-      <div className={`grid gap-10 ${quotes.length || testimonials.length ? "lg:grid-cols-[16rem_1fr]" : ""}`}>
-        <div>
+    <Section id="reviews" tone="night" title={t.home.reviewsTitle} sub={g ? undefined : url ? t.home.reviewsSub : t.home.reviewsOwnSub}>
+      <div className={`grid gap-10 ${(g || url) && (quotes.length || testimonials.length) ? "lg:grid-cols-[16rem_1fr]" : ""}`}>
+        {g || url ? <div>
           {g ? (
             <>
               <p className="text-7xl leading-none font-bold" dir="ltr">{g.rating.toFixed(1)}</p>
@@ -137,19 +142,22 @@ export async function ReviewsBand({ t }: Props) {
               {t.home.reviewsLink} <ArrowRight className="btn-arrow size-4" aria-hidden />
             </a>
           ) : null}
-        </div>
+        </div> : null}
 
         {quotes.length || testimonials.length ? (
           <div>
             {testimonials.length ? (
               <ul className="mb-6 grid gap-4 md:grid-cols-2">
                 {testimonials.map((v) => (
-                  <li key={v.youtubeId}>
+                  <li key={v.id}>
                     <figure className="overflow-hidden rounded-[var(--radius-card)] bg-white/5 ring-1 ring-white/10">
                       <div className="aspect-video">
-                        <iframe className="size-full" src={`https://www.youtube-nocookie.com/embed/${v.youtubeId}`} title={v.title} loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowFullScreen />
+                        <iframe className="size-full" src={`https://www.youtube-nocookie.com/embed/${v.youtube_id}`} title={`Video review by ${v.name}`} loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowFullScreen />
                       </div>
-                      <figcaption className="p-4 text-sm font-medium">{v.title}</figcaption>
+                      <figcaption dir="auto" className="p-4 text-sm font-medium">
+                        {[v.name, v.city, v.trip].filter(Boolean).join(" · ")}
+                        {v.body ? <span className="muted mt-1 block font-normal">{v.body}</span> : null}
+                      </figcaption>
                     </figure>
                   </li>
                 ))}
@@ -161,7 +169,7 @@ export async function ReviewsBand({ t }: Props) {
                 <figure key={i} className="mb-4 break-inside-avoid rounded-[var(--radius-card)] bg-white/5 p-5 ring-1 ring-white/10">
                   <Stars value={r.rating} />
                   <blockquote dir="auto" className="mt-3 leading-relaxed text-white/90">{r.text}</blockquote>
-                  <figcaption dir="auto" className="muted mt-3 text-sm">{r.author} · {r.when} · Google</figcaption>
+                  <figcaption dir="auto" className="muted mt-3 text-sm">{[r.author, r.note].filter(Boolean).join(" · ")}</figcaption>
                 </figure>
               ))}
             </div>
@@ -333,25 +341,16 @@ export async function UmrahLadder({ t, locale }: Props) {
   );
 }
 
-/* ---------- + Things to do: experiences on our tours' day plans, each linking to its tour (EasyTrip's activities). ----------
-   Every line is taken from the itinerary of that tour in Admin → Tour Packages; one whose tour is hidden is left out. */
-const THINGS: { tour: string; kind: string; title: string; text: string; image?: string; alt?: string }[] = [
-  { tour: "dubai", kind: "Desert", title: "Desert safari with BBQ dinner in Dubai", text: "A dune drive and camel ride, then dinner at a desert camp.", image: "/images/activities/desert-safari.webp", alt: "Four-wheel drive on orange sand dunes" },
-  { tour: "turkey", kind: "Balloon flight", title: "Hot-air balloons over Cappadocia", text: "An optional sunrise flight above the fairy chimneys of Göreme.", image: "/images/activities/hot-air-balloons.webp", alt: "Hot-air balloons over rock chimneys at sunrise" },
-  { tour: "thailand", kind: "Islands", title: "Phi Phi islands by boat from Phuket", text: "A full day on the water, with a stop at Maya Bay.", image: "/images/activities/phi-phi-islands.webp", alt: "Speedboat in a green lagoon below cliffs" },
-  { tour: "malaysia", kind: "Viewpoint", title: "Langkawi Sky Bridge and cable car", text: "Up to the bridge above the rainforest, then the beach at Cenang.", image: "/images/activities/langkawi-sky-bridge.webp", alt: "Curved bridge above the rainforest and the sea" },
-  { tour: "singapore", kind: "City", title: "Gardens by the Bay and Marina Bay", text: "The Merlion, Chinatown and the light show after dark.", image: "/images/activities/gardens-by-the-bay.webp", alt: "Supertrees at Gardens by the Bay at sunset" },
-  { tour: "uzbekistan", kind: "Islamic heritage", title: "Mausoleum of Imam al-Bukhari, Samarkand", text: "A day trip to the resting place of the compiler of Sahih al-Bukhari.", image: "/images/uzbekistan.jpg", alt: "Registan square in Samarkand" },
-  { tour: "uk", kind: "River cruise", title: "Thames cruise and the Tower of London", text: "Tower Bridge and the river, on the day after Westminster.", image: "/images/london.jpg", alt: "Tower Bridge over the Thames in London" },
-  { tour: "canada", kind: "Nature", title: "Toronto and a boat cruise to Niagara Falls", text: "Sail to the foot of the falls and stay for the evening lights.", image: "/images/canada.jpg", alt: "Toronto skyline across the lake at dusk" },
-  { tour: "baku", kind: "Mountains", title: "Cable car above Gabala, Azerbaijan", text: "The Tufandag cable car, waterfalls and Nohur Lake." },
-];
+/* ---------- + Things to do: the activities of Admin → Activities. Each card opens the activity's own page, else its tour. ---------- */
 
 export async function ThingsToDo({ t, locale }: Props) {
-  const tours = new Map((await internationalTours()).map((p) => [p.path, p]));
-  const list = THINGS.flatMap((x) => {
-    const tour = tours.get(`/tours/${x.tour}`);
-    return tour ? [{ ...x, tour }] : [];
+  const [activities, abroad, pakistan] = await Promise.all([getActivities(), internationalTours(), domesticTours()]);
+  const tours = new Map([...abroad, ...pakistan].map((p) => [p.path.split("/").at(-1), p]));
+  // One without a page of its own whose tour is hidden has nowhere to go.
+  const list = activities.flatMap((a) => {
+    const tour = tours.get(a.tour_slug);
+    const path = a.description ? activityPath(a) : tour?.path;
+    return path ? [{ ...a, tour, path }] : [];
   });
   if (list.length < 3) return null;
 
@@ -360,7 +359,7 @@ export async function ThingsToDo({ t, locale }: Props) {
       <Slider label={t.home.thingsTitle} labels={t.common.slider}>
         {list.map((x) => (
           // \u2068…\u2069 keep the English values in order inside the Urdu line
-          <TripCard key={x.title} href={href(locale, x.tour.path)} title={x.title} image={x.image ?? ""} alt={x.alt ?? ""} badge={x.kind} text={x.text} meta={fill(t.home.thingsIn, { tour: `\u2068${x.tour.name}\u2069`, length: `\u2068${x.tour.durationLabel}\u2069` })} />
+          <TripCard key={x.id} href={href(locale, x.path)} title={x.title} image={x.image} alt={x.image_alt} badge={x.label || undefined} text={x.summary} meta={x.tour ? fill(t.home.thingsIn, { tour: `\u2068${x.tour.name}\u2069`, length: `\u2068${x.tour.durationLabel}\u2069` }) : x.duration || undefined} />
         ))}
       </Slider>
     </Section>
@@ -368,8 +367,9 @@ export async function ThingsToDo({ t, locale }: Props) {
 }
 
 /* ---------- 7. Airlines: a logo wall. Only airlines with routes, whose pages are indexed. ---------- */
-export function AirlineWall({ t, locale, all = false, ...r }: Props & Reuse & { /** Every airline with a logo, not only those with routes (the /flights hub links to them all). */ all?: boolean }) {
-  const served = flyingAirlines.filter((a) => a.logo && (all || routes.some((x) => x.airlines.includes(a.iata))));
+export async function AirlineWall({ t, locale, all = false, ...r }: Props & Reuse & { /** Every airline with a logo, not only those with routes (the /flights hub links to them all). */ all?: boolean }) {
+  const { flyingAirlines, servedBy } = await getFlights();
+  const served = flyingAirlines.filter((a) => a.logo && (all || servedBy(a.iata).length));
   if (!served.length) return null;
 
   return (
@@ -380,7 +380,7 @@ export function AirlineWall({ t, locale, all = false, ...r }: Props & Reuse & { 
           <li key={a.slug} className="w-[calc((100%-0.75rem)/2)] sm:w-[calc((100%-2.25rem)/4)] lg:w-[calc((100%-4.5rem)/7)]">
             {/* The logo's alt text (the airline's name) is the link text. */}
             <Link href={href(locale, `/airlines/${a.slug}`)} className="flex h-20 items-center justify-center rounded-xl border border-slate-200 bg-white p-4 transition hover:-translate-y-0.5 hover:border-brand hover:shadow-[var(--shadow-lift)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
-              <Image src={a.logo} alt={a.name} width={120} height={60} className="h-10 w-auto object-contain" />
+              <Image src={a.logo} unoptimized={isRemoteImage(a.logo)} alt={a.name} width={120} height={60} className="h-10 w-auto object-contain" />
             </Link>
           </li>
         ))}
@@ -408,8 +408,9 @@ export async function LatestGuides({ t, locale, ...r }: Props & Reuse) {
 /* ---------- + Popular routes (internal links to /flights/[slug]) ---------- */
 const POPULAR = ["lahore-to-dubai", "lahore-to-jeddah", "karachi-to-jeddah", "islamabad-to-london", "karachi-to-lahore", "islamabad-to-skardu", "karachi-to-dubai", "lahore-to-istanbul", "islamabad-to-jeddah"];
 
-export function PopularRoutes({ t, locale, tone }: Props & Pick<Reuse, "tone">) {
-  const list = POPULAR.map((s) => routes.find((r) => routeSlug(r) === s)).filter((r): r is NonNullable<typeof r> => Boolean(r));
+export async function PopularRoutes({ t, locale, tone }: Props & Pick<Reuse, "tone">) {
+  const { routeBySlug } = await getFlights();
+  const list = POPULAR.flatMap((s) => routeBySlug(s) ?? []);
   if (!list.length) return null;
 
   return (

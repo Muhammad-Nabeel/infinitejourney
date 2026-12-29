@@ -11,11 +11,11 @@ import { packageLimits as L } from "@/lib/umrah-packages";
 export const obj = (v: unknown): Record<string, unknown> => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
 const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 export const line = (v: unknown, max = 2000) => (typeof v === "string" ? v.trim().replace(/\s+/g, " ").slice(0, max) : "");
-const para = (v: unknown, max = 5000) => (typeof v === "string" ? v.replace(/\r\n/g, "\n").trim().slice(0, max) : "");
+export const para = (v: unknown, max = 5000) => (typeof v === "string" ? v.replace(/\r\n/g, "\n").trim().slice(0, max) : "");
 const lines = (v: unknown) => list(v).map((x) => line(x)).filter(Boolean);
 export const tooLong = (what: string, n: number, max: number) => n > max && `${what} is ${n} characters; keep it to ${max} or fewer.`;
 const tooMany = (what: string, n: number, max: number) => n > max && `Keep the ${what} to ${max} or fewer.`;
-const isDate = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d)) && new Date(`${d}T00:00:00Z`).toISOString().startsWith(d);
+export const isDate = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d)) && new Date(`${d}T00:00:00Z`).toISOString().startsWith(d);
 
 /** "385,000" → 385000, "" → null (not entered), anything else → NaN. */
 export function whole(v: unknown): number | null {

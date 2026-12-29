@@ -16,6 +16,7 @@ import { GuideText } from "@/components/PageGuide";
 import { UmrahTierCards } from "@/components/hubs/HubSections";
 import { getFaqs } from "@/lib/service-faqs";
 import { getContact } from "@/lib/contact";
+import { getFlights } from "@/lib/flights-data";
 import { getReplyPromise } from "@/lib/site-pages";
 import { slugId } from "@/lib/page-guide-blocks";
 import { fillTokens } from "@/lib/tokens";
@@ -65,14 +66,14 @@ export default async function UmrahSlugPage({ params }: PageProps<"/[lang]/umrah
   // Topic page (nights, month, city): the "customize your package" form preset for this topic, then the topic's own plan,
   // facts and questions (data/umrah.ts), then the other Umrah pages.
   const p = r.page;
-  const [contact, replyPromise] = await Promise.all([getContact(), getReplyPromise()]);
+  const [contact, replyPromise, flights] = await Promise.all([getContact(), getReplyPromise(), getFlights()]);
   const fill = (x: string) => fillTokens(x, contact, replyPromise);
   const faqs = p.faqs.map((f) => ({ q: f.q, a: fill(f.a) }));
   const related = [
     { label: "Customized Umrah packages", href: "/umrah-packages" },
     ...umrahPages.filter((x) => x.slug !== p.slug).map((x) => ({ label: x.link, href: `/umrah-packages/${x.slug}` })),
     { label: "Umrah visa fee by length of stay", href: "/visa/umrah-visa" },
-    ...p.links.filter((l) => l.href !== "/visa/umrah-visa"),
+    ...p.links.filter((l) => l.href !== "/visa/umrah-visa" && flights.isLive(l.href)),
   ];
 
   return (

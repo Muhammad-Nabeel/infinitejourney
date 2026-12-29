@@ -71,7 +71,7 @@ export function SideNav({ initialCollapsed }: { initialCollapsed: boolean }) {
             <div key={group} className="mt-4 first:mt-0">
               <p className={`px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500 ${label}`}>{group}</p>
               <ul className="space-y-0.5">
-                {items.map(({ href, label: text, icon: Icon, built }) => {
+                {items.map(({ href, label: text, icon: Icon }) => {
                   const active = isActive(href);
                   return (
                     <li key={href}>
@@ -85,7 +85,6 @@ export function SideNav({ initialCollapsed }: { initialCollapsed: boolean }) {
                       >
                         <Icon className="size-4 shrink-0" aria-hidden />
                         <span className={`flex-1 ${label}`}>{text}</span>
-                        {!built ? <span className={`size-1.5 rounded-full bg-slate-500 ${collapsed ? "md:hidden" : ""}`} title="Not built yet" /> : null}
                       </Link>
                     </li>
                   );

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { href } from "@/lib/i18n";
 import { collectionSchema, seoMeta } from "@/lib/seo";
+import { getFlights } from "@/lib/flights-data";
 import { domesticTours } from "@/lib/packages";
 import { enquiryPath } from "@/lib/enquiry";
 import { pakistanTours as page } from "@/data/pakistan-tours";
@@ -20,7 +21,7 @@ const same = (x: string) => x;
 export default async function PakistanTours() {
   const t = await getDictionary();
   const locale = await getLocale();
-  const items = await domesticTours();
+  const [items, flights] = await Promise.all([domesticTours(), getFlights()]);
   const related = [
     { label: "Islamabad to Skardu flights", href: "/flights/islamabad-to-skardu" },
     { label: "Islamabad to Gilgit flights", href: "/flights/islamabad-to-gilgit" },
@@ -84,7 +85,7 @@ export default async function PakistanTours() {
       <FaqSection title="Northern areas tours: questions" faqs={page.faqs} />
       <Section id="related" title={t.common.related}>
         <ul className="flex flex-wrap gap-2">
-          {related.map((l) => (
+          {related.filter((l) => flights.isLive(l.href)).map((l) => (
             <li key={l.href}>
               <Link href={href(locale, l.href)} className="chip px-4 py-2 transition hover:border-brand hover:text-brand-dark">{l.label}</Link>
             </li>

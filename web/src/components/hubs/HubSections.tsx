@@ -5,9 +5,10 @@ import { href, type Locale } from "@/lib/i18n";
 import { enquiryPath } from "@/lib/enquiry";
 import { getReplyPromise } from "@/lib/site-pages";
 import { hajjView, internationalTours, umrahPackages, type PackageView } from "@/lib/packages";
-import { fromHubs } from "@/lib/route-helpers";
+import { flightRegions } from "@/lib/catalog";
+import { consultancyPath, destinationPath, getConsultancy, getDestinations } from "@/lib/catalog-views";
+import { getFlights } from "@/lib/flights-data";
 import type { TourKind } from "@/lib/tours";
-import { routes } from "@/data/routes";
 import { umrahPages } from "@/data/umrah";
 import type { GuideBlock } from "@/lib/page-guide-blocks";
 import { lowestPrice, visaRegions, type Visa } from "@/lib/visas";
@@ -70,21 +71,15 @@ function Grouped<T>({ b, groups, render }: { b: AutoBlock; groups: { key: string
 
 /* ---------- /flights ---------- */
 
-export const flightGroups = [
-  { key: "gulf", title: "Gulf and Saudi Arabia" },
-  { key: "uk-europe", title: "UK and Europe" },
-  { key: "asia", title: "Asia holidays" },
-  { key: "domestic", title: "Domestic flights in Pakistan" },
-] as const;
-
 /** Every route, grouped by region. */
-export function RouteGroups({ b, locale }: { b: AutoBlock; locale: Locale }) {
-  return <Grouped b={b} groups={flightGroups.map((g) => ({ ...g, items: routes.filter((r) => r.group === g.key) }))} render={(list, heading) => <RouteList routes={list} locale={locale} heading={heading} />} />;
+export async function RouteGroups({ b, locale }: { b: AutoBlock; locale: Locale }) {
+  const { routes } = await getFlights();
+  return <Grouped b={b} groups={flightRegions.map((g) => ({ key: g.value, title: g.label, items: routes.filter((r) => r.group === g.value) }))} render={(list, heading) => <RouteList routes={list} locale={locale} heading={heading} />} />;
 }
 
 /** Links to the "flights from {city}" hubs, as chips. */
-export function CityChips({ b, locale }: { b: AutoBlock; locale: Locale }) {
-  const hubs = fromHubs();
+export async function CityChips({ b, locale }: { b: AutoBlock; locale: Locale }) {
+  const hubs = (await getFlights()).fromHubs;
   if (!hubs.length) return null;
   return (
     <BlockSection block={b} tone={b.tone}>
@@ -228,6 +223,19 @@ export function TourCards({ b, items, locale }: { b: GuideBlock & { tone: Tone }
   );
 }
 
+/** The destination guides (Admin → Destinations), on /tours. Hidden while there are none. */
+export async function DestinationGuides({ locale }: { locale: Locale }) {
+  const list = await getDestinations();
+  if (!list.length) return null;
+  return (
+    <Section id="destination-guides" title="Destination guides" sub="What to see, when to go and what you need, place by place.">
+      <SnapGrid cols="even" stack>
+        {list.map((d) => <TripCard key={d.id} href={href(locale, destinationPath(d))} title={`${d.name} travel guide`} image={d.image} alt={d.image_alt} flag={flagOf(d.country)} text={d.summary} />)}
+      </SnapGrid>
+    </Section>
+  );
+}
+
 /* ---------- /visa and /consultancy ---------- */
 
 const firstSentence = (s: string) => s.split(". ")[0].replace(/\.$/, "") + ".";
@@ -254,16 +262,20 @@ export async function VisaRegions({ b, t, locale }: Ctx & { b: AutoBlock }) {
   );
 }
 
-const consultancyFocus = ["uk-visit-visa", "canada-visit-visa", "schengen-visa", "australia-visit-visa", "japan-visit-visa", "turkey-visit-visa"];
-
+/** The countries of Admin → Visa Consultancy. A card opens the country's consultancy page, or its visa page while it has none. */
 export async function ConsultancyCountries({ b, locale }: { b: AutoBlock; locale: Locale }) {
-  const list = (await getVisas()).filter((v) => consultancyFocus.includes(v.slug));
+  const [countries, visas] = await Promise.all([getConsultancy(), getVisas()]);
+  const list = countries.flatMap((c) => {
+    const visa = visas.find((v) => v.slug === c.visa_slug);
+    if (!c.overview && !visa) return [];
+    return [{ slug: c.slug, path: c.overview ? consultancyPath(c) : `/visa/${visa!.slug}`, title: c.overview ? c.name : visa!.label, image: visa?.image ?? "", alt: visa?.imageAlt ?? "", flag: visa && flagOf(visa.country), text: c.summary || (visa ? firstSentence(visa.summary) : "") }];
+  });
   if (!list.length) return null;
   return (
     <BlockSection block={b} tone={b.tone}>
       <SnapGrid cols="even" stack>
         {list.map((v) => (
-          <TripCard key={v.slug} heading={b.title ? "h3" : "h2"} href={href(locale, `/visa/${v.slug}`)} title={v.label} image={v.image} alt={v.imageAlt} flag={flagOf(v.country)} text={firstSentence(v.summary)} />
+          <TripCard key={v.slug} heading={b.title ? "h3" : "h2"} href={href(locale, v.path)} title={v.title} image={v.image} alt={v.alt} flag={v.flag} text={v.text} />
         ))}
       </SnapGrid>
     </BlockSection>
@@ -272,7 +284,7 @@ export async function ConsultancyCountries({ b, locale }: { b: AutoBlock; locale
 
 /** The block's text (with ticks) beside the consultation form. */
 export async function ConsultancyForm({ b, t }: Ctx & { b: AutoBlock }) {
-  const note = await getReplyPromise();
+  const [note, countries] = await Promise.all([getReplyPromise(), getConsultancy()]);
   return (
     <BlockSection block={b} tone={b.tone} noText>
       <div className="grid gap-10 lg:grid-cols-5 lg:gap-12">
@@ -287,7 +299,7 @@ export async function ConsultancyForm({ b, t }: Ctx & { b: AutoBlock }) {
             labels={{ sending: t.common.sending, thanks: t.common.thanks, error: t.common.error, ref: t.enquiry.ref }}
             note={note}
             fields={[
-              { name: "country", label: t.search.country, type: "select", options: ["UK", "Canada", "Schengen (Europe)", "Australia", "Japan", "Turkey", "Other"] },
+              { name: "country", label: t.search.country, type: "select", options: [...countries.map((c) => c.country), "Other"] },
               { name: "month", label: "Planned travel month", type: "month" },
               { name: "name", label: t.common.name, required: true },
               { name: "phone", label: t.common.phone, type: "tel", required: true },

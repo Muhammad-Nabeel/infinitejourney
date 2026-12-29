@@ -8,6 +8,8 @@ import { fullAddress, type Contact } from "@/lib/contact-info";
 import type { Brand } from "@/lib/brand";
 import { isRemoteImage as isRemote } from "@/lib/image-ref";
 import { getBusiness } from "@/lib/business";
+import { getJobs } from "@/lib/catalog-views";
+import { orNone } from "@/lib/insurance-data";
 import { waLink } from "@/lib/whatsapp";
 import { FacebookIcon, InstagramIcon, LinkedinIcon, WhatsAppIcon } from "./brand-icons";
 import { CurrencySwitch, LangSwitch } from "./client/switchers";
@@ -49,10 +51,10 @@ export function TopBar({ t, locale, contact }: { t: Dictionary; locale: Locale; 
  * Header (docs/FRONTEND_REDESIGN_PLAN.md §2). Every link is in the HTML once:
  * - large screens: logo · service pill rail · "Plan my trip". No Menu button;
  * - phones: logo · Menu (opens a bottom sheet with the services, "Plan my trip" and call/WhatsApp).
- * Only the services are in the header, the same seven as the live site (Dec 16, 2026); Transport links to a section of
- * /umrah-packages. Deals, Free tools, Blog, About us, Contact and Consultancy are footer links.
+ * Only the services are in the header, the same seven as the live site (Dec 16, 2026); Transport opens
+ * /transport once Admin → Transport Routes has a price, until then a section of /umrah-packages (`transport`). Deals, Free tools, Blog, About us, Contact and Consultancy are footer links.
  */
-export function Header({ t, locale, brand, contact }: { t: Dictionary; locale: Locale; brand: Brand; contact: Contact }) {
+export function Header({ t, locale, brand, contact, transport }: { t: Dictionary; locale: Locale; brand: Brand; contact: Contact; transport: boolean }) {
   const L = (p: string) => href(locale, p);
   const services = [
     { label: t.nav.flights, path: "/flights", icon: "flights" },
@@ -61,7 +63,7 @@ export function Header({ t, locale, brand, contact }: { t: Dictionary; locale: L
     { label: t.nav.visa, path: "/visa", icon: "visa" },
     { label: t.nav.tours, path: "/tours", icon: "tours" },
     { label: t.nav.insurance, path: "/travel-insurance", icon: "insurance" },
-    { label: t.nav.transport, path: "/umrah-packages#transport", icon: "transport" },
+    { label: t.nav.transport, path: transport ? "/transport" : "/umrah-packages#transport", icon: "transport" },
   ] as const;
 
   return (
@@ -124,17 +126,17 @@ export function Header({ t, locale, brand, contact }: { t: Dictionary; locale: L
  * Footer (plan §2). Column titles are <p>, not headings: they are labels, and as h2s they added
  * four extra headings to every page (plan §7 rule 3). Every link the old footer had is kept.
  */
-export async function Footer({ t, locale, contact, brand }: { t: Dictionary; locale: Locale; contact: Contact; brand: Brand }) {
+export async function Footer({ t, locale, contact, brand, transport }: { t: Dictionary; locale: Locale; contact: Contact; brand: Brand; transport: boolean }) {
   const L = (p: string) => href(locale, p);
-  const [{ licences }, reviews] = await Promise.all([getBusiness(), hasReviews()]);
+  const [{ licences }, reviews, jobs] = await Promise.all([getBusiness(), hasReviews(), orNone(getJobs())]);
   const socials = [
     { url: contact.social.facebook, label: "Facebook", Icon: FacebookIcon },
     { url: contact.social.instagram, label: "Instagram", Icon: InstagramIcon },
     { url: contact.social.linkedin, label: "LinkedIn", Icon: LinkedinIcon },
   ].filter((x) => x.url);
   const cols: { title: string; links: [string, string][] }[] = [
-    { title: t.footer.services, links: [[t.nav.flights, "/flights"], [t.nav.umrah, "/umrah-packages"], [t.nav.tours, "/tours"], [t.nav.hotels, "/hotels"], [t.nav.visa, "/visa"], [t.nav.insurance, "/travel-insurance"], [t.nav.consultancy, "/consultancy"], [t.nav.deals, "/deals"]] },
-    { title: t.footer.company, links: [[t.nav.about, "/about-us"], ...(reviews ? [[t.nav.reviews, "/about-us#reviews"] as [string, string]] : []), [t.nav.blog, "/blog"]] },
+    { title: t.footer.services, links: [[t.nav.flights, "/flights"], [t.nav.umrah, "/umrah-packages"], [t.nav.tours, "/tours"], [t.nav.hotels, "/hotels"], [t.nav.visa, "/visa"], [t.nav.insurance, "/travel-insurance"], ...(transport ? [[t.nav.transport, "/transport"] as [string, string]] : []), [t.nav.consultancy, "/consultancy"], [t.nav.deals, "/deals"]] },
+    { title: t.footer.company, links: [[t.nav.about, "/about-us"], ...(reviews ? [[t.nav.reviews, "/about-us#reviews"] as [string, string]] : []), [t.nav.blog, "/blog"], ...(jobs.length ? [[t.nav.careers, "/careers"] as [string, string]] : [])] },
     { title: t.footer.help, links: [[t.nav.contact, "/contact"], [t.nav.tools, "/tools"]] },
     { title: t.footer.policies, links: [[t.footer.terms, "/terms-and-conditions"], [t.footer.privacy, "/privacy-policy"], [t.footer.refund, "/refund-policy"], [t.footer.cookies, "/cookie-policy"], [t.footer.umrahTerms, "/umrah-terms"]] },
   ];

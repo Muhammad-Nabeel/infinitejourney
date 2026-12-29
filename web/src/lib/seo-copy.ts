@@ -86,6 +86,13 @@ export const seoPages = [
     description: "Compare travel insurance prices in Pakistan: Schengen visa plans above EUR 30,000, Umrah, Dubai, UK and USA cover for individuals and families. Book online.",
   },
   {
+    key: "transport",
+    label: "Transport",
+    path: "/transport",
+    title: "Airport Transfers & Private Transport: Fixed Prices",
+    description: "Private transport at a fixed price per vehicle: airport pick-up, drop-off and city to city journeys. Compare vehicles by seats and bags, then book online.",
+  },
+  {
     key: "deals",
     label: "Deals",
     path: "/deals",
@@ -105,6 +112,13 @@ export const seoPages = [
     path: "/contact",
     title: "Contact Infinite Journey: Travel Agency, DHA Lahore",
     description: "Call {phone}, WhatsApp us or visit our travel agency in DHA Phase 1, Lahore for Umrah, air tickets, visas, hotels and tours. Written quotes per person.",
+  },
+  {
+    key: "careers",
+    label: "Careers",
+    path: "/careers",
+    title: "Careers at Infinite Journey: Travel Jobs in Lahore",
+    description: "Job openings at Infinite Journey, a travel agency in DHA Lahore: Umrah, air ticketing, visa and tour roles. See the requirements and apply online.",
   },
   {
     key: "blog",

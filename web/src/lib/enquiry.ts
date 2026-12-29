@@ -4,7 +4,7 @@
  * both link to it.
  */
 
-export const enquiryKinds = ["flights", "hotels", "umrah", "hajj", "tours", "insurance", "deals", "question"] as const;
+export const enquiryKinds = ["flights", "hotels", "umrah", "hajj", "tours", "insurance", "transport", "deals", "careers", "question"] as const;
 export type EnquiryKind = (typeof enquiryKinds)[number];
 
 /**

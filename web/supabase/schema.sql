@@ -253,6 +253,251 @@ create table if not exists public.tour_packages (
 
 alter table public.tour_packages enable row level security;
 
+-- ---------------------------------------------------------------------------------------------------------------------
+-- The ten sections of src/lib/catalog.ts, all edited with one screen (src/app/admin/(panel)/catalog).
+-- In each: is_active = shown on the website; sort_order = the order staff chose; updated_at = last save, used by
+-- scripts/push-db-to-live.sh. In those with pages: was_live = has been on the website, so its address is locked;
+-- revised_on = "Last updated" and the sitemap date, moved only when what visitors read changes.
+-- ---------------------------------------------------------------------------------------------------------------------
+
+-- Airlines (/admin/airline-partners): a page at /airlines/<slug>. Without an intro the page is noindex.
+-- grounded: why it is not flying; the airline then leaves every list. baggage [{fare, allowance}], sections [{title, text}].
+create table if not exists public.airlines (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  name text not null,
+  iata text not null unique check (iata ~ '^[A-Z0-9]{2}$'),
+  logo text not null default '',
+  hub text not null default '',
+  cities_from text not null default '',
+  baggage_url text not null default '',
+  grounded text not null default '',
+  intro jsonb not null default '[]'::jsonb,
+  baggage jsonb not null default '[]'::jsonb,
+  sections jsonb not null default '[]'::jsonb,
+  faqs jsonb not null default '[]'::jsonb,
+  is_active boolean not null default false,
+  was_live boolean not null default false,
+  sort_order integer not null default 0,
+  seo_title text not null default '',
+  seo_description text not null default '',
+  revised_on date,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.airlines enable row level security;
+
+-- Flight routes (/admin/flight-routes): a page at /flights/<slug>, slug = <from_city>-to-<to_city> (cities: src/data/places.ts).
+-- Without an intro the page is noindex. airlines, non_stop: IATA codes; non_stop only when stops = 'mixed'.
+create table if not exists public.flight_routes (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique check (slug = from_city || '-to-' || to_city),
+  from_city text not null,
+  to_city text not null check (to_city <> from_city),
+  region text not null check (region in ('gulf', 'uk-europe', 'asia', 'domestic')),
+  stops text not null check (stops in ('direct', 'one-stop', 'mixed')),
+  duration text not null default '',
+  airlines jsonb not null default '[]'::jsonb,
+  non_stop jsonb not null default '[]'::jsonb,
+  fare_pkr integer check (fare_pkr > 0),
+  checked_on date,
+  intro jsonb not null default '[]'::jsonb,
+  cheapest_months text not null default '',
+  sections jsonb not null default '[]'::jsonb,
+  faqs jsonb not null default '[]'::jsonb,
+  is_active boolean not null default false,
+  was_live boolean not null default false,
+  sort_order integer not null default 0,
+  seo_title text not null default '',
+  seo_description text not null default '',
+  revised_on date,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.flight_routes enable row level security;
+
+-- Customer reviews (/admin/reviews), beside the Google reviews on / and /about-us. Never output as review schema.
+create table if not exists public.reviews (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  city text not null default '',
+  trip text not null default '',
+  rating integer not null default 5 check (rating between 1 and 5),
+  body text not null default '',
+  youtube_id text not null default '',
+  is_verified boolean not null default false,
+  is_active boolean not null default false,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.reviews enable row level security;
+
+-- Destination guides (/admin/destinations): a page at /destinations/<slug>, linked from /tours.
+create table if not exists public.destinations (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  name text not null,
+  country text not null,
+  summary text not null default '',
+  image text not null default '',
+  image_alt text not null default '',
+  overview text not null default '',
+  highlights jsonb not null default '[]'::jsonb,
+  tips jsonb not null default '[]'::jsonb,
+  best_time text not null default '',
+  ideal_stay text not null default '',
+  currency text not null default '',
+  language text not null default '',
+  airport text not null default '',
+  tour_slug text not null default '',
+  visa_slug text not null default '',
+  faqs jsonb not null default '[]'::jsonb,
+  is_active boolean not null default false,
+  was_live boolean not null default false,
+  sort_order integer not null default 0,
+  seo_title text not null default '',
+  seo_description text not null default '',
+  revised_on date,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.destinations enable row level security;
+
+-- Activities (/admin/activities): the "Things to do" cards. One with a description has a page at /activities/<slug>;
+-- without one, its card links to the tour it is part of.
+create table if not exists public.activities (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  title text not null,
+  label text not null default '',
+  summary text not null default '',
+  image text not null default '',
+  image_alt text not null default '',
+  tour_slug text not null default '',
+  destination_id uuid references public.destinations (id) on delete restrict,
+  description text not null default '',
+  duration text not null default '',
+  location text not null default '',
+  opening_hours text not null default '',
+  best_time text not null default '',
+  price_pkr integer check (price_pkr > 0),
+  checked_on date,
+  highlights jsonb not null default '[]'::jsonb,
+  includes jsonb not null default '[]'::jsonb,
+  excludes jsonb not null default '[]'::jsonb,
+  notes jsonb not null default '[]'::jsonb,
+  faqs jsonb not null default '[]'::jsonb,
+  is_active boolean not null default false,
+  was_live boolean not null default false,
+  sort_order integer not null default 0,
+  seo_title text not null default '',
+  seo_description text not null default '',
+  revised_on date,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.activities enable row level security;
+
+-- Visa consultancy (/admin/visa-consultancy): the countries on /consultancy and in its form. One with an overview has a
+-- page at /consultancy/<slug>; without one, its card links to the visa page (visa_slug).
+-- checklists [{title, items[]}] per kind of applicant, fees [{label, amount, note}] = the embassy's own fees.
+create table if not exists public.consultancy_visas (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  name text not null,
+  country text not null,
+  summary text not null default '',
+  visa_slug text not null default '',
+  overview text not null default '',
+  processing text not null default '',
+  validity text not null default '',
+  service_fee_pkr integer check (service_fee_pkr > 0),
+  checked_on date,
+  fees jsonb not null default '[]'::jsonb,
+  documents jsonb not null default '[]'::jsonb,
+  checklists jsonb not null default '[]'::jsonb,
+  apply_at text not null default '',
+  biometrics text not null default '',
+  interview text not null default '',
+  wait_time text not null default '',
+  bring jsonb not null default '[]'::jsonb,
+  steps jsonb not null default '[]'::jsonb,
+  faqs jsonb not null default '[]'::jsonb,
+  is_active boolean not null default false,
+  was_live boolean not null default false,
+  sort_order integer not null default 0,
+  seo_title text not null default '',
+  seo_description text not null default '',
+  revised_on date,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.consultancy_visas enable row level security;
+
+-- Transport (/admin/transport-locations, -vehicles, -routes): the search and prices on /transport.
+-- prices [{vehicle_id, price_pkr}]: one price per vehicle for the whole journey. both_ways: the same prices back.
+create table if not exists public.transport_locations (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  city text not null,
+  kind text not null check (kind in ('airport', 'hotel', 'area', 'station', 'other')),
+  is_active boolean not null default true,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (city, name)
+);
+alter table public.transport_locations enable row level security;
+
+create table if not exists public.transport_vehicles (
+  id uuid primary key default gen_random_uuid(),
+  name text not null unique,
+  seats integer not null check (seats between 1 and 60),
+  bags integer not null check (bags between 0 and 60),
+  image text not null default '',
+  image_alt text not null default '',
+  is_active boolean not null default true,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.transport_vehicles enable row level security;
+
+create table if not exists public.transport_routes (
+  id uuid primary key default gen_random_uuid(),
+  from_id uuid not null references public.transport_locations (id) on delete restrict,
+  to_id uuid not null references public.transport_locations (id) on delete restrict,
+  both_ways boolean not null default true,
+  prices jsonb not null default '[]'::jsonb,
+  checked_on date,
+  notes text not null default '',
+  is_active boolean not null default false,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (from_id, to_id),
+  check (from_id <> to_id)
+);
+alter table public.transport_routes enable row level security;
+
+-- Job openings (/admin/careers), on /careers until closes_on has passed (empty = until hidden).
+create table if not exists public.job_openings (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  team text not null default '',
+  location text not null,
+  employment_type text not null,
+  summary text not null default '',
+  requirements jsonb not null default '[]'::jsonb,
+  closes_on date,
+  is_active boolean not null default false,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.job_openings enable row level security;
+
 -- The site reads and writes these tables through the REST API with the service_role key. Tables created
 -- over a direct psql connection (scripts/push-db-to-live.sh) do not get Supabase's usual grants, and the
 -- API then answers "permission denied" for every settings read and lead.

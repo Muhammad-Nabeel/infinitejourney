@@ -9,7 +9,7 @@ import { MediaUrlInput } from "./media/MediaPicker";
 import { inputCls } from "./settings/ui";
 
 /*
- * The parts Umrah Packages and Tour Packages have in common: moving between the list and the editor, and the editor
+ * The parts Umrah Packages and Tour Packages have in common (the list, SEO and small parts are also used by catalog/): moving between the list and the editor, and the editor
  * sections for the fields both have. Numbers and the one-per-line lists are typed as text; the save action checks them
  * (package-checks.ts).
  */
@@ -81,19 +81,19 @@ export const split = (s: string) => s.split("\n").map((x) => x.trim()).filter(Bo
 export const toInput = <D extends PackageDraft>(d: D) => ({ ...d, highlights: split(d.highlights), includes: split(d.includes), excludes: split(d.excludes) });
 
 export const pkr = (n: number) => `PKR ${n.toLocaleString("en-PK")}`;
-const replaceAt = <T,>(xs: T[], i: number, patch: Partial<T>) => xs.map((x, j) => (j === i ? { ...x, ...patch } : x));
-const removeAt = <T,>(xs: T[], i: number) => xs.filter((_, j) => j !== i);
+export const replaceAt = <T,>(xs: T[], i: number, patch: Partial<T>) => xs.map((x, j) => (j === i ? { ...x, ...patch } : x));
+export const removeAt = <T,>(xs: T[], i: number) => xs.filter((_, j) => j !== i);
 /** Swaps an item with the one before it. */
-const moveUp = <T,>(xs: T[], i: number) => xs.map((x, j) => (j === i - 1 ? xs[i] : j === i ? xs[i - 1] : x));
+export const moveUp = <T,>(xs: T[], i: number) => xs.map((x, j) => (j === i - 1 ? xs[i] : j === i ? xs[i - 1] : x));
 
 export const cardCls = "rounded-2xl bg-white p-5 ring-1 ring-slate-200";
 export const headCls = "text-sm font-semibold uppercase tracking-[0.15em] text-brand-dark";
-const labelCls = "text-xs font-semibold text-slate-600";
+export const labelCls = "text-xs font-semibold text-slate-600";
 export const iconBtn = "inline-flex size-8 shrink-0 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-navy-900 disabled:opacity-40";
-const addBtn = "mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-dark hover:underline";
+export const addBtn = "mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-dark hover:underline";
 
 /** The list's rows, the package being edited, and the message after a save. */
-export function usePackages<Row, D extends PackageDraft>(initial: Row[]) {
+export function usePackages<Row, D extends { id: string | null; slug: string }>(initial: Row[]) {
   const [rows, setRows] = useState(initial);
   const [editing, setEditing] = useState<{ draft: D; saved: string; slugTouched: boolean; locked: boolean } | null>(null);
   const [message, setMessage] = useState("");
@@ -167,7 +167,7 @@ export function Field({ label, count, hint, children }: { label: string; count?:
 }
 
 /** "Move up" and "Remove" at the end of a row in a list. */
-function RowButtons({ what, i, onUp, onRemove }: { what: string; i: number; onUp?: () => void; onRemove: () => void }) {
+export function RowButtons({ what, i, onUp, onRemove }: { what: string; i: number; onUp?: () => void; onRemove: () => void }) {
   return (
     <div className="flex shrink-0">
       {onUp ? <button type="button" onClick={onUp} disabled={i === 0} className={iconBtn} aria-label={`Move ${what} ${i + 1} up`}><ArrowUp className="size-4" /></button> : null}
@@ -177,11 +177,11 @@ function RowButtons({ what, i, onUp, onRemove }: { what: string; i: number; onUp
 }
 
 /** "All packages" and the save button above the editor. */
-export function EditorBar({ what, isNew, busy, configured, onClose }: { what: "package" | "tour"; isNew: boolean; busy: boolean; configured: boolean; onClose: () => void }) {
+export function EditorBar({ what, many = `${what}s`, isNew, busy, configured, onClose }: { what: string; many?: string; isNew: boolean; busy: boolean; configured: boolean; onClose: () => void }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <button type="button" onClick={onClose} className="inline-flex items-center gap-1.5 text-sm font-semibold text-navy-900 hover:underline">
-        <ArrowLeft className="size-4" /> All {what}s
+        <ArrowLeft className="size-4" /> All {many}
       </button>
       <button type="submit" disabled={busy || !configured} className="rounded-lg bg-navy-900 px-4 py-2 text-sm font-semibold text-white hover:bg-navy-800 disabled:opacity-50">
         {busy ? "Saving…" : `${isNew ? "Add" : "Save"} ${what}`}
@@ -335,8 +335,10 @@ export function FaqsSection({ d, set, note }: SectionProps & { note?: string }) 
   );
 }
 
+type SeoDraft = Pick<PackageDraft, "seo_title" | "seo_description">;
+
 /** The SEO title and description; `title`: the title Google gets when the field is empty. */
-export function SeoFields({ d, set, title, titleHint, descriptionHint }: SectionProps & { title: string; titleHint: string; descriptionHint: string }) {
+export function SeoFields({ d, set, title, titleHint, descriptionHint }: { d: SeoDraft; set: (patch: Partial<SeoDraft>) => void; title: string; titleHint: string; descriptionHint: string }) {
   return (
     <div className="mt-4 grid gap-4">
       <Field label="SEO title" count={<Count n={d.seo_title.length} max={seoLimits.title} />} hint={`${titleHint} " | Infinite Journey" is added when it fits.`}>

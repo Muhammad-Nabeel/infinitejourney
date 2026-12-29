@@ -12,6 +12,8 @@
 #   - blog_posts: local posts are added; a post on both replaces the live copy only if the local one was saved later
 #     (updated_at), so a post edited in the live admin is never overwritten by an older local copy.
 #   - insurance_plans, visas, umrah_packages, tour_packages (by id) and insurance_countries (by code): the same rule as blog_posts, newer updated_at wins.
+#   - the ten tables of src/lib/catalog.ts (catalog_tables below), by id: the same rule. Never run supabase/flights-seed.sql or
+#     catalog-seed.sql on live: they would give the same rows other ids than local. This script copies the rows instead.
 # All data goes in one transaction: if anything fails, live is left as it was.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -23,6 +25,9 @@ if [[ -z "$LIVE_DB_URL" || "$LIVE_DB_URL" == *"<password>"* || "$LIVE_DB_URL" ==
   echo "Set SUPABASE_DB_URL in .env.local with the real database password first." >&2
   exit 1
 fi
+
+# A table comes after the ones it refers to.
+catalog_tables=(airlines flight_routes reviews destinations activities consultancy_visas transport_locations transport_vehicles transport_routes job_openings)
 
 local_psql() { psql "$LOCAL_DB_URL" -X -v ON_ERROR_STOP=1 "$@"; }
 live_psql() { psql "$LIVE_DB_URL" -X -v ON_ERROR_STOP=1 "$@"; }
@@ -131,11 +136,24 @@ echo "2/3 Data: local → live"
        where excluded.updated_at > public.tour_packages.updated_at;',
       row_to_json(t))
     from public.tour_packages t order by sort_order"
+  for table in "${catalog_tables[@]}"; do
+    columns="$(local_psql -At -c "
+      select string_agg(format('%1\$I = excluded.%1\$I', column_name), ', ' order by ordinal_position)
+      from information_schema.columns where table_schema = 'public' and table_name = '$table' and column_name not in ('id', 'created_at')")"
+    local_psql -At -c "
+      select format(
+        'insert into public.$table select * from json_populate_record(null::public.$table, %L)
+         on conflict (id) do update set $columns
+         where excluded.updated_at > public.$table.updated_at;',
+        row_to_json(x))
+      from public.$table x order by sort_order"
+  done
   echo "commit;"
 } | live_psql -q
 
 echo "3/3 Check"
 count_sql="select (select count(*) from public.site_settings) || ' site_settings, ' || (select count(*) from public.leads) || ' leads, ' || (select count(*) from public.users) || ' users, ' || (select count(*) from public.blog_posts) || ' blog_posts, ' || (select count(*) from public.insurance_plans) || ' insurance_plans, ' || (select count(*) from public.insurance_countries) || ' insurance_countries, ' || (select count(*) from public.visas) || ' visas, ' || (select count(*) from public.umrah_packages) || ' umrah_packages, ' || (select count(*) from public.tour_packages) || ' tour_packages'"
+for table in "${catalog_tables[@]}"; do count_sql+=" || ', ' || (select count(*) from public.$table) || ' $table'"; done
 echo "  local: $(local_psql -At -c "$count_sql")"
 echo "  live:  $(live_psql -At -c "$count_sql")"
 mismatch="$(local_psql -At -c "select key || '=' || md5(value::text) from public.site_settings order by key" \

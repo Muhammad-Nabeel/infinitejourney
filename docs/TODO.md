@@ -170,7 +170,7 @@ The page exists and is fully editable before any insurance data does.
 
 ## Catalogue sections in admin (planned 2026-12-24)
 
-Umrah packages, tours, visas, flight routes, airlines, reviews and transport are "not built yet" in the admin sidebar (`built: false` in `web/src/app/admin/(panel)/nav.ts`). Except for reviews and transport, their content sits in `web/src/data/*.ts`, so every change needs a developer and a deploy.
+**State on 2026-12-29:** every section of the admin sidebar is built. The last ten (Destinations, Activities, Visa Consultancy, Transport Locations, Vehicle Types, Transport Routes, Reviews, Flight Routes, Airline Partners, Careers) are on `develop-nabeel`, with their tables on the local database only: not live yet. See Steps 4 to 6.
 
 **Goal:** staff add, edit and hide these items in admin, as on EasyTrip, and the website updates without a deploy.
 
@@ -287,24 +287,29 @@ One section at a time; commit each before starting the next.
 - [ ] Management: documents, steps and processing times for the 8 drafts, and visa types and rates for the 8 visas the price list doesn't cover (Dubai, Saudi Arabia, UK, Schengen, Turkey, Canada, Australia, Japan).
 - [ ] Release (Step 7): the table is on live since 2026-12-28; the deploy is still to do.
 
-### Step 4: Airline Partners (`airlines`), then Flight Routes (`flight_routes`)
+### Steps 4 to 6: the last ten sections — built 2026-12-29, not live yet
 
-Airlines first, because routes refer to them by IATA code.
+All ten share one editor and one set of actions. `web/src/lib/catalog.ts` defines each section (table, fields, list columns); `web/src/app/admin/(panel)/catalog/` holds the editor, the checks (`check.ts`) and the actions; `web/src/lib/catalog-data.ts` reads and writes the tables. To add a field: a column in `schema.sql`, a line in `catalog.ts`, and the place on the website that shows it.
 
-- [ ] Airlines: seed 20 with logo and alt text (Media library), hub and baggage link. An airline that a route uses can be hidden but not deleted.
-- [ ] Routes: seed 34. The cities come from `web/src/data/places.ts`, which stays in code; the slug is built from them (`lahore-to-dubai`).
-- [ ] Keep today's Google rules: a route without its own intro stays `noindex` and out of the sitemap, and a city hub is indexed only from 3 routes.
+| Section | Table | Starts with | On the website |
+|---|---|---|---|
+| Airline Partners | `airlines` | 24 airlines | Logo wall, baggage tool, `/airlines/<address>` |
+| Flight Routes | `flight_routes` | 34 routes | `/flights/<from>-to-<to>`, city pages, route lists |
+| Activities | `activities` | 9 activities | "Things to do" on the homepage; `/activities/<address>` once it has a description |
+| Visa Consultancy | `consultancy_visas` | 6 countries | Cards and form on `/consultancy`; `/consultancy/<address>` once it has an overview |
+| Destinations | `destinations` | empty | `/destinations/<address>`, linked from `/tours` |
+| Reviews | `reviews` | empty | Homepage and About page, beside the Google rating; never review schema |
+| Transport Locations, Vehicle Types, Transport Routes | `transport_locations`, `transport_vehicles`, `transport_routes` | empty | `/transport` with a search; the header link opens it once a route with a price is shown |
+| Careers | `job_openings` | empty | `/careers`; footer link while a job is open; applications arrive in Bookings |
 
-### Step 5: Reviews (`reviews`)
+- Empty sections stay hidden: `/transport` and `/careers` are `noindex` and out of the sitemap until they have content.
+- The Google rules are the same as before: a route without an introduction is `noindex`, and a city page is indexed from 3 routes. Cities stay in `web/src/data/places.ts`.
+- Something in use (an airline on a route, a location, a vehicle, a destination with activities) can be hidden but not deleted.
+- Tested on a separate database: all 620 pages are the same as before except the order of the cards on `/consultancy`; add, edit, hide, reorder and delete in the admin; saving every existing row again changes nothing.
 
-- [ ] Customer name, city, rating, text, trip type, verified, published, sort order, optional YouTube ID (replaces `web/src/data/testimonials.ts`).
-- [ ] Starts empty and stays hidden until there are real reviews, published with the customer's permission. Never output them as review schema.
-
-### Step 6: Transport (three sections built together)
-
-- [ ] **Decide first:** a real transport page, or remove it from the header (open in [thingstodo.md](thingstodo.md) §1). Needs routes, vehicles and prices from management.
-- [ ] Tables `transport_locations`, `transport_vehicles`, `transport_routes` and a price per route and vehicle. A location or vehicle in use can be hidden but not deleted.
-- [ ] Public page with a route search; the booking button opens `/enquiry`. Header link and sitemap updated.
+**Still to do:**
+- [ ] Content: transport prices, real reviews, destination guides, job openings (see [thingstodo.md](thingstodo.md) §3).
+- [ ] Release (Step 7). The ten tables must be on live **before** the deploy, because the build reads them. `push-db-to-live.sh` creates and fills them; never run `flights-seed.sql` or `catalog-seed.sql` on live, or the rows get other ids than local.
 
 ### Step 7: Release (after each section or group)
 
@@ -317,9 +322,7 @@ Airlines first, because routes refer to them by IATA code.
 
 ### Not planned now
 
-- **Destinations, Activities, Careers:** no content yet. Build when the business needs them.
 - **Bookings:** requests already arrive in Leads.
-- **Visa Consultancy:** the page is already edited in Page Content.
 - **Deals:** in Phase 3 of the older plan, but it has no sidebar item and no deals exist. Decide after Step 2, since packages already have departure dates.
 
 ## Frontend and SEO content (2026-12-27/28)
@@ -333,7 +336,8 @@ Where the page texts live:
 | Hubs, homepage | `web/src/lib/{page-banners,page-guides,service-faqs,seo-copy}.ts`, overridden by the `site_settings` rows (Admin → Page Content, SEO). Change both. |
 | Umrah topics | `web/src/data/umrah.ts` |
 | Visas | table `visas` (Admin → Visa Settings); longer guides in `web/src/data/visa-guides.ts` |
-| Flight routes, city pages, airlines, baggage table | `web/src/data/{routes,route-texts,flight-hub-texts,airlines,airline-texts}.ts` |
+| Flight routes, airlines, baggage table | tables `flight_routes`, `airlines` (Admin → Flight Routes, Airline Partners) |
+| Flight city pages | `web/src/data/flight-hub-texts.ts` |
 | Tours, Hajj | tables `tour_packages`, `umrah_packages`; `web/src/data/pakistan-tours.ts` |
 | Insurance countries | table `insurance_countries` (12 countries have their own text and are in Google; `{price}` in the SEO description is the current starting price) |
 

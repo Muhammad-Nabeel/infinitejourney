@@ -14,6 +14,8 @@ import { RevealObserver } from "@/components/client/RevealObserver";
 import { JsonLd } from "@/components/ui";
 import { RatesProvider } from "@/components/client/switchers";
 import { getBusiness } from "@/lib/business";
+import { getTransport } from "@/lib/catalog-views";
+import { orNone } from "@/lib/insurance-data";
 import { getContact } from "@/lib/contact";
 import { getBrand } from "@/lib/brand";
 import { getSeo } from "@/lib/seo-settings";
@@ -49,7 +51,8 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const t = await getDictionary();
-  const [business, contact, brand, seo, tag] = await Promise.all([getBusiness(), getContact(), getBrand(), getSeo(), getSiteTag()]);
+  const [business, contact, brand, seo, tag, transportRoutes] = await Promise.all([getBusiness(), getContact(), getBrand(), getSeo(), getSiteTag(), orNone(getTransport())]);
+  const transport = transportRoutes.length > 0;
 
   return (
     <html lang={lang} dir={dir(lang)} className={`${poppins.variable} ${lang === "ur" ? nastaliq.variable : ""}`}>
@@ -60,9 +63,9 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <JsonLd data={websiteSchema()} />
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3">Skip to content</a>
         <TopBar t={t} locale={lang} contact={contact} />
-        <Header t={t} locale={lang} brand={brand} contact={contact} />
+        <Header t={t} locale={lang} brand={brand} contact={contact} transport={transport} />
         <main id="main" className="flex-1">{children}</main>
-        <Footer t={t} locale={lang} contact={contact} brand={brand} />
+        <Footer t={t} locale={lang} contact={contact} brand={brand} transport={transport} />
         <WhatsAppFloat label={t.top.whatsapp} />
         <MobileActionBar phone={contact.phoneE164} phoneLabel={contact.phoneDisplay} callLabel={t.top.call} waLabel={t.top.whatsapp} />
         <RevealObserver />

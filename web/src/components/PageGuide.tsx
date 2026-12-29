@@ -7,6 +7,7 @@ import { textToBlocks } from "@/lib/plain-text";
 import { fillTokens } from "@/lib/tokens";
 import { getContact } from "@/lib/contact";
 import { getReplyPromise } from "@/lib/site-pages";
+import { getFlights } from "@/lib/flights-data";
 import { tourPaths, umrahPaths } from "@/lib/packages";
 import { getVisas } from "@/lib/visas-data";
 import { Band, Section, type AllLink, type LangAttrs, type Tone } from "./ij";
@@ -160,10 +161,10 @@ function InlineBlock({ b, tone, fill, locale }: { b: Exclude<GuideBlock, { type:
   );
 }
 
-/** Links to a visa, an Umrah package or a tour that is hidden or deleted are left out, so they never lead to a 404. */
+/** Links to a visa, an Umrah package, a tour, a flight route or an airline that is hidden or deleted are left out, so they never lead to a 404. */
 function withLiveLinks(b: GuideBlock, livePaths: Set<string>): GuideBlock {
   if (b.type !== "links") return b;
-  return { ...b, items: b.items.filter((l) => !/^\/(visa|umrah-packages|tours)\/./.test(l.href) || livePaths.has(l.href.split(/[?#]/)[0].replace(/\/$/, ""))) };
+  return { ...b, items: b.items.filter((l) => !/^\/(visa|umrah-packages|tours|flights|airlines)\/./.test(l.href) || livePaths.has(l.href.split(/[?#]/)[0].replace(/\/$/, ""))) };
 }
 
 /** Whether a block has anything to show (empty sections hide, plan rule 8). */
@@ -176,8 +177,8 @@ function hasContent(b: GuideBlock) {
 
 /** The page's sections, then `after` (sections the page adds below them, e.g. travel guides and the FAQ). */
 export async function PageGuideBlocks({ guide, locale, auto, after }: { guide: PageGuide; locale: Locale; auto: AutoRenderers; after?: ReactNode }) {
-  const [contact, replyPromise, visas, umrah, tours] = await Promise.all([getContact(), getReplyPromise(), getVisas(), umrahPaths(), tourPaths()]);
-  const livePaths = new Set([...visas.map((v) => `/visa/${v.slug}`), ...umrah, ...tours]);
+  const [contact, replyPromise, visas, umrah, tours, flights] = await Promise.all([getContact(), getReplyPromise(), getVisas(), umrahPaths(), tourPaths(), getFlights()]);
+  const livePaths = new Set([...visas.map((v) => `/visa/${v.slug}`), ...umrah, ...tours, ...flights.paths]);
   const fill: Fill = (text) => fillTokens(text, contact, replyPromise);
 
   return (

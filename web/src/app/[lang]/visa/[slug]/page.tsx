@@ -10,6 +10,7 @@ import { visaGuides } from "@/data/visa-guides";
 import { internationalTours } from "@/lib/packages";
 import { slugId } from "@/lib/page-guide-blocks";
 import { getContact } from "@/lib/contact";
+import { getFlights } from "@/lib/flights-data";
 import { getReplyPromise } from "@/lib/site-pages";
 import { formatDay } from "@/lib/dates";
 import { QuoteForm } from "@/components/client/QuoteForm";
@@ -40,7 +41,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/visa/[slug
 export default async function VisaPage({ params }: PageProps<"/[lang]/visa/[slug]">) {
   const v = await getVisa((await params).slug);
   if (!v) notFound();
-  const [t, locale, visas, tours, contact, replyPromise] = await Promise.all([getDictionary(), getLocale(), getVisas(), internationalTours(), getContact(), getReplyPromise()]);
+  const [t, locale, visas, tours, contact, replyPromise, flights] = await Promise.all([getDictionary(), getLocale(), getVisas(), internationalTours(), getContact(), getReplyPromise(), getFlights()]);
   const guide = visaGuides[v.slug];
   const from = lowestPrice(v.options);
   const umrah = v.slug === umrahVisaSlug;
@@ -48,7 +49,7 @@ export default async function VisaPage({ params }: PageProps<"/[lang]/visa/[slug
 
   const facts: Fact[] = [...(guide?.facts ?? []), ...(v.processing ? [{ icon: Clock, label: "Processing time", value: v.processing }] : [])];
   // Next steps for this trip: the guide's pages, or for a visa without a guide its tour.
-  const trip = guide?.links ?? (tour ? [{ label: `${tour.name} tour`, href: tour.path }] : []);
+  const trip = guide?.links.filter((l) => flights.isLive(l.href)) ?? (tour ? [{ label: `${tour.name} tour`, href: tour.path }] : []);
   const shown = new Set(trip.map((l) => l.href));
   // The other visas of this country first: the Umrah visa and the Saudi visit visa link to each other.
   const others = visas.filter((x) => x.slug !== v.slug).sort((a, b) => Number(b.country === v.country) - Number(a.country === v.country));
