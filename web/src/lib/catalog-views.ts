@@ -51,24 +51,6 @@ export const destinationMeta = (d: Pick<Destination, "name" | "country" | "summa
   description: d.seo_description || fitDescription(d.summary, ["Highlights, best time to visit, travel tips, visa and tours from Pakistan.", "Highlights, best time to visit, visa and tours from Pakistan.", "Highlights, tips, visa and tours."]),
 });
 
-/* ---------------- Visa consultancy ---------------- */
-
-export type ConsultancyCountry = Paged & {
-  name: string; country: string; summary: string; visa_slug: string;
-  /** Empty = no page of its own: the card links to the visa page. */
-  overview: string;
-  processing: string; validity: string; service_fee_pkr: number | null; checked_on: string | null;
-  fees: { label: string; amount: string; note: string }[]; documents: string[]; checklists: { title: string; items: string[] }[];
-  apply_at: string; biometrics: string; interview: string; wait_time: string; bring: string[]; steps: string[];
-};
-export const getConsultancy = async () => (await activeRows("consultancy_visas")) as (CatalogRow & ConsultancyCountry)[];
-export const consultancyPath = (c: Pick<ConsultancyCountry, "slug">) => `/consultancy/${c.slug}`;
-
-export const consultancyMeta = (c: Pick<ConsultancyCountry, "name" | "country" | "summary" | "overview" | "seo_title" | "seo_description">) => ({
-  title: c.seo_title || `${c.name} in Lahore`,
-  description: c.seo_description || fitDescription(c.summary || c.overview.split(/\n\s*\n/)[0], ["Documents per applicant, embassy fees, the appointment and how we check your file.", "Documents, embassy fees and the appointment.", "Documents and fees."]),
-});
-
 /* ---------------- Transport ---------------- */
 
 type Location = CatalogRow & TransportRoute["from"];

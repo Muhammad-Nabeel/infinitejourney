@@ -12,9 +12,9 @@ Dec 21, 2026 · Open items that need a person: a decision, an approval, informat
 ## 2. Approve: database (live)
 
 - [x] **Copy the local database to live** (28 Dec 2026, `web/scripts/push-db-to-live.sh`), including the `page_guides` row, tours, visas and Umrah packages.
-- [ ] **Deploy the new version.** Until then, don't save anything in the live admin: the live pages would load texts whose photos and `/travel-insurance` links don't exist there yet.
+- [x] **Deploy the new version** (28 Dec 2026).
 
-- [ ] **The ten new admin sections** (built 29 Dec 2026): copy the new tables to live with `web/scripts/push-db-to-live.sh`, then deploy. In this order, because the build reads the tables. Compare `site_settings` and `users` with live first.
+- [ ] **The nine new admin sections** (built 29 Dec 2026): copy the new tables to live with `web/scripts/push-db-to-live.sh`, then deploy. In this order, because the build reads the tables. Compare `site_settings` and `users` with live first.
 
 ## 3. From management
 

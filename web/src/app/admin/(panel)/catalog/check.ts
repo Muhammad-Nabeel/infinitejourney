@@ -1,7 +1,7 @@
 import "server-only";
 import { slugPattern, todayPk } from "@/lib/blog-rules";
 import { fieldsOf, type CatalogDef, type CatalogRow, type Field, type Refs } from "@/lib/catalog";
-import { activityMeta, consultancyMeta, destinationMeta, type Activity, type ConsultancyCountry, type Destination } from "@/lib/catalog-views";
+import { activityMeta, destinationMeta, type Activity, type Destination } from "@/lib/catalog-views";
 import { allRows } from "@/lib/catalog-data";
 import { airlineMeta, getFlights, routeMeta, toAirline, toRoute } from "@/lib/flights-data";
 import { isImageRef } from "@/lib/image-ref";
@@ -142,7 +142,6 @@ const rules: Record<string, (v: Value, existing: CatalogRow | null) => Promise<s
 /** What a row needs before visitors can see it, beyond the fields marked "shown". */
 const shownRules: Record<string, (v: Value) => string | false | null> = {
   activities: (v) => !v.description && !v.tour_slug && "Choose the tour it is part of, or write a description: otherwise its card leads nowhere.",
-  "visa-consultancy": (v) => !v.overview && !v.visa_slug && "Choose its visa page, or write an overview: otherwise its card leads nowhere.",
   reviews: (v) => !v.body && !v.youtube_id && "Enter the review, or the link of a video.",
   careers: (v) => Boolean(v.closes_on) && String(v.closes_on) < todayPk() && "The closing date has passed. Change it or leave it empty.",
 };
@@ -154,8 +153,6 @@ async function googleMeta(def: CatalogDef, row: CatalogRow) {
       return destinationMeta(row as CatalogRow & Destination);
     case "activities":
       return activityMeta(row as CatalogRow & Activity);
-    case "visa-consultancy":
-      return consultancyMeta(row as CatalogRow & ConsultancyCountry);
     case "airline-partners":
       return (row.intro as string[]).length ? airlineMeta(toAirline(row)) : null;
     case "flight-routes":

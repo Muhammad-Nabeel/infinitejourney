@@ -9,6 +9,7 @@ import { businessTag, getBusiness, saveBusiness, type Business } from "@/lib/bus
 import { brandTag, saveBrand, type Brand } from "@/lib/brand";
 import { isImageRef } from "@/lib/image-ref";
 import { contactTag, saveContact } from "@/lib/contact";
+import { secretKeyWorks } from "@/lib/form-protection";
 import { getGa4Report } from "@/lib/ga4";
 import { toWhatsAppDigits, weekDays, type Contact } from "@/lib/contact-info";
 import { site } from "@/lib/site";
@@ -124,8 +125,11 @@ export async function saveFormProtection(fd: FormData) {
     secretKey: secret(fd, "secretKey", s.formProtection.secretKey),
   };
   if (v.enabled && (!v.siteKey || !v.secretKey)) back("form-protection", { error: "Form protection needs a site key and secret key." });
+  if (v.enabled && !(await secretKeyWorks(v.secretKey))) back("form-protection", { error: "Cloudflare does not accept this secret key. Copy it again from Cloudflare → Turnstile." });
   await saveSettings("formProtection", v);
-  back("form-protection", { ok: "Form protection saved." });
+  updateTag(siteTagCacheTag); // same settings row: every public page carries the site key
+  revalidatePath("/", "layout");
+  back("form-protection", { ok: v.enabled ? "Form protection is on. Send a test enquiry on the website to check it." : "Form protection saved. It is off." });
 }
 
 /* ---------- 5. Error Tracking ---------- */

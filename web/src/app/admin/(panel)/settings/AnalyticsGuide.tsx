@@ -13,6 +13,7 @@ const events = [
   ["search_insurance", "Travel insurance search submitted", "country, duration, plan_type"],
   ["customize_umrah", "Umrah planner submitted", "nights"],
   ["generate_lead", "A request form was saved in Bookings", "lead_type, page"],
+  ["newsletter_signup", "Newsletter form sent", "page"],
   ["whatsapp_click", "WhatsApp button or link clicked", "source or page"],
   ["phone_click", "Phone number clicked", "source or page"],
   ["tool_pnr_copy, tool_pnr_whatsapp", "PNR converter result copied or shared", "none"],
@@ -22,7 +23,7 @@ const gtmTags = [
   ["Google tag", "Google tag with the GA4 Measurement ID", "Initialization - All Pages"],
   ["GA4 event", "GA4 Event, event name {{Event}}, with the event parameters below", "Custom Event matching the pattern below (use regex matching)"],
 ];
-const gtmPattern = "^(search_.+|customize_umrah|generate_lead|whatsapp_click|phone_click|tool_pnr_.+)$";
+const gtmPattern = "^(search_.+|customize_umrah|generate_lead|newsletter_signup|whatsapp_click|phone_click|tool_pnr_.+)$";
 
 function Table({ head, rows }: { head: string[]; rows: string[][] }) {
   return (

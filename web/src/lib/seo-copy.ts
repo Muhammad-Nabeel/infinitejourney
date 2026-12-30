@@ -72,13 +72,6 @@ export const seoPages = [
     description: "Northern areas tour packages in Pakistan: Hunza, Skardu, Swat, Naran Kaghan, Neelum Valley and Fairy Meadows, with day plans, hotels and the best months to go.",
   },
   {
-    key: "consultancy",
-    label: "Visa consultancy",
-    path: "/consultancy",
-    title: "Visa Consultants in Lahore: UK, Canada & Schengen",
-    description: "Visit visa consultants in DHA Lahore for UK, Canada, Schengen, Australia and Japan. Bank statement check, cover letter, appointment and help after a refusal.",
-  },
-  {
     key: "insurance",
     label: "Travel insurance",
     path: "/travel-insurance",

@@ -399,42 +399,6 @@ create table if not exists public.activities (
 );
 alter table public.activities enable row level security;
 
--- Visa consultancy (/admin/visa-consultancy): the countries on /consultancy and in its form. One with an overview has a
--- page at /consultancy/<slug>; without one, its card links to the visa page (visa_slug).
--- checklists [{title, items[]}] per kind of applicant, fees [{label, amount, note}] = the embassy's own fees.
-create table if not exists public.consultancy_visas (
-  id uuid primary key default gen_random_uuid(),
-  slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
-  name text not null,
-  country text not null,
-  summary text not null default '',
-  visa_slug text not null default '',
-  overview text not null default '',
-  processing text not null default '',
-  validity text not null default '',
-  service_fee_pkr integer check (service_fee_pkr > 0),
-  checked_on date,
-  fees jsonb not null default '[]'::jsonb,
-  documents jsonb not null default '[]'::jsonb,
-  checklists jsonb not null default '[]'::jsonb,
-  apply_at text not null default '',
-  biometrics text not null default '',
-  interview text not null default '',
-  wait_time text not null default '',
-  bring jsonb not null default '[]'::jsonb,
-  steps jsonb not null default '[]'::jsonb,
-  faqs jsonb not null default '[]'::jsonb,
-  is_active boolean not null default false,
-  was_live boolean not null default false,
-  sort_order integer not null default 0,
-  seo_title text not null default '',
-  seo_description text not null default '',
-  revised_on date,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
-alter table public.consultancy_visas enable row level security;
-
 -- Transport (/admin/transport-locations, -vehicles, -routes): the search and prices on /transport.
 -- prices [{vehicle_id, price_pkr}]: one price per vehicle for the whole journey. both_ways: the same prices back.
 create table if not exists public.transport_locations (
@@ -498,6 +462,33 @@ create table if not exists public.job_openings (
 );
 alter table public.job_openings enable row level security;
 
+-- Requests sent with the public forms, to limit how many one visitor can send (src/lib/form-protection.ts).
+-- visitor: a keyed hash of the internet address, never the address itself. Rows are deleted after a day.
+create table if not exists public.form_hits (
+  visitor text not null,
+  at timestamptz not null default now()
+);
+
+create index if not exists form_hits_visitor_at_idx on public.form_hits (visitor, at);
+create index if not exists form_hits_at_idx on public.form_hits (at);
+
+alter table public.form_hits enable row level security;
+
+-- Counts one request. False when the visitor already sent p_max in the last p_seconds; refused requests don't count.
+create or replace function public.take_form_hit(p_visitor text, p_max integer, p_seconds integer) returns boolean
+language plpgsql set search_path = '' as $$
+begin
+  -- Requests of one visitor wait for each other, so a burst cannot pass the limit
+  perform pg_advisory_xact_lock(hashtext(p_visitor));
+  delete from public.form_hits where at < now() - interval '1 day';
+  if (select count(*) from public.form_hits where visitor = p_visitor and at > now() - make_interval(secs => p_seconds)) >= p_max then
+    return false;
+  end if;
+  insert into public.form_hits (visitor) values (p_visitor);
+  return true;
+end;
+$$;
+
 -- The site reads and writes these tables through the REST API with the service_role key. Tables created
 -- over a direct psql connection (scripts/push-db-to-live.sh) do not get Supabase's usual grants, and the
 -- API then answers "permission denied" for every settings read and lead.
@@ -505,3 +496,6 @@ grant select, insert, update, delete on all tables in schema public to service_r
 grant usage, select on all sequences in schema public to service_role;
 alter default privileges in schema public grant select, insert, update, delete on tables to service_role;
 alter default privileges in schema public grant usage, select on sequences to service_role;
+
+-- The REST API learns about new tables and functions at once.
+notify pgrst, 'reload schema';

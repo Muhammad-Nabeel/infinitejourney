@@ -52,7 +52,7 @@ export function TopBar({ t, locale, contact }: { t: Dictionary; locale: Locale; 
  * - large screens: logo · service pill rail · "Plan my trip". No Menu button;
  * - phones: logo · Menu (opens a bottom sheet with the services, "Plan my trip" and call/WhatsApp).
  * Only the services are in the header, the same seven as the live site (Dec 16, 2026); Transport opens
- * /transport once Admin → Transport Routes has a price, until then a section of /umrah-packages (`transport`). Deals, Free tools, Blog, About us, Contact and Consultancy are footer links.
+ * /transport once Admin → Transport Routes has a price, until then a section of /umrah-packages (`transport`). Deals, Free tools, Blog, About us and Contact are footer links.
  */
 export function Header({ t, locale, brand, contact, transport }: { t: Dictionary; locale: Locale; brand: Brand; contact: Contact; transport: boolean }) {
   const L = (p: string) => href(locale, p);
@@ -135,7 +135,7 @@ export async function Footer({ t, locale, contact, brand, transport }: { t: Dict
     { url: contact.social.linkedin, label: "LinkedIn", Icon: LinkedinIcon },
   ].filter((x) => x.url);
   const cols: { title: string; links: [string, string][] }[] = [
-    { title: t.footer.services, links: [[t.nav.flights, "/flights"], [t.nav.umrah, "/umrah-packages"], [t.nav.tours, "/tours"], [t.nav.hotels, "/hotels"], [t.nav.visa, "/visa"], [t.nav.insurance, "/travel-insurance"], ...(transport ? [[t.nav.transport, "/transport"] as [string, string]] : []), [t.nav.consultancy, "/consultancy"], [t.nav.deals, "/deals"]] },
+    { title: t.footer.services, links: [[t.nav.flights, "/flights"], [t.nav.umrah, "/umrah-packages"], [t.nav.tours, "/tours"], [t.nav.hotels, "/hotels"], [t.nav.visa, "/visa"], [t.nav.insurance, "/travel-insurance"], ...(transport ? [[t.nav.transport, "/transport"] as [string, string]] : []), [t.nav.deals, "/deals"]] },
     { title: t.footer.company, links: [[t.nav.about, "/about-us"], ...(reviews ? [[t.nav.reviews, "/about-us#reviews"] as [string, string]] : []), [t.nav.blog, "/blog"], ...(jobs.length ? [[t.nav.careers, "/careers"] as [string, string]] : [])] },
     { title: t.footer.help, links: [[t.nav.contact, "/contact"], [t.nav.tools, "/tools"]] },
     { title: t.footer.policies, links: [[t.footer.terms, "/terms-and-conditions"], [t.footer.privacy, "/privacy-policy"], [t.footer.refund, "/refund-policy"], [t.footer.cookies, "/cookie-policy"], [t.footer.umrahTerms, "/umrah-terms"]] },

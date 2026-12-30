@@ -43,7 +43,7 @@ export function InsuranceBookingForm({ t, locale, plan, search, bank }: {
   const [policy, setPolicy] = useState<PolicyDetails>({ address: "", nominee: "", relation: "" });
   const [contact, setContact] = useState<Contact>(emptyContact);
   const [errors, setErrors] = useState<Errors>(noErrors);
-  const request = useRequest("/api/insurance-booking");
+  const { check, ...request } = useRequest("/api/insurance-booking");
 
   const births = travellers.map((x) => x.born);
   const price = priceTrip(plan, duration, type, births, start);
@@ -204,6 +204,7 @@ export function InsuranceBookingForm({ t, locale, plan, search, bank }: {
       ) : null}
 
       <SubmitRequest
+        check={check}
         label="Book this plan"
         sending={t.sending}
         busy={request.state === "sending"}

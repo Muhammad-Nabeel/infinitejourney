@@ -50,7 +50,6 @@ const SERVICES: { key: keyof Dictionary["home"]["services"]; path: string; icon:
   { key: "insurance", path: "/travel-insurance", icon: "insurance" },
   { key: "hotels", path: "/hotels", icon: "hotels" },
   { key: "tours", path: "/tours", icon: "tours" },
-  { key: "consultancy", path: "/consultancy", icon: "consultancy" },
   { key: "hajj", path: "/hajj-packages", icon: "hajj" },
 ];
 
@@ -72,7 +71,7 @@ export async function Services({ t, locale }: Props) {
 }
 
 /* ---------- 2. Why book with us: six reasons, confirmed trust numbers, call/WhatsApp ---------- */
-const WHY_ICONS: IconName[] = ["consultancy", "support", "prices", "payment", "flights", "location"];
+const WHY_ICONS: IconName[] = ["adviser", "support", "prices", "payment", "flights", "location"];
 
 export async function WhyBook({ t, locale }: Props) {
   const [contact, g, { stats, licences }] = await Promise.all([getContact(), getGoogleReviews(), getBusiness()]);

@@ -112,7 +112,7 @@ The page exists and is fully editable before any insurance data does.
 - [x] Hero has a quote form (`web/src/components/search/InsuranceSearchForm.tsx`: plan type, travellers by age band, destination, trip length, month) that goes to `/enquiry?kind=insurance` like the other searches. Its destinations are a fixed list until Step 3; Step 4 adds the plan results.
 - [x] Schema: `BreadcrumbList`, `FAQPage` when there are FAQs, as the other hubs. No `WebPage` (EasyTrip has one): redesign plan §7 rule 24 says no new schema types without a separate decision.
 - [x] Header Insurance link and a footer services link (`web/src/components/Chrome.tsx`), and `go.insurance` (`web/src/lib/page-guides.ts`) → `/travel-insurance`. `/flights#insurance` band is a teaser linking to it.
-- [x] Local DB `page_guides` row: the 4 saved "Plan the rest of your trip" cards (visa, tours, hotels, consultancy) repointed from `/flights#insurance` to `/travel-insurance`. Pushed to the live database on 2026-12-28; the live pages change with the deploy.
+- [x] Local DB `page_guides` row: the 4 saved "Plan the rest of your trip" cards (visa, tours, hotels, consultancy) repointed from `/flights#insurance` to `/travel-insurance`. Live since 2026-12-28.
 - [x] Sitemap entry (`check:seo-html` reads its pages from the sitemap).
 - **Done when:** banner, sections, FAQs and SEO for the page can all be changed in admin, and `check:seo` / `check:seo-html` pass.
 - **Result (2026-12-21):** production build against the local DB; `check:seo` and `check:seo-html` pass (no new issues, no lost internal links); lint and types clean. Browser test, 26 checks passed: form validation and focus, picks, family plan, travellers, enquiry details, Change search link, flights teaser, header active state, no sideways scroll at 390px, admin Page Content shows the page, a save shows on the site without a deploy, reset restores the default, no console errors. Test edits undone in the local DB.
@@ -170,7 +170,7 @@ The page exists and is fully editable before any insurance data does.
 
 ## Catalogue sections in admin (planned 2026-12-24)
 
-**State on 2026-12-29:** every section of the admin sidebar is built. The last ten (Destinations, Activities, Visa Consultancy, Transport Locations, Vehicle Types, Transport Routes, Reviews, Flight Routes, Airline Partners, Careers) are on `develop-nabeel`, with their tables on the local database only: not live yet. See Steps 4 to 6.
+**State on 2026-12-29:** every section of the admin sidebar is built. The last ten (Destinations, Activities, Visa Consultancy, Transport Locations, Vehicle Types, Transport Routes, Reviews, Flight Routes, Airline Partners, Careers) are on `develop-nabeel`, with their tables on the local database only: not live yet. See Steps 4 to 6. Visa Consultancy was removed again on 2026-12-30 (last section of this file), so nine are left.
 
 **Goal:** staff add, edit and hide these items in admin, as on EasyTrip, and the website updates without a deploy.
 
@@ -228,7 +228,7 @@ One section at a time; commit each before starting the next.
 **Still to do:**
 - [x] Reword "Three hotel levels" (`umrahSub` in both dictionaries): done with the change below.
 - [ ] Management: departure dates, and prices for full packages with hotels if we want to show them.
-- [ ] Release (Step 7): the table is on live since 2026-12-28; the deploy is still to do.
+- [ ] Release (Step 7): table and code are live since 2026-12-28; Step 7 checks (admin save, Lighthouse, Rich Results) still to do.
 
 **Changed 2026-12-24: packages by length of stay instead of three hotel levels.** The Economy, Standard and Premium packages are deleted. In their place are five packages (5, 10, 15, 21 and 28 days), priced per person in PKR with the visa included. They were first called "Umrah Visa"; an Umrah package already includes the visa, so the visa is no longer sold or named on its own. Addresses: `/umrah-packages/10-day-umrah-package`. The cards show the price and a "Get a quote" button that opens `/enquiry` with the package filled in.
 - **Prices** are only in the database, not in `umrah-seed.sql`. They were converted once from SAR, so they do not follow the exchange rate: update them in Admin → Umrah Packages.
@@ -266,7 +266,7 @@ One section at a time; commit each before starting the next.
 - [ ] Management: real prices and departure dates.
 - [ ] The 6 Pakistan tours have no hotels, inclusions, day-by-day plan, FAQs or photos, but the /tours/pakistan page and its Google description promise a day-by-day plan and hotels.
 - [ ] Baku has no photo, so it is missing from the homepage.
-- [ ] Release (Step 7): the table is on live since 2026-12-28; the deploy is still to do.
+- [ ] Release (Step 7): table and code are live since 2026-12-28; Step 7 checks (admin save, Lighthouse, Rich Results) still to do.
 
 ### Step 3: Visa Settings (`visas`) — built 2026-12-24, not live yet
 
@@ -285,18 +285,17 @@ One section at a time; commit each before starting the next.
 **Still to do:**
 - [ ] Management: the service charge per visa type. No price shows until it is entered.
 - [ ] Management: documents, steps and processing times for the 8 drafts, and visa types and rates for the 8 visas the price list doesn't cover (Dubai, Saudi Arabia, UK, Schengen, Turkey, Canada, Australia, Japan).
-- [ ] Release (Step 7): the table is on live since 2026-12-28; the deploy is still to do.
+- [ ] Release (Step 7): table and code are live since 2026-12-28; Step 7 checks (admin save, Lighthouse, Rich Results) still to do.
 
-### Steps 4 to 6: the last ten sections — built 2026-12-29, not live yet
+### Steps 4 to 6: the last nine sections — built 2026-12-29, not live yet
 
-All ten share one editor and one set of actions. `web/src/lib/catalog.ts` defines each section (table, fields, list columns); `web/src/app/admin/(panel)/catalog/` holds the editor, the checks (`check.ts`) and the actions; `web/src/lib/catalog-data.ts` reads and writes the tables. To add a field: a column in `schema.sql`, a line in `catalog.ts`, and the place on the website that shows it.
+All nine share one editor and one set of actions. `web/src/lib/catalog.ts` defines each section (table, fields, list columns); `web/src/app/admin/(panel)/catalog/` holds the editor, the checks (`check.ts`) and the actions; `web/src/lib/catalog-data.ts` reads and writes the tables. To add a field: a column in `schema.sql`, a line in `catalog.ts`, and the place on the website that shows it.
 
 | Section | Table | Starts with | On the website |
 |---|---|---|---|
 | Airline Partners | `airlines` | 24 airlines | Logo wall, baggage tool, `/airlines/<address>` |
 | Flight Routes | `flight_routes` | 34 routes | `/flights/<from>-to-<to>`, city pages, route lists |
 | Activities | `activities` | 9 activities | "Things to do" on the homepage; `/activities/<address>` once it has a description |
-| Visa Consultancy | `consultancy_visas` | 6 countries | Cards and form on `/consultancy`; `/consultancy/<address>` once it has an overview |
 | Destinations | `destinations` | empty | `/destinations/<address>`, linked from `/tours` |
 | Reviews | `reviews` | empty | Homepage and About page, beside the Google rating; never review schema |
 | Transport Locations, Vehicle Types, Transport Routes | `transport_locations`, `transport_vehicles`, `transport_routes` | empty | `/transport` with a search; the header link opens it once a route with a price is shown |
@@ -309,7 +308,7 @@ All ten share one editor and one set of actions. `web/src/lib/catalog.ts` define
 
 **Still to do:**
 - [ ] Content: transport prices, real reviews, destination guides, job openings (see [thingstodo.md](thingstodo.md) §3).
-- [ ] Release (Step 7). The ten tables must be on live **before** the deploy, because the build reads them. `push-db-to-live.sh` creates and fills them; never run `flights-seed.sql` or `catalog-seed.sql` on live, or the rows get other ids than local.
+- [ ] Release (Step 7). The nine tables must be on live **before** the deploy, because the build reads them. `push-db-to-live.sh` creates and fills them; never run `flights-seed.sql` or `catalog-seed.sql` on live, or the rows get other ids than local.
 
 ### Step 7: Release (after each section or group)
 
@@ -318,7 +317,7 @@ All ten share one editor and one set of actions. `web/src/lib/catalog.ts` define
 - [ ] On live: check the pages, save one item in admin, check the sitemap, and run Lighthouse and the Rich Results Test on one page of each type.
 - [ ] Tick the section off in `ADMIN_DRIVEN_SITE_PLAN.md`.
 
-**State on 2026-12-28:** the live database has everything the local one has, compared row by row. The code is on `main` but not deployed. Until it is, don't save anything in the live admin: a save makes the live pages load the new texts, whose banner photos and `/travel-insurance` links only exist in the new version.
+**State on 2026-12-28:** database and code are live. Checked on live: all 139 sitemap pages, images, internal links and redirects. Still to do: one admin save, Lighthouse and the Rich Results Test. Redirects from an address that matches a page route belong in `web/src/proxy.ts`, not `next.config.ts`: on Netlify the proxy's rewrite comes first.
 
 ### Not planned now
 
@@ -342,3 +341,11 @@ Where the page texts live:
 | Insurance countries | table `insurance_countries` (12 countries have their own text and are in Google; `{price}` in the SEO description is the current starting price) |
 
 `seo-baseline/` was saved again on 2026-12-28. Links removed on purpose: Serene Air (not flying; page is noindex), airlines no longer on a route, other cities' flights on the Umrah city pages, the Saudi visit visa on the Hajj page (it is not valid for Hajj).
+
+## Ad clicks, lead counting, no visa consultancy (2026-12-30) — not live yet
+
+- **Ad clicks:** `web/src/lib/ad-click.ts` keeps the Google click ID and the UTM tags of the first page in a cookie for 90 days. `/api/leads` and `/api/insurance-booking` save them with the booking: Admin → Bookings → Details.
+- **Lead counting:** `generate_lead` is sent only when a request form is saved. A newsletter sign-up sends `newsletter_signup`; a tap on the WhatsApp button sends only `whatsapp_click`. The Tag Manager container on live already accepts all three.
+- **Visa consultancy removed:** the client only handles visas. The page, its admin section, links, FAQs and texts are gone, in the code and in the local database. `/consultancy` redirects to `/visa` (`web/src/proxy.ts`). The local table `consultancy_visas` is no longer used; it was never on live.
+- **Checked** on a production build with the local data: 620 pages with no mention and no broken link, `check:seo-html` with no new issues or lost links, and the tracking of the contact form, insurance booking, newsletter and WhatsApp button.
+- [ ] Release with the other pending work (Step 7). The live database keeps the old consultancy texts until `push-db-to-live.sh` runs.

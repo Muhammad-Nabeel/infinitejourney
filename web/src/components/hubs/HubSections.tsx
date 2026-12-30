@@ -3,10 +3,9 @@ import { ArrowRight, Plane } from "lucide-react";
 import type { Dictionary } from "@/lib/dictionaries/en";
 import { href, type Locale } from "@/lib/i18n";
 import { enquiryPath } from "@/lib/enquiry";
-import { getReplyPromise } from "@/lib/site-pages";
 import { hajjView, internationalTours, umrahPackages, type PackageView } from "@/lib/packages";
 import { flightRegions } from "@/lib/catalog";
-import { consultancyPath, destinationPath, getConsultancy, getDestinations } from "@/lib/catalog-views";
+import { destinationPath, getDestinations } from "@/lib/catalog-views";
 import { getFlights } from "@/lib/flights-data";
 import type { TourKind } from "@/lib/tours";
 import { umrahPages } from "@/data/umrah";
@@ -19,8 +18,8 @@ import { Band, Icon3d, Section, SectionHeader, SnapGrid, TripCard, type Tone } f
 import { Amount } from "../insurance/Amount";
 import { BlockSection, GuideText, type AutoBlock } from "../PageGuide";
 import { RouteList } from "../RouteList";
-import { QuoteForm } from "../client/QuoteForm";
 import { Slider } from "../client/Slider";
+import { VisaResults } from "../client/VisaResults";
 import { Price } from "../client/switchers";
 
 /*
@@ -236,7 +235,7 @@ export async function DestinationGuides({ locale }: { locale: Locale }) {
   );
 }
 
-/* ---------- /visa and /consultancy ---------- */
+/* ---------- /visa ---------- */
 
 const firstSentence = (s: string) => s.split(". ")[0].replace(/\.$/, "") + ".";
 
@@ -246,67 +245,32 @@ function VisaPrice({ options, from }: { options: Visa["options"]; from: string }
   return low ? <>{options.length > 1 ? `${from} ` : ""}<Amount value={low.price} currency={low.currency} /></> : null;
 }
 
-/** Every visa country in one grid, region by region; the region is a label on the card. */
+/** The visas, region by region, with region buttons (VisaResults). */
 export async function VisaRegions({ b, t, locale }: Ctx & { b: AutoBlock }) {
   const visas = await getVisas();
-  const list = visaRegions.flatMap((r) => visas.filter((v) => v.region === r.key).map((v) => ({ ...v, regionTitle: r.title })));
-  if (!list.length) return null;
-  return (
-    <BlockSection block={b} tone={b.tone}>
-      <SnapGrid cols="even" stack>
-        {list.map((v) => (
-          <TripCard key={v.slug} href={href(locale, `/visa/${v.slug}`)} title={v.label} image={v.image} alt={v.imageAlt} badge={v.regionTitle} flag={flagOf(v.country)} text={firstSentence(v.summary)} meta={<VisaPrice options={v.options} from={t.common.from} />} />
-        ))}
-      </SnapGrid>
-    </BlockSection>
+  const regions = visaRegions.filter((r) => visas.some((v) => v.region === r.key)).map(({ key, title }) => ({ key, title }));
+  if (!regions.length) return null;
+  const items = regions.flatMap((r) =>
+    visas.filter((v) => v.region === r.key).map((v) => {
+      const low = lowestPrice(v.options);
+      const meta = (
+        <>
+          {low ? <span className="block text-lg font-bold text-navy-900"><VisaPrice options={v.options} from={t.common.from} /></span> : <span className="block">{t.common.askPrice}</span>}
+          {v.options.length > 1 ? <span className="block font-medium text-slate-600">{t.visaResults.types.replace("{n}", String(v.options.length))}</span> : null}
+          {v.processing ? <span className="block font-medium text-slate-600">{v.processing}</span> : null}
+        </>
+      );
+      return {
+        slug: v.slug,
+        region: r.key,
+        price: low?.currency === "PKR" ? low.price : null,
+        card: <TripCard href={href(locale, `/visa/${v.slug}`)} title={v.label} image={v.image} alt={v.imageAlt} badge={r.title} flag={flagOf(v.country)} text={firstSentence(v.summary)} meta={meta} />,
+      };
+    }),
   );
-}
-
-/** The countries of Admin → Visa Consultancy. A card opens the country's consultancy page, or its visa page while it has none. */
-export async function ConsultancyCountries({ b, locale }: { b: AutoBlock; locale: Locale }) {
-  const [countries, visas] = await Promise.all([getConsultancy(), getVisas()]);
-  const list = countries.flatMap((c) => {
-    const visa = visas.find((v) => v.slug === c.visa_slug);
-    if (!c.overview && !visa) return [];
-    return [{ slug: c.slug, path: c.overview ? consultancyPath(c) : `/visa/${visa!.slug}`, title: c.overview ? c.name : visa!.label, image: visa?.image ?? "", alt: visa?.imageAlt ?? "", flag: visa && flagOf(visa.country), text: c.summary || (visa ? firstSentence(visa.summary) : "") }];
-  });
-  if (!list.length) return null;
   return (
-    <BlockSection block={b} tone={b.tone}>
-      <SnapGrid cols="even" stack>
-        {list.map((v) => (
-          <TripCard key={v.slug} heading={b.title ? "h3" : "h2"} href={href(locale, v.path)} title={v.title} image={v.image} alt={v.alt} flag={v.flag} text={v.text} />
-        ))}
-      </SnapGrid>
-    </BlockSection>
-  );
-}
-
-/** The block's text (with ticks) beside the consultation form. */
-export async function ConsultancyForm({ b, t }: Ctx & { b: AutoBlock }) {
-  const [note, countries] = await Promise.all([getReplyPromise(), getConsultancy()]);
-  return (
-    <BlockSection block={b} tone={b.tone} noText>
-      <div className="grid gap-10 lg:grid-cols-5 lg:gap-12">
-        <div className="lg:col-span-3">
-          <GuideText text={b.text} fill={(x) => x} checks />
-        </div>
-        <div className="lg:col-span-2">
-          <QuoteForm
-            kind="consultancy"
-            title="Book a consultation"
-            submitLabel={t.enquiry.submit}
-            labels={{ sending: t.common.sending, thanks: t.common.thanks, error: t.common.error, ref: t.enquiry.ref }}
-            note={note}
-            fields={[
-              { name: "country", label: t.search.country, type: "select", options: [...countries.map((c) => c.country), "Other"] },
-              { name: "month", label: "Planned travel month", type: "month" },
-              { name: "name", label: t.common.name, required: true },
-              { name: "phone", label: t.common.phone, type: "tel", required: true },
-            ]}
-          />
-        </div>
-      </div>
+    <BlockSection block={{ ...b, title: b.title || t.visaResults.title }} tone={b.tone}>
+      <VisaResults items={items} regions={regions} s={t.visaResults} />
     </BlockSection>
   );
 }

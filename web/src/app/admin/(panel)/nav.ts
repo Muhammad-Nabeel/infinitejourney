@@ -1,6 +1,6 @@
 import {
   Briefcase, CalendarCheck, Car, ChartColumn, FileText, Files, Globe, Handshake, Images, Landmark, LayoutDashboard,
-  Map, MapPin, MapPinned, MessagesSquare, Newspaper, Plane, Route, Search, Settings, ShieldCheck, Stamp, Star, Ticket,
+  Map, MapPin, MapPinned, Newspaper, Plane, Route, Search, Settings, ShieldCheck, Stamp, Star, Ticket,
   type LucideIcon,
 } from "lucide-react";
 
@@ -30,7 +30,6 @@ export const adminNav: { group: string; items: NavItem[] }[] = [
       { href: "/admin/destinations", label: "Destinations", icon: MapPin },
       { href: "/admin/activities", label: "Activities", icon: Ticket },
       { href: "/admin/visa", label: "Visa Settings", icon: Stamp },
-      { href: "/admin/visa-consultancy", label: "Visa Consultancy", icon: MessagesSquare },
       { href: "/admin/insurance-countries", label: "Insurance Countries", icon: Globe },
       { href: "/admin/insurance-plans", label: "Insurance Plans", icon: ShieldCheck },
       { href: "/admin/transport-locations", label: "Transport Locations", icon: MapPinned },

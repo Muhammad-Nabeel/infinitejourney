@@ -1,12 +1,13 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { CheckCircle2, Loader2, Send } from "lucide-react";
 import type { Dictionary } from "@/lib/dictionaries/en";
 import { track } from "@/lib/client";
 import { waMessage } from "@/lib/whatsapp";
 import { useWaLink } from "@/components/client/ContactProvider";
 import { WhatsAppIcon } from "../brand-icons";
+import { FormCheck, type FormCheckHandle } from "./FormCheck";
 
 type Props = {
   t: Dictionary["enquiry"];
@@ -32,6 +33,7 @@ export function EnquiryForm({ t, kind, kindLabel, details, src, locale }: Props)
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [ref, setRef] = useState("");
+  const check = useRef<FormCheckHandle>(null);
   const id = (f: string) => `${uid}-${f}`;
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -59,10 +61,11 @@ export function EnquiryForm({ t, kind, kindLabel, details, src, locale }: Props)
     setState("sending");
     try {
       const website = `${new FormData(e.currentTarget).get("website") ?? ""}`;
+      const turnstile = await check.current?.token();
       const res = await fetch("/api/leads", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind, page: src, locale, name, phone, email, website, details: { ...details, Message: form.message.trim() } }),
+        body: JSON.stringify({ kind, page: src, locale, name, phone, email, website, turnstile, details: { ...details, Message: form.message.trim() } }),
       });
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; ref?: string };
       if (!res.ok || !data.ok) throw new Error();
@@ -92,7 +95,7 @@ export function EnquiryForm({ t, kind, kindLabel, details, src, locale }: Props)
           href={waLink(waMessage(intro, { Name: form.name.trim(), ...details }))}
           target="_blank"
           rel="noopener"
-          onClick={() => track("whatsapp_click", { source: `${kind}_enquiry` })}
+          data-track-source={`${kind}_enquiry`}
           className="btn-wa"
         >
           <WhatsAppIcon /> {t.chatNow}
@@ -142,9 +145,12 @@ export function EnquiryForm({ t, kind, kindLabel, details, src, locale }: Props)
 
       {state === "error" ? <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{t.failed}</p> : null}
 
-      <button type="submit" disabled={state === "sending"} className="btn-primary h-12 w-full">
-        {state === "sending" ? <><Loader2 className="size-4 animate-spin" aria-hidden /> {t.sending}</> : <><Send className="size-4" aria-hidden /> {t.submit}</>}
-      </button>
+      <div>
+        <FormCheck ref={check} />
+        <button type="submit" disabled={state === "sending"} className="btn-primary h-12 w-full">
+          {state === "sending" ? <><Loader2 className="size-4 animate-spin" aria-hidden /> {t.sending}</> : <><Send className="size-4" aria-hidden /> {t.submit}</>}
+        </button>
+      </div>
       <p className="text-center text-xs text-slate-500">{t.privacy}</p>
     </form>
   );

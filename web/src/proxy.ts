@@ -1,5 +1,16 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { ADMIN_COOKIE, verifySession } from "@/lib/admin-auth";
+import { retiredSlugs } from "@/lib/umrah-packages";
+
+/** Old addresses that match a page route, so the redirects in next.config.ts don't reach them on Netlify. */
+const moved = new Map([
+  // Hajj moved out from under Umrah (Dec 2026).
+  ["/umrah-packages/hajj-package", "/hajj-packages"],
+  // Visa consultancy, no longer offered (Dec 2026).
+  ["/consultancy", "/visa"],
+  // The Economy, Standard and Premium packages (deleted Dec 2026).
+  ...retiredSlugs.map((s): [string, string] => [`/umrah-packages/${s}`, "/umrah-packages"]),
+]);
 
 /**
  * 0. Mixed-case paths redirect to lowercase (one URL per page).
@@ -37,7 +48,15 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url, 308);
   }
 
-  if (pathname === "/ur" || pathname.startsWith("/ur/")) return NextResponse.next();
+  const urdu = pathname === "/ur" || pathname.startsWith("/ur/");
+  const target = moved.get(urdu ? pathname.slice(3) : pathname);
+  if (target) {
+    const url = request.nextUrl.clone();
+    url.pathname = (urdu ? "/ur" : "") + target;
+    return NextResponse.redirect(url, 308);
+  }
+
+  if (urdu) return NextResponse.next();
 
   const url = request.nextUrl.clone();
   url.pathname = `/en${pathname === "/" ? "" : pathname}`;

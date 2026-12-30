@@ -1,5 +1,5 @@
--- Activities (the "Things to do" cards of the homepage) and the countries of the visa consultancy page.
--- Edit them in Admin -> Activities and Admin -> Visa Consultancy.
+-- Activities (the "Things to do" cards of the homepage).
+-- Edit them in Admin -> Activities.
 -- Run after schema.sql, on the local database only: live gets the rows from scripts/push-db-to-live.sh.
 -- Safe to run again: a row is added only when its address is not stored yet.
 
@@ -13,13 +13,4 @@ insert into public.activities (slug, title, label, summary, image, image_alt, to
   ('thames-cruise-tower-of-london', 'Thames cruise and the Tower of London', 'River cruise', 'Tower Bridge and the river, on the day after Westminster.', '/images/london.jpg', 'Tower Bridge over the Thames in London', 'uk', true, false, 7),
   ('niagara-falls-boat-cruise', 'Toronto and a boat cruise to Niagara Falls', 'Nature', 'Sail to the foot of the falls and stay for the evening lights.', '/images/canada.jpg', 'Toronto skyline across the lake at dusk', 'canada', true, false, 8),
   ('gabala-cable-car', 'Cable car above Gabala, Azerbaijan', 'Mountains', 'The Tufandag cable car, waterfalls and Nohur Lake.', '', '', 'baku', true, false, 9)
-on conflict (slug) do nothing;
-
-insert into public.consultancy_visas (slug, name, country, visa_slug, is_active, was_live, sort_order) values
-  ('uk', 'UK visa consultancy', 'UK', 'uk-visit-visa', true, false, 1),
-  ('canada', 'Canada visa consultancy', 'Canada', 'canada-visit-visa', true, false, 2),
-  ('schengen', 'Schengen visa consultancy', 'Schengen (Europe)', 'schengen-visa', true, false, 3),
-  ('australia', 'Australia visa consultancy', 'Australia', 'australia-visit-visa', true, false, 4),
-  ('japan', 'Japan visa consultancy', 'Japan', 'japan-visit-visa', true, false, 5),
-  ('turkey', 'Turkey visa consultancy', 'Turkey', 'turkey-visit-visa', true, false, 6)
 on conflict (slug) do nothing;

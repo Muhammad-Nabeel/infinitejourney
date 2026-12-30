@@ -78,7 +78,7 @@ values
   <li>Missing translations of Urdu documents</li>
   <li>Applying too late for busy seasons</li>
 </ul>
-<p>Our consultancy team reviews files before submission. Send us a message on WhatsApp to start.</p>
+<p>Our visa team reviews files before submission. Send us a message on WhatsApp to start.</p>
 <p>For a country''s own list, see the <a href="/visa/uk-visit-visa">UK visit visa</a> and <a href="/visa/schengen-visa">Schengen visa</a> pages, or <a href="/visa">all visa services</a>.</p>',
    '/images/visa.jpg',
    'Infinite Journey team',

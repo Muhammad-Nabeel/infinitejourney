@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { CheckCircle2, Loader2, Send } from "lucide-react";
 import type { Dictionary } from "@/lib/dictionaries/en";
 import { track } from "@/lib/client";
@@ -8,6 +8,7 @@ import { isoDay } from "@/lib/dates";
 import { waMessage } from "@/lib/whatsapp";
 import { WhatsAppIcon } from "../brand-icons";
 import { useWaLink } from "./ContactProvider";
+import { FormCheck, type FormCheckHandle } from "./FormCheck";
 
 /*
  * Shared parts of the two full request forms: the customized Umrah (/umrah-packages/customize) and the travel
@@ -119,13 +120,15 @@ type Answer = { ok?: boolean; ref?: string; error?: string; total?: number };
 export function useRequest(url: string) {
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [answer, setAnswer] = useState<Answer>({});
+  const check = useRef<FormCheckHandle>(null);
 
   async function send(body: Record<string, unknown>, lead: { type: string; page: string }) {
     if (state === "sending") return;
     setState("sending");
     setAnswer({});
     try {
-      const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const turnstile = await check.current?.token();
+      const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, turnstile }) });
       const data = (await res.json().catch(() => ({}))) as Answer;
       const saved = res.ok && Boolean(data.ok);
       setAnswer(data);
@@ -135,16 +138,17 @@ export function useRequest(url: string) {
       setState("error");
     }
   }
-  return { state, answer, send };
+  return { state, answer, send, check };
 }
 
 /** Moves to the first field with an error, so nobody has to look for it. Call after the errors are on the screen. */
 export const focusFirstError = (form: HTMLFormElement) => requestAnimationFrame(() => form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
 
-export function SubmitRequest({ label, sending, error, busy, note }: { label: string; sending: string; error?: string; busy: boolean; note?: string }) {
+export function SubmitRequest({ check, label, sending, error, busy, note }: { /** From useRequest. */ check: React.Ref<FormCheckHandle>; label: string; sending: string; error?: string; busy: boolean; note?: string }) {
   return (
     <div>
       {error ? <p role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p> : null}
+      <FormCheck ref={check} />
       <button type="submit" disabled={busy} className="btn-primary h-12 w-full">
         {busy ? <><Loader2 className="size-4 animate-spin" aria-hidden /> {sending}</> : <><Send className="size-4" aria-hidden /> {label}</>}
       </button>
@@ -183,7 +187,7 @@ export function RequestReceived({ t, text, reference, whatsapp, children }: {
           href={waLink(waMessage(`${whatsapp.intro}${reference ? ` (Ref ${reference})` : ""}.`, whatsapp.details))}
           target="_blank"
           rel="noopener"
-          onClick={() => track("whatsapp_click", { source: whatsapp.source })}
+          data-track-source={whatsapp.source}
           className="btn-wa"
         >
           <WhatsAppIcon /> {whatsapp.label ?? t.chatNow}

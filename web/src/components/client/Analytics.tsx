@@ -2,6 +2,7 @@
 
 import Script from "next/script";
 import { useEffect } from "react";
+import { rememberAdClick } from "@/lib/ad-click";
 import { track } from "@/lib/client";
 import type { SiteTag } from "@/lib/site-tag";
 
@@ -11,16 +12,20 @@ const CLARITY = process.env.NEXT_PUBLIC_CLARITY_ID;
 /**
  * GA4 or Google Tag Manager (Admin → Settings → Site Analytics), Meta Pixel and Microsoft Clarity (env), each loaded
  * only when its ID is set. Google's tag loads after hydration; Pixel and Clarity load once the page is idle (lazyOnload), off the LCP path.
- * Events: search (search_*), generate_lead (forms), whatsapp_click, phone_click.
+ * Events: search (search_*), generate_lead (request forms), newsletter_signup, whatsapp_click, phone_click.
+ * The listener below counts every tel: and WhatsApp link once. To name a link in the reports, give it
+ * data-track-source; a track() call in its onClick would count the click twice.
  */
 export function Analytics({ tag }: { tag: SiteTag | null }) {
+  useEffect(rememberAdClick, []);
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       const a = (e.target as HTMLElement | null)?.closest?.("a");
       if (!a) return;
       const h = a.getAttribute("href") ?? "";
-      if (h.startsWith("tel:")) track("phone_click", { page: location.pathname });
-      else if (h.includes("wa.me/")) track("whatsapp_click", { page: location.pathname });
+      const params = { page: location.pathname, ...(a.dataset.trackSource ? { source: a.dataset.trackSource } : {}) };
+      if (h.startsWith("tel:")) track("phone_click", params);
+      else if (/wa\.me\/\d/.test(h)) track("whatsapp_click", params); // with a number: wa.me/?text= only shares a text
     };
     document.addEventListener("click", onClick);
     return () => document.removeEventListener("click", onClick);

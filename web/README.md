@@ -59,7 +59,7 @@ Every search box, quote form and WhatsApp button does two things: it opens Whats
 ## Settings (environment variables)
 
 See `.env.example`. Every feature is optional and switches on when its key is set:
-- Analytics: Meta Pixel and Microsoft Clarity. GA4 or Google Tag Manager is set in Admin → Settings → Site Analytics instead, and so is the service account that lets the admin dashboard show GA4 numbers. Events tracked: `search_*`, `customize_umrah`, `generate_lead`, `whatsapp_click`, `phone_click`.
+- Analytics: Meta Pixel and Microsoft Clarity. GA4 or Google Tag Manager is set in Admin → Settings → Site Analytics instead, and so is the service account that lets the admin dashboard show GA4 numbers. Events tracked: `search_*`, `customize_umrah`, `generate_lead`, `newsletter_signup`, `whatsapp_click`, `phone_click`.
 - Live Google reviews: `GOOGLE_PLACES_API_KEY` and `GOOGLE_PLACE_ID`. Without them, no rating is shown (nothing fake).
 - Staging: `NEXT_PUBLIC_NOINDEX=1` blocks search engines on new.infinitejourney.com.pk.
 

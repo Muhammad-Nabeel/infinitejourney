@@ -1,6 +1,5 @@
 import type { NextConfig } from "next";
 import { uploadBases } from "./src/lib/storage/upload-hosts";
-import { retiredSlugs } from "./src/lib/umrah-packages";
 
 /**
  * 301/308 redirects from the old HTML site, so Google rankings carry over.
@@ -14,18 +13,15 @@ const old: [string, string][] = [
   ["/about.html", "/about-us"],
   ["/index.html", "/"],
   ["/visa.html", "/visa"],
-  ["/consultancy.html", "/consultancy"],
+  ["/consultancy.html", "/visa"],
   ["/contact.html", "/contact"],
   ["/tours.html", "/tours"],
   ["/thankyou.html", "/contact"],
   ["/privacy-policy.html", "/privacy-policy"],
   ["/terms-and-conditions.html", "/terms-and-conditions"],
   ["/tour-packages", "/tours"],
-  // Hajj moved out from under Umrah (Dec 2026).
-  ["/umrah-packages/hajj-package", "/hajj-packages"],
-  ["/ur/umrah-packages/hajj-package", "/ur/hajj-packages"],
-  // The Economy, Standard and Premium packages, replaced by Umrah visa prices (Dec 2026).
-  ...retiredSlugs.flatMap((s): [string, string][] => [[`/umrah-packages/${s}`, "/umrah-packages"], [`/ur/umrah-packages/${s}`, "/ur/umrah-packages"]]),
+  // Old addresses under /umrah-packages/ are forwarded in src/proxy.ts: on Netlify the proxy's rewrite to /en/...
+  // comes before this list, so an address that matches a page route (/umrah-packages/[slug]) never gets here.
 ];
 
 const nextConfig: NextConfig = {

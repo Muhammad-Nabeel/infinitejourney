@@ -18,7 +18,7 @@ const linkClass = "stretched-link group-hover:text-brand-dark";
 
 /** Our own icons in public/images/icons, in the two blues of the logo; also in Admin → Media → Icons. */
 export type IconName =
-  | "baggage" | "calculator" | "calendar" | "camera" | "clock" | "consultancy" | "documents" | "email" | "faq" | "flights" | "globe" | "guides" | "hajj" | "hotels" | "insurance"
+  | "adviser" | "baggage" | "calculator" | "calendar" | "camera" | "clock" | "documents" | "email" | "faq" | "flights" | "globe" | "guides" | "hajj" | "hotels" | "insurance"
   | "location" | "mountains" | "offers" | "payment" | "phone" | "prices" | "secure" | "star" | "support" | "tickets" | "tours" | "transport" | "travellers" | "umrah" | "visa";
 export const Icon3d = ({ name, className = "size-14" }: { name: IconName; className?: string }) => (
   <Image src={`/images/icons/${name}.svg`} alt="" width={128} height={128} unoptimized className={`shrink-0 object-contain ${className}`} />

@@ -41,7 +41,6 @@ const bannerFocus: Record<string, string> = {
   "/images/banners/travel-insurance.jpg": "8% 50%",
   "/images/banners/northern-pakistan.jpg": "72% 50%",
   "/images/banners/deals.jpg": "94% 50%",
-  "/images/banners/consultancy.jpg": "50% 50%",
 };
 
 /** The hero's photo in full colour (a blue gradient without one). It is the page's one high-priority image (plan §7 rule 19): preloaded, and resized for the screen even when it is an Admin upload. */

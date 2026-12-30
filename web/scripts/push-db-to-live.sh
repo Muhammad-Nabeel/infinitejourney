@@ -27,7 +27,7 @@ if [[ -z "$LIVE_DB_URL" || "$LIVE_DB_URL" == *"<password>"* || "$LIVE_DB_URL" ==
 fi
 
 # A table comes after the ones it refers to.
-catalog_tables=(airlines flight_routes reviews destinations activities consultancy_visas transport_locations transport_vehicles transport_routes job_openings)
+catalog_tables=(airlines flight_routes reviews destinations activities transport_locations transport_vehicles transport_routes job_openings)
 
 local_psql() { psql "$LOCAL_DB_URL" -X -v ON_ERROR_STOP=1 "$@"; }
 live_psql() { psql "$LIVE_DB_URL" -X -v ON_ERROR_STOP=1 "$@"; }

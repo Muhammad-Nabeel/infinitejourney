@@ -199,60 +199,6 @@ export const catalog = [
     ],
   },
   {
-    key: "visa-consultancy",
-    table: "consultancy_visas",
-    one: "consultancy country",
-    many: "consultancy countries",
-    intro: "The countries on /consultancy: its cards and the list in its form.",
-    note: "A card links to the country's visa page. Write an overview and the country gets its own page at /consultancy/<address>, with checklists per applicant, embassy fees and the appointment. The headings and text of /consultancy itself are in Page Content.",
-    slug: { from: "country", prefix: "/consultancy/" },
-    page: (r) => (r.overview ? `/consultancy/${str(r.slug)}` : null),
-    name: (r) => str(r.name),
-    columns: [{ label: "In the form", value: (r) => str(r.country) }, { label: "Visa page", value: (r, refs) => (r.visa_slug ? pick(refs, "visas", r.visa_slug) : "—") }, { label: "Own page", value: (r) => (r.overview ? "Yes" : "No") }],
-    groups: [
-      {
-        title: "Country",
-        fields: [
-          { key: "name", label: "Page title", kind: "text", max: 60, required: true, placeholder: "UK visa consultancy" },
-          { key: "country", label: "Country, as in the form", kind: "text", max: 40, required: true, placeholder: "UK" },
-          { key: "visa_slug", label: "Visa page (optional)", kind: "select", options: "visas", quiet: true, hint: "Gives the card its photo and flag, and its link while there is no overview." },
-          { key: "summary", label: "Summary", kind: "area", max: 200, hint: "On the card. Empty = the first sentence of the visa page." },
-        ],
-      },
-      {
-        title: "Its own page (optional)",
-        note: "Shown once the overview is written. Empty parts are left out.",
-        fields: [
-          { key: "overview", label: "Overview", kind: "area", max: 5000, hint: "Who it is for and how we help. Leave an empty line between paragraphs." },
-          { key: "processing", label: "Processing time", kind: "text", max: 120 },
-          { key: "validity", label: "Validity", kind: "text", max: 120, placeholder: "6 months, multiple entry" },
-          { key: "service_fee_pkr", label: "Our service fee (PKR)", kind: "number", min: 1, max: 9999999, hint: "Empty = “on request”." },
-          { ...checkedOn, label: "Fees checked on", hint: "Required with a fee; shown next to it." },
-          { key: "fees", label: "Embassy fees", kind: "rows", items: 12, add: "Add a fee", columns: [{ key: "label", label: "Fee", max: 80 }, { key: "amount", label: "Amount, e.g. GBP 135", max: 60 }, { key: "note", label: "Note", max: 160, optional: true }] },
-        ],
-      },
-      {
-        title: "Documents",
-        fields: [
-          { key: "documents", label: "Needed by everyone", kind: "lines", max: 240, items: 25 },
-          { key: "checklists", label: "Extra documents per applicant", kind: "rows", items: 8, add: "Add an applicant", hint: "For example Employed, Business owner, Student, Retired, Sponsored by family, Under 18.", columns: [{ key: "title", label: "Applicant", max: 80 }, { key: "items", label: "Documents, one per line", max: 3000, kind: "lines" }] },
-        ],
-      },
-      {
-        title: "Appointment and steps",
-        fields: [
-          { key: "apply_at", label: "Where to apply", kind: "text", max: 200, placeholder: "VFS Global, Lahore" },
-          { key: "wait_time", label: "Appointment waiting time", kind: "text", max: 120 },
-          { key: "biometrics", label: "Biometrics", kind: "text", max: 200 },
-          { key: "interview", label: "Interview", kind: "text", max: 200 },
-          { key: "bring", label: "Bring to the appointment", kind: "lines", max: 240, items: 12 },
-          { key: "steps", label: "Steps", kind: "lines", max: 300, items: 12 },
-        ],
-      },
-      { title: "FAQs", fields: [faqs()] },
-    ],
-  },
-  {
     key: "transport-locations",
     table: "transport_locations",
     one: "location",
@@ -442,7 +388,7 @@ export const catalog = [
       {
         title: "Job",
         fields: [
-          { key: "title", label: "Job title", kind: "text", max: 80, required: true, placeholder: "Umrah travel consultant" },
+          { key: "title", label: "Job title", kind: "text", max: 80, required: true, placeholder: "Umrah travel adviser" },
           { key: "team", label: "Team (optional)", kind: "text", max: 60 },
           { key: "location", label: "Location", kind: "text", max: 80, required: true, placeholder: "DHA Phase 1, Lahore" },
           { key: "employment_type", label: "Type", kind: "select", options: employmentTypes, initial: "Full-time", required: true },

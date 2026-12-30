@@ -30,7 +30,6 @@ const go = {
   flights: { href: "/flights", title: "Air tickets from Pakistan", text: "Direct and connecting flights compared, with baggage and fare rules in writing." },
   hotels: { href: "/hotels", title: "Hotels near the Haram", text: "Makkah and Madinah hotels by walking distance, plus Dubai and Istanbul." },
   visa: { href: "/visa", title: "Visit visas from Pakistan", text: "Documents, visa types and steps by country for Pakistani passports." },
-  consultancy: { href: "/consultancy", title: "Visa consultants in Lahore", text: "A full file review for UK, Canada, Schengen, Australia and Japan visas." },
   tours: { href: "/tours", title: "Tour packages from Pakistan", text: "Day-by-day tours abroad and in the northern areas." },
   insurance: { href: "/travel-insurance", title: "Travel insurance for Schengen and other visas", text: "Compare plans and prices by country and trip length, then book online." },
   deals: { href: "/deals", title: "Flight deals and group tickets", text: "Group seats and seasonal fares with the date and seats left." },
@@ -295,7 +294,6 @@ export const defaultGuides: Record<GuideKey, PageGuide> = {
         ["Updates on WhatsApp", "Your adviser confirms the current fee and processing time and keeps you posted until a decision."],
       ]),
       related(
-        go.consultancy,
         { href: "/visa/dubai-visit-visa", title: "Dubai visit visa from Pakistan", text: "30 and 60-day visas, documents and the steps to apply." },
         { href: "/visa/schengen-visa", title: "Schengen visa from Pakistan", text: "Which embassy to choose, fees, insurance and appointment." },
         { href: "/visa/uk-visit-visa", title: "UK visit visa from Pakistan", text: "Standard Visitor visa: fee, bank statement and documents." },
@@ -339,68 +337,6 @@ export const defaultGuides: Record<GuideKey, PageGuide> = {
       related(go.visa, go.flights, go.insurance, { href: "/tours/pakistan", title: "Northern areas tour packages", text: "Hunza, Skardu, Swat, Naran and Neelum Valley compared." }, go.hotels, go.umrah),
     ],
   },
-  consultancy: {
-    blocks: [
-      intro(
-        "Visa consultants in Lahore for UK, Canada and Schengen visit visas",
-        "Our visa consultants work from DHA Lahore on visit visas for the UK, Canada, the Schengen countries, Australia, Japan and Turkey. For these visas your papers, your finances and your travel plan decide the outcome, so we read your case first and tell you honestly where it is strong and where it needs work.",
-      ),
-      auto(
-        "book",
-        "consultancy-form",
-        "What our visa consultancy includes",
-        [
-          "- A first review of your case on WhatsApp or at our office",
-          "- A personal document checklist for your job, business and family situation",
-          "- A bank statement check: income, balance and unexplained deposits",
-          "- Cover letter, travel plan, and flight and hotel reservations that match",
-          "- Online form filling and appointment booking",
-          "- A final check of the whole file before you submit",
-          "",
-          "No one can guarantee a visa: the embassy decides. What we can do is make sure your application is complete, honest and well presented.",
-        ].join("\n"),
-      ),
-      auto("countries", "consultancy-countries", "Visit visas our consultants prepare"),
-      cards("what-officers-check", "What each embassy looks for", "The same bank statement can be read very differently by two embassies. This is what we prepare for.", 3, [
-        ["UK visit visa", "The officer must believe that you will leave at the end of your visit and can pay for it without working. The fee is £135 for up to 6 months, each family member applies separately, and you can apply up to 3 months before travel."],
-        ["Canada visit visa", "Most refusals say the officer is not satisfied that you will leave Canada at the end of your stay. We build the file around your job, family, property and earlier travel."],
-        ["Schengen visa", "You apply to the country where you will stay longest. The fee is €90 for adults and €45 for children aged 6 to 11, plus the visa centre's charge, and you need travel insurance of at least €30,000."],
-        ["Australia visit visa", "The Visitor visa (subclass 600) is applied for online. Officers look for a genuine visit: a clear reason, enough money, and a job, business or family to return to."],
-        ["Japan visit visa", "The embassy wants a day-by-day schedule with matching hotel bookings, and proof that you can pay for the trip."],
-        ["Turkey visit visa", "We first check whether a valid Schengen, UK, US or Irish visa lets you use the e-visa. If not, we prepare the sticker visa file."],
-      ]),
-      cards("refusals", "Why visit visas from Pakistan are refused", "Refusal letters from the UK, Schengen and Canadian authorities often give the same few reasons. We check for each of them before you apply.", 3, [
-        ["Unclear finances", "Large deposits just before applying, or a balance that does not match your income, raise questions. Your statement should show steady savings."],
-        ["Weak ties to Pakistan", "Your job, business, property and family here show that you will return. Letters and documents should prove them."],
-        ["A travel plan that does not add up", "Dates, hotel bookings, the purpose of your trip and your leave from work should all tell the same story."],
-        ["Missing or inconsistent documents", "A missing page, an unsigned letter or a different date on two documents can be enough for a refusal."],
-        ["An undeclared refusal", "Every earlier refusal must be declared. Hiding one is treated far more seriously than the refusal itself."],
-        ["The wrong visa type", "Visiting family, a business meeting and tourism can need different visas or supporting letters."],
-      ]),
-      prose(
-        "after-refusal",
-        "Visa refused? What to do before you apply again",
-        "Do not send the same file again. Read the refusal letter line by line and list the reasons. Some can be fixed with better papers, such as an unexplained deposit or a missing leave letter. Others need time, such as a new job or an account with only two months of history.",
-        "Bring us the letter and the documents you submitted. We tell you which points a new application can answer, which it cannot yet, and whether it is better to wait.",
-      ),
-      checklist("first-review", "What to bring to your first review", "Share these on WhatsApp or bring them to our office in {city}. Copies are fine for the first review.", [
-        "Your current passport and any old passports",
-        "Any earlier visas and refusal letters",
-        "Bank statements for the last 6 months",
-        "Job letter and salary slips, or business registration and tax returns",
-        "Property documents or other assets, if you have them",
-        "Your planned dates and the purpose of your trip",
-      ]),
-      related(
-        { href: "/visa/uk-visit-visa", title: "UK visit visa from Pakistan", text: "Documents, fee and steps for the Standard Visitor visa." },
-        { href: "/visa/canada-visit-visa", title: "Canada visit visa from Pakistan", text: "Documents and steps for a Canada visitor visa." },
-        { href: "/visa/schengen-visa", title: "Schengen visa from Pakistan", text: "Embassy, fee, insurance and appointment explained." },
-        go.visa,
-        go.insurance,
-        go.flights,
-      ),
-    ],
-  },
   insurance: {
     blocks: [
       intro(
@@ -441,7 +377,7 @@ export const defaultGuides: Record<GuideKey, PageGuide> = {
         "For a family plan, everyone who should be on the policy",
       ]),
       auto("countries", "insurance-countries", "Travel insurance by country"),
-      related({ href: "/visa/schengen-visa", title: "Schengen visa from Pakistan", text: "The other documents your Schengen file needs." }, go.visa, go.consultancy, go.umrah, go.flights, go.tours),
+      related({ href: "/visa/schengen-visa", title: "Schengen visa from Pakistan", text: "The other documents your Schengen file needs." }, go.visa, go.umrah, go.flights, go.tours),
     ],
   },
   deals: {

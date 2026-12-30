@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, Clock, Phone, Wallet } from "lucide-react";
+import { ArrowRight, Clock, Globe, Phone } from "lucide-react";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { href } from "@/lib/i18n";
 import { pageMeta } from "@/lib/seo";
-import { lowestPrice, umrahVisaSlug } from "@/lib/visas";
+import { umrahVisaSlug } from "@/lib/visas";
 import { getVisa, getVisas } from "@/lib/visas-data";
 import { visaGuides } from "@/data/visa-guides";
 import { internationalTours } from "@/lib/packages";
@@ -13,10 +13,11 @@ import { getContact } from "@/lib/contact";
 import { getFlights } from "@/lib/flights-data";
 import { getReplyPromise } from "@/lib/site-pages";
 import { formatDay } from "@/lib/dates";
-import { QuoteForm } from "@/components/client/QuoteForm";
+import { VisaApplyForm, VisaPriceBasis, VisaPriceLabel, VisaPriceNow, VisaTypeProvider, VisaTypeSelect } from "@/components/client/VisaApply";
 import { Breadcrumbs, PageHero } from "@/components/ui";
 import { FaqSection, Section } from "@/components/ij";
-import { DetailSection, FactGrid, TickList, type Fact } from "@/components/ij/DetailKit";
+import { PackageBookingBar } from "@/components/client/PackageBookingBar";
+import { BookingCard, DetailSection, FactGrid, TickList, type Fact } from "@/components/ij/DetailKit";
 import { GuideText } from "@/components/PageGuide";
 import { Amount } from "@/components/insurance/Amount";
 
@@ -37,17 +38,23 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/visa/[slug
   });
 }
 
-/** What staff edit (documents, steps, fees, FAQs) with the visa's own guide (data/visa-guides.ts), beside the form. */
+/**
+ * What staff edit (documents, steps, fees, FAQs) with the visa's own guide (data/visa-guides.ts), laid out as EasyTrip's
+ * visa page: details, visa types and fees, documents, steps, then the application form, beside a price card with
+ * "Apply now". Phones get the price and the button in a bar at the bottom.
+ */
 export default async function VisaPage({ params }: PageProps<"/[lang]/visa/[slug]">) {
   const v = await getVisa((await params).slug);
   if (!v) notFound();
   const [t, locale, visas, tours, contact, replyPromise, flights] = await Promise.all([getDictionary(), getLocale(), getVisas(), internationalTours(), getContact(), getReplyPromise(), getFlights()]);
   const guide = visaGuides[v.slug];
-  const from = lowestPrice(v.options);
   const umrah = v.slug === umrahVisaSlug;
   const tour = v.tourSlug ? tours.find((x) => x.path === `/tours/${v.tourSlug}`) : undefined;
 
-  const facts: Fact[] = [...(guide?.facts ?? []), ...(v.processing ? [{ icon: Clock, label: "Processing time", value: v.processing }] : [])];
+  const facts: Fact[] = [{ icon: Globe, label: t.visaPage.country, value: v.country }, ...(guide?.facts ?? []), ...(v.processing ? [{ icon: Clock, label: t.visaPage.processing, value: v.processing }] : [])];
+  const { notSure, perPerson, confirmed, total } = t.visaPage;
+  const labels = { from: t.common.from, askPrice: t.common.askPrice, below: t.visaFees.below, type: t.visaFees.type, notSure, perPerson, confirmed, total };
+  const sameCountry = visas.filter((x) => x.slug !== v.slug && x.country === v.country);
   // Next steps for this trip: the guide's pages, or for a visa without a guide its tour.
   const trip = guide?.links.filter((l) => flights.isLive(l.href)) ?? (tour ? [{ label: `${tour.name} tour`, href: tour.path }] : []);
   const shown = new Set(trip.map((l) => l.href));
@@ -58,12 +65,11 @@ export default async function VisaPage({ params }: PageProps<"/[lang]/visa/[slug
     ...others.map((x) => ({ label: x.label, href: `/visa/${x.slug}` })),
     ...(umrah ? [{ label: "Umrah packages", href: "/umrah-packages" }] : []),
     ...(tour ? [{ label: `${tour.name} tour`, href: tour.path }] : []),
-    { label: "Visa consultancy", href: "/consultancy" },
     { label: "Visa documents checklist", href: "/blog/visit-visa-documents-checklist-pakistan" },
   ].filter((l) => !shown.has(l.href));
 
   return (
-    <>
+    <VisaTypeProvider options={v.options} labels={labels}>
       <Breadcrumbs locale={locale} items={[{ name: t.common.home, path: "/" }, { name: t.nav.visa, path: "/visa" }, { name: v.label, path: `/visa/${v.slug}` }]} />
       <PageHero title={guide?.h1 ?? `${v.label} for Pakistani Passport Holders`} sub={v.summary} image={v.image || undefined}>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -74,46 +80,42 @@ export default async function VisaPage({ params }: PageProps<"/[lang]/visa/[slug
 
       <div className="container-page grid gap-10 py-12 sm:py-16 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-14">
         <div className="min-w-0 space-y-12">
-          <div>
-            {facts.length ? <FactGrid facts={facts} /> : null}
-            <p className={`flex gap-2.5 text-slate-700 ${facts.length ? "mt-5" : ""}`}>
-              <Wallet className="mt-0.5 size-5 shrink-0 text-brand-dark" aria-hidden />
-              <span>
-                {from ? (
-                  <><strong>Our price: {v.options.length > 1 ? `${t.common.from.toLowerCase()} ` : ""}<Amount value={from.price} currency={from.currency} /></strong> per person</>
-                ) : v.options.length ? (
-                  t.visaFees.below
-                ) : (
-                  <><strong>Our price:</strong> on request. We confirm the full amount in writing before you pay.</>
-                )}
-              </span>
-            </p>
+          <DetailSection id="details" title={t.visaPage.details}>
+            {sameCountry.length ? (
+              <p className="mb-5 flex flex-wrap items-center gap-2 text-sm text-slate-600">
+                {t.visaPage.other.replace("{country}", v.country)}
+                {sameCountry.map((x) => <Link key={x.slug} href={href(locale, `/visa/${x.slug}`)} dir="auto" className="chip transition hover:border-brand hover:text-brand-dark">{x.label}</Link>)}
+              </p>
+            ) : null}
+            <FactGrid facts={facts} />
             {v.updated ? (
-              <p className="mt-3 text-sm text-slate-500">
+              <p className="mt-4 text-sm text-slate-500">
                 Last updated <time dateTime={v.updated}>{formatDay(v.updated)}</time>
                 {v.checked ? <>. {v.options.length && v.processing ? "Fee and processing time" : v.processing ? "Processing time" : "Fee"} checked <time dateTime={v.checked}>{formatDay(v.checked)}</time></> : null}
               </p>
             ) : null}
-          </div>
+          </DetailSection>
 
           {v.options.length > 1 ? (
             <DetailSection id="fees" title={t.visaFees.title}>
-              <table className="w-full border-collapse">
-                <thead>
-                  <tr className="border-b border-slate-300 text-sm text-slate-600">
-                    <th scope="col" className="py-2 pe-4 text-start font-semibold">{t.visaFees.type}</th>
-                    <th scope="col" className="py-2 text-end font-semibold">{t.visaFees.price}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {v.options.map((o) => (
-                    <tr key={o.name} className="border-b border-slate-200">
-                      <th scope="row" dir="auto" className="py-3 pe-4 text-start font-medium">{o.name}</th>
-                      <td className="py-3 text-end font-semibold">{o.price === null ? t.common.askPrice : <Amount value={o.price} currency={o.currency} />}</td>
+              <div className="overflow-hidden rounded-2xl border border-slate-200">
+                <table className="w-full border-collapse">
+                  <thead className="bg-accent-soft/70 text-sm">
+                    <tr>
+                      <th scope="col" className="px-4 py-3 text-start font-semibold sm:px-5">{t.visaFees.type}</th>
+                      <th scope="col" className="px-4 py-3 text-end font-semibold sm:px-5">{t.visaFees.price}</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200">
+                    {v.options.map((o) => (
+                      <tr key={o.name}>
+                        <th scope="row" dir="auto" className="px-4 py-3.5 text-start font-medium sm:px-5">{o.name}</th>
+                        <td className="px-4 py-3.5 text-end font-bold whitespace-nowrap sm:px-5">{o.price === null ? t.common.askPrice : <Amount value={o.price} currency={o.currency} />}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
               <p className="mt-2 text-sm text-slate-500">{t.visaFees.basis}</p>
             </DetailSection>
           ) : null}
@@ -153,25 +155,39 @@ export default async function VisaPage({ params }: PageProps<"/[lang]/visa/[slug
               </ul>
             </DetailSection>
           ) : null}
+
+          <div id="apply" className="scroll-mt-28">
+            <VisaApplyForm
+              title={`Apply for ${/^(?!U[AKS])[AEIOU]/.test(v.label) ? "an" : "a"} ${v.label}`}
+              submitLabel={t.enquiry.submit}
+              labels={{ sending: t.common.sending, thanks: t.common.thanks, error: t.common.error, ref: t.enquiry.ref }}
+              note={replyPromise}
+              fields={[
+                { name: "travel", label: "Planned travel month", type: "month" },
+                { name: "travellers", label: t.search.travellers, type: "number", defaultValue: "1" },
+                ...(umrah ? [] : [{ name: "purpose", label: "Purpose", type: "select" as const, options: ["Tourism", "Visiting family", "Business", "Other"], full: true }]),
+                { name: "name", label: t.common.name, required: true, full: true },
+                { name: "phone", label: t.common.phone, type: "tel", required: true, full: true },
+              ]}
+            />
+          </div>
         </div>
 
-        <aside id="apply" aria-label={t.enquiry.title} className="scroll-mt-28 lg:sticky lg:top-24 lg:self-start">
-          <QuoteForm
-            kind="visa"
-            title={`Apply for ${/^(?!U[AKS])[AEIOU]/.test(v.label) ? "an" : "a"} ${v.label}`}
-            submitLabel={t.enquiry.submit}
-            labels={{ sending: t.common.sending, thanks: t.common.thanks, error: t.common.error, ref: t.enquiry.ref }}
-            note={replyPromise}
-            fields={[
-              ...(v.options.length > 1 ? [{ name: "type", label: "Visa type", type: "select" as const, options: ["Not sure yet", ...v.options.map((o) => o.name)], full: true }] : []),
-              { name: "travel", label: "Planned travel month", type: "month" },
-              { name: "travellers", label: t.search.travellers, type: "number", defaultValue: "1" },
-              ...(umrah ? [] : [{ name: "purpose", label: "Purpose", type: "select" as const, options: ["Tourism", "Visiting family", "Business", "Other"], full: true }]),
-              { name: "name", label: t.common.name, required: true, full: true },
-              { name: "phone", label: t.common.phone, type: "tel", required: true, full: true },
-            ]}
-          />
-        </aside>
+        {/* First on phones, beside the text from lg up. The wrapper fills the row, so the card can stick. */}
+        <div className="max-lg:order-first">
+          <BookingCard
+            label={v.label}
+            priceLabel={v.options.length > 1 ? <VisaPriceLabel /> : undefined}
+            price={<VisaPriceNow />}
+            basis={<VisaPriceBasis />}
+            rows={v.processing ? [{ label: t.visaPage.processing, value: v.processing }] : []}
+            notes={[t.detail.trustQuote, t.detail.trustPay]}
+          >
+            <VisaTypeSelect />
+            <a href="#apply" className="btn-primary w-full">{t.visaPage.apply} <ArrowRight className="btn-arrow size-4" aria-hidden /></a>
+            <a href={`tel:${contact.phoneE164}`} className="mt-4 flex items-center justify-center gap-2 text-sm font-semibold text-navy-900 hover:text-brand-dark" dir="ltr"><Phone className="size-4" aria-hidden /> {contact.phoneDisplay}</a>
+          </BookingCard>
+        </div>
       </div>
 
       <FaqSection title={`${v.label}: questions`} faqs={v.faqs} />
@@ -184,6 +200,15 @@ export default async function VisaPage({ params }: PageProps<"/[lang]/visa/[slug
           ))}
         </ul>
       </Section>
-    </>
+
+      <PackageBookingBar
+        price={<><span className="block truncate text-xs text-slate-600"><VisaPriceLabel /></span><strong className="text-navy-900"><VisaPriceNow /></strong></>}
+        phone={contact.phoneE164}
+        phoneLabel={contact.phoneDisplay}
+        callLabel={t.top.call}
+        quoteLabel={t.visaPage.apply}
+        quoteHref="#apply"
+      />
+    </VisaTypeProvider>
   );
 }

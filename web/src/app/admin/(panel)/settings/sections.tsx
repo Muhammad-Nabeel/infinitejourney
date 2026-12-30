@@ -181,7 +181,7 @@ function FormProtection({ s }: { s: S }) {
   return (
     <Card
       title="Spam protection (Cloudflare Turnstile)"
-      description="Adds a security check to sign-up, forgot password, contact, every enquiry form, flight booking requests, reviews and the chat request form. Most visitors pass automatically without a puzzle. Setup is free."
+      description="Adds a security check to every form on the website: enquiries, contact, visa, Umrah, insurance booking and the newsletter. Most visitors pass automatically without a puzzle. Setup is free. A limit of 10 requests in 10 minutes per internet connection is always on."
     >
       <form action={act.saveFormProtection} className="space-y-5">
         <Check name="enabled" label="Enable form protection" hint="Requires site key and secret key" defaultChecked={s.formProtection.enabled} />

@@ -1,4 +1,6 @@
+import { adClickDetails } from "@/lib/ad-click";
 import { formatDay } from "@/lib/dates";
+import { refuseSpam } from "@/lib/form-protection";
 import { ageOn, durationLabel, isFamily, isIsoDate, money, parseInsuranceSearch, planPrice, priceTrip, travellerLimits } from "@/lib/insurance";
 import { familyError, passportNumber, policyErrors, travellerErrors, uncoveredError, type InsuranceTraveller } from "@/lib/insurance-booking";
 import { getActiveCountries, getActivePlans } from "@/lib/insurance-data";
@@ -76,7 +78,12 @@ export async function POST(request: Request) {
       ...Object.fromEntries(travellers.map((t, i) => [`Traveller ${i + 1}`, [t.name, `Born ${formatDay(t.born)} (age ${ageOn(t.born, start)})`, `Passport ${t.passport}`, t.cnic && `CNIC ${t.cnic}`].filter(Boolean).join("\n")])),
       Address: policy.address,
       Nominee: `${policy.nominee} (${policy.relation})`,
+      ...adClickDetails(request),
     };
+
+    // After the checks above, so a booking they refuse does not use up the token or the limit
+    const refused = await refuseSpam(request, "form", body.turnstile);
+    if (refused) return refused;
 
     const lead = await saveLead(
       { kind: "insurance", page: "/travel-insurance/book", locale: str(body.locale, 5) || "en", ...contact, details },

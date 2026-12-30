@@ -364,6 +364,6 @@ export const visaGuides: Record<string, VisaGuide> = {
         "Cherry blossom in late March and early April and autumn colours in November are the two peaks, and hotels in Kyoto fill months ahead. For either one, start planning three to four months before. June is rainy, and August is hot and humid.",
       ) },
     ],
-    links: [{ label: "Japan travel insurance", href: "/travel-insurance/japan" }, { label: "Visa consultants in Lahore", href: "/consultancy" }],
+    links: [{ label: "Japan travel insurance", href: "/travel-insurance/japan" }],
   },
 };

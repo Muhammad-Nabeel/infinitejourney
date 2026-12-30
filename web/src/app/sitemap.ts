@@ -6,7 +6,7 @@ import { getPublishedPosts } from "@/lib/blog";
 import { blogCategoryKeys, categoryIndexMin, categoryPath } from "@/lib/blog-categories";
 import { policies } from "@/data/policies";
 import { toolList } from "@/data/tools";
-import { activityPath, consultancyPath, destinationPath, getActivities, getConsultancy, getDestinations, getJobs, getTransport } from "@/lib/catalog-views";
+import { activityPath, destinationPath, getActivities, getDestinations, getJobs, getTransport } from "@/lib/catalog-views";
 import { hubIndexable, routePath } from "@/lib/flights";
 import { getFlights } from "@/lib/flights-data";
 import { getSitePages } from "@/lib/site-pages";
@@ -17,7 +17,7 @@ import { getVisas } from "@/lib/visas-data";
 /** Every indexable page in English, plus its Urdu version once translated, with hreflang alternates. New data rows appear automatically. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [pages, posts, insurance, visas, packages, hajj, abroad, pakistan] = await Promise.all([getSitePages(), getPublishedPosts(), orNone(getIndexableCountries()), getVisas(), umrahPackages(), hajjView(), internationalTours(), domesticTours()]);
-  const [flights, activities, destinations, consultancy, transport, jobs] = await Promise.all([getFlights(), getActivities(), getDestinations(), getConsultancy(), getTransport(), getJobs()]);
+  const [flights, activities, destinations, transport, jobs] = await Promise.all([getFlights(), getActivities(), getDestinations(), getTransport(), getJobs()]);
   /** A post's date as shown on it: "Updated", else "Published". */
   const postDate = (p: (typeof posts)[number]) => p.revised_on ?? p.published_on;
   const newest = (list: typeof posts) => list.map(postDate).filter((d): d is string => Boolean(d)).sort().at(-1);
@@ -32,7 +32,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/tours", priority: 0.8 },
     { path: "/tours/pakistan", priority: 0.7 },
     { path: "/hotels", priority: 0.7 },
-    { path: "/consultancy", priority: 0.7 },
     { path: "/travel-insurance", priority: 0.7 },
     ...(transport.length ? [{ path: "/transport", priority: 0.7 }] : []),
     { path: "/deals", priority: 0.7 },
@@ -49,10 +48,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...flights.fromHubs.filter((c) => hubIndexable(flights.routesFrom(c.slug).length)).map((c) => ({ path: `/flights/from-${c.slug}`, priority: 0.6 })),
     ...flights.toHubs.filter((c) => hubIndexable(flights.routesTo(c.slug).length)).map((c) => ({ path: `/flights/to-${c.slug}`, priority: 0.6 })),
     ...flights.airlines.filter((a) => a.text && flights.servedBy(a.iata).length).map((a) => ({ path: `/airlines/${a.slug}`, priority: 0.5, lastModified: day(a.updated) })),
-    // Admin → Destinations, Activities and Visa Consultancy: those with a page of their own.
+    // Admin → Destinations and Activities: those with a page of their own.
     ...destinations.map((d) => ({ path: destinationPath(d), priority: 0.6, lastModified: day(d.revised_on) })),
     ...activities.filter((a) => a.description).map((a) => ({ path: activityPath(a), priority: 0.6, lastModified: day(a.revised_on) })),
-    ...consultancy.filter((c) => c.overview).map((c) => ({ path: consultancyPath(c), priority: 0.6, lastModified: day(c.revised_on) })),
     // Visa pages and blog posts: the date shown on the page.
     ...visas.map((v) => ({ path: `/visa/${v.slug}`, priority: 0.8, lastModified: day(v.updated) })),
     // Tours (Admin → Tour Packages): as the Umrah packages.

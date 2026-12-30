@@ -15,7 +15,6 @@ export const contentPages = [
   { key: "hotels", label: "Hotels", path: "/hotels", sections: true, faqs: "hotels" },
   { key: "visa", label: "Visa", path: "/visa", sections: true, faqs: "visa" },
   { key: "tours", label: "Tours", path: "/tours", sections: true, faqs: "tours" },
-  { key: "consultancy", label: "Visa consultancy", path: "/consultancy", sections: true, faqs: "consultancy" },
   { key: "insurance", label: "Travel insurance", path: "/travel-insurance", sections: true, faqs: "insurance" },
   { key: "deals", label: "Deals", path: "/deals", sections: true, faqs: null },
   { key: "blog", label: "Blog", path: "/blog", sections: false, faqs: null },
