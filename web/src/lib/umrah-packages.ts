@@ -81,7 +81,7 @@ export type UmrahPackageRow = {
 
 export const packagePath = (p: Pick<UmrahPackageRow, "kind" | "slug">) => (p.kind === "hajj" ? "/hajj-packages" : `/umrah-packages/${p.slug}`);
 
-/** Packages deleted on 2026-12-24, when packages by length of stay replaced them. next.config.ts forwards their addresses to /umrah-packages. */
+/** Packages deleted on 2026-12-24, when packages by length of stay replaced them. src/proxy.ts forwards their addresses to /umrah-packages. */
 export const retiredSlugs = ["economy-umrah-package", "standard-umrah-package", "premium-umrah-package"];
 
 type TitleParts = Pick<UmrahPackageRow, "kind" | "name" | "nights" | "stars">;

@@ -33,7 +33,7 @@ export function UmrahRequestForm({ t, s, search, initial, src, locale }: { t: Di
   const [r, setR] = useState(initial);
   const [contact, setContact] = useState<Contact>(emptyContact);
   const [errors, setErrors] = useState<ContactErrors & { date?: string }>({});
-  const request = useRequest("/api/leads");
+  const { check, ...request } = useRequest("/api/leads");
   // A corrected field loses its error at once
   const clear = (patch: object) => setErrors((x) => ({ ...x, ...Object.fromEntries(Object.keys(patch).map((k) => [k, undefined])) }));
   const set = (patch: Partial<UmrahRequest>) => {
@@ -107,7 +107,7 @@ export function UmrahRequestForm({ t, s, search, initial, src, locale }: { t: Di
         <ContactFields prefix="umrah" t={t} value={contact} errors={errors} onChange={(patch) => { setContact((c) => ({ ...c, ...patch })); clear(patch); }} message={{ label: s.message, placeholder: s.messagePlaceholder }} />
       </FieldGroup>
 
-      <SubmitRequest label={s.send} sending={t.sending} busy={request.state === "sending"} error={request.state === "error" ? t.failed : undefined} note={t.privacy} />
+      <SubmitRequest check={check} label={s.send} sending={t.sending} busy={request.state === "sending"} error={request.state === "error" ? t.failed : undefined} note={t.privacy} />
     </form>
   );
 }

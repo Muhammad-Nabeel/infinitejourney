@@ -1,6 +1,7 @@
 import { Star } from "lucide-react";
 import { site } from "@/lib/site";
-import { testimonials } from "@/data/testimonials";
+import { getReviews } from "@/lib/catalog-views";
+import { orNone } from "@/lib/insurance-data";
 
 type GoogleReview = { author: string; rating: number; text: string; when: string };
 export type GoogleData = { rating: number; count: number; url: string; reviews: GoogleReview[] } | null;
@@ -50,4 +51,4 @@ export function Stars({ value }: { value: number }) {
 }
 
 /** Whether the reviews section on /about-us has anything to show; the footer links to it only then. */
-export const hasReviews = async () => Boolean((await getGoogleReviews()) || testimonials.length || site.googleReviewsUrl);
+export const hasReviews = async () => Boolean((await getGoogleReviews()) || site.googleReviewsUrl || (await orNone(getReviews())).length);

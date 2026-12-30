@@ -160,7 +160,7 @@ export function Timeline({ days, dayLabel }: { days: { title: string; text: stri
  * Sticky booking card: a night header with the price (or "price on request"), short summary rows, the enquiry
  * form, and trust notes. On phones it follows the main column, where it is the page's enquiry section (#book).
  */
-export function BookingCard({ label, priceLabel, price, basis, rows, notes, children }: { label: string; priceLabel?: string; price: React.ReactNode; basis?: string; rows: { label: string; value: string }[]; notes: string[]; children: React.ReactNode }) {
+export function BookingCard({ label, priceLabel, price, basis, rows, notes, children }: { label: string; priceLabel?: React.ReactNode; price: React.ReactNode; basis?: React.ReactNode; rows: { label: string; value: string }[]; notes: string[]; children: React.ReactNode }) {
   return (
     <aside id="book" aria-label={label} className="scroll-mt-28 lg:sticky lg:top-24 lg:self-start">
       <div className="overflow-hidden rounded-[var(--radius-card)] bg-white shadow-[var(--shadow-lift)] ring-1 ring-slate-200">

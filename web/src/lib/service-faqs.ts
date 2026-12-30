@@ -20,7 +20,6 @@ export const faqGroups = [
   { key: "hotels", label: "Hotels", shownOn: "/hotels" },
   { key: "visa", label: "Visa", shownOn: "/visa (each country page also has its own FAQs)" },
   { key: "tours", label: "Tours", shownOn: "/tours (each tour also has its own FAQs)" },
-  { key: "consultancy", label: "Visa consultancy", shownOn: "/consultancy" },
   { key: "insurance", label: "Travel insurance", shownOn: "/travel-insurance" },
   { key: "general", label: "General (booking, payment, office)", shownOn: "Contact page" },
 ] as const;
@@ -70,7 +69,7 @@ export const defaultFaqs: Record<FaqKey, FaqItem[]> = {
     { q: "Do I need to visit your office in Lahore?", a: "No. You can share copies of your documents with your adviser on WhatsApp or bring them to our DHA Lahore office. For visas that need fingerprints, such as the UK, Schengen and Canada, you attend the visa application centre in person." },
     { q: "Can you arrange flight and hotel bookings for my application?", a: "Yes. We prepare flight and hotel reservations that match your travel plan, and book the confirmed tickets and hotels once your visa is approved." },
     { q: "Can you guarantee my visa?", a: "No one can. The embassy or immigration authority decides. We tell you the documents you need and prepare a complete, consistent application, which gives you the best chance." },
-    { q: "What if my visa is refused?", a: "Read the refusal letter carefully and share it with your adviser. Our visa consultancy service goes through the reasons given and what has to change before you apply again." },
+    { q: "What if my visa is refused?", a: "Read the refusal letter carefully and share it with your adviser. We go through the reasons given and what has to change before you apply again." },
   ],
   tours: [
     { q: "Which countries are cheaper to visit from Pakistan?", a: "Azerbaijan, Uzbekistan, Malaysia and Thailand usually cost less on the ground than Europe or Singapore, and Baku and Dubai have the shortest flights. Travelling outside June to August and the Eid holidays lowers the airfare too. Tell us your budget and we suggest the tours that fit it." },
@@ -81,17 +80,6 @@ export const defaultFaqs: Record<FaqKey, FaqItem[]> = {
     { q: "Which tours suit an Islamic heritage trip?", a: "Uzbekistan, for Samarkand, Bukhara and the mausoleum of Imam al-Bukhari, and Turkey, for the Ottoman mosques of Istanbul, Eyüp Sultan and the Grand Mosque of Bursa." },
     { q: "What is the best time to visit Hunza and Skardu?", a: "May to October, when the roads are open and the valleys are green. April brings blossom in Hunza and October autumn colours. We confirm road conditions before you travel." },
     { q: "How do I book a tour and pay?", a: "Open a tour and request a quote with your dates and number of travellers. Your adviser sends a written price per person, and the tour is confirmed once your deposit is paid at our DHA Lahore office or by bank transfer to the company account." },
-  ],
-  consultancy: [
-    { q: "How much do you charge for visa consultancy in Lahore?", a: "It depends on the country and how much of the file we prepare. Your adviser tells you our fee and the embassy fee separately, in writing, before any work starts." },
-    { q: "What bank balance do I need for a UK visit visa from Pakistan?", a: "UK rules set no minimum. The officer wants to see that you can pay for the trip without working there, and that the money is really yours. Six months of statements that match your salary or business income matter more than the closing balance." },
-    { q: "My UK or Canada visit visa was refused. Can I apply again?", a: "Yes, usually straight away, but the same file tends to get the same answer. Bring the refusal letter: we go through each reason and tell you what has to change first. You must declare the refusal in every later application." },
-    { q: "Which Schengen country should I apply to from Pakistan?", a: "The one where you will spend the most nights, or the one you enter first if the nights are equal. Do not pick an embassy because someone calls it easy: a plan that does not match the country you applied to is a reason for refusal." },
-    { q: "What does visa consultancy include?", a: "A review of your situation, a personal document checklist, help with the cover letter, travel plan, online form and appointment, flight and hotel reservations that match, and a final check of the whole file before you submit." },
-    { q: "Can you guarantee a visa?", a: "No. The embassy decides, and no honest consultant can promise an approval. We make sure your application is complete, honest and well presented." },
-    { q: "Do I need to come to your office?", a: "No. The first review can be on WhatsApp. You're also welcome at our DHA Lahore office during office hours: {hours}." },
-    { q: "How long before travel should I start?", a: "Two to three months for the UK, Schengen, Canada, Australia and Japan. You can apply for a UK visit visa up to 3 months before travel and for a Schengen visa up to 6 months before, and summer appointments go first." },
-    { q: "Which countries do you advise on?", a: "UK, Canada, Schengen, Australia, Japan and Turkey visit visas. Send us a request about any other country." },
   ],
   insurance: [
     { q: "Which travel insurance do I need for a Schengen visa from Pakistan?", a: "Travel medical insurance with at least EUR 30,000 of cover, valid in every Schengen country for your whole stay, including emergency treatment and repatriation. When you search a Schengen country here, the results mark the plans above that minimum." },
@@ -104,7 +92,7 @@ export const defaultFaqs: Record<FaqKey, FaqItem[]> = {
     { q: "Can I buy insurance before my visa is approved?", a: "Yes, and for a Schengen visa you have to, because the embassy wants the policy in your file. Before you pay, ask your adviser about the insurer's rules for a refund or a date change if the visa is refused." },
   ],
   general: [
-    { q: "What services does {brand} offer?", a: "Customized Umrah packages, domestic and international air tickets, visit visas, visa consultancy, travel insurance, hotel bookings in Makkah, Madinah, Dubai and Istanbul, and tour packages. One adviser handles your booking from quote to return." },
+    { q: "What services does {brand} offer?", a: "Customized Umrah packages, domestic and international air tickets, visit visas, travel insurance, hotel bookings in Makkah, Madinah, Dubai and Istanbul, and tour packages. One adviser handles your booking from quote to return." },
     { q: "How do I book with {brand}?", a: "Send a request from any page: a flight search, a customized Umrah package, a visa, hotel or tour. Your adviser sends a written quote with the price per person and what is included. When you're happy, you pay and we send your tickets, vouchers and visa." },
     { q: "How do I pay?", a: "At our DHA Lahore office or by bank transfer to the company account. We don't take card payments on the website, and we never ask you to pay into a personal account." },
     { q: "How quickly will you reply?", a: "{replyPromise}" },

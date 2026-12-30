@@ -42,7 +42,7 @@ export type SitePages = {
 /** Date the policy drafts were written; changes by itself when admin edits a policy's text. */
 const POLICIES_UPDATED = "2026-11-29";
 /** Policies whose default text changed later. */
-const POLICY_REVISED: Record<string, string> = { "privacy-policy": "2026-12-27", "terms-and-conditions": "2026-12-27" };
+const POLICY_REVISED: Record<string, string> = { "privacy-policy": "2026-12-27", "terms-and-conditions": "2026-12-30", "cookie-policy": "2026-12-30" };
 
 export const defaultSitePages: SitePages = {
   about: {

@@ -4,12 +4,12 @@ import { notFound } from "next/navigation";
 import { ArrowRight, CalendarClock, Clock, MapPin, Phone, Plane } from "lucide-react";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { href } from "@/lib/i18n";
-import { fitDescription, pageMeta } from "@/lib/seo";
+import { pageMeta } from "@/lib/seo";
 import { enquiryPath } from "@/lib/enquiry";
-import { routes, routeBySlug, routeSlug, routesFrom, routesTo, type Route } from "@/data/routes";
 import { cityBySlug, type City } from "@/data/places";
 import { flightHubTexts } from "@/data/flight-hub-texts";
-import { routeName, routePath, routeView, fromHubs, toHubs, hubIndexable } from "@/lib/route-helpers";
+import { hubIndexable, routeName, routePath, routeSlug, type Flights, type Route } from "@/lib/flights";
+import { getFlights, routeMeta } from "@/lib/flights-data";
 import { FlightSearchForm } from "@/components/search/FlightSearchForm";
 import { SearchCard } from "@/components/search/styles";
 import { Price } from "@/components/client/switchers";
@@ -28,43 +28,42 @@ import { getActiveTours } from "@/lib/tours-data";
 import { umrahVisaSlug } from "@/lib/visas";
 import { getVisas } from "@/lib/visas-data";
 
-export const dynamicParams = false;
-
-export function generateStaticParams() {
+/** Routes come from Admin → Flight Routes. One added after the deploy is built on its first visit. */
+export async function generateStaticParams() {
+  const { routes, fromHubs, toHubs } = await getFlights();
   return [
     ...routes.map((r) => ({ slug: routeSlug(r) })),
-    ...fromHubs().map((c) => ({ slug: `from-${c.slug}` })),
-    ...toHubs().map((c) => ({ slug: `to-${c.slug}` })),
+    ...fromHubs.map((c) => ({ slug: `from-${c.slug}` })),
+    ...toHubs.map((c) => ({ slug: `to-${c.slug}` })),
   ];
 }
 
-function resolve(slug: string) {
-  const route = routeBySlug(slug);
+function resolve(flights: Flights, slug: string) {
+  const route = flights.routeBySlug(slug);
   if (route) return { type: "route" as const, route };
   const m = slug.match(/^(from|to)-(.+)$/);
   const city = m ? cityBySlug(m[2]) : undefined;
-  if (m && city) return { type: m[1] as "from" | "to", city, list: m[1] === "from" ? routesFrom(city.slug) : routesTo(city.slug) };
-  return null;
+  if (!m || !city) return null;
+  // A city without routes has no hub.
+  const list = m[1] === "from" ? flights.routesFrom(city.slug) : flights.routesTo(city.slug);
+  return list.length ? { type: m[1] as "from" | "to", city, list } : null;
 }
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/flights/[slug]">) {
   const { slug } = await params;
   const locale = await getLocale();
-  const r = resolve(slug);
+  const flights = await getFlights();
+  const r = resolve(flights, slug);
   if (!r) return {};
   if (r.type === "route") {
-    const v = routeView(r.route);
+    const v = flights.view(r.route);
     return pageMeta({
       locale,
       path: `/flights/${slug}`,
-      title: `${v.from.name} to ${v.to.name} Flights: Fares & Airlines`,
-      description: fitDescription(
-        `Cheap ${v.from.name} to ${v.to.name} flights${v.airlineRows.length ? ` on ${v.airlineRows.slice(0, 3).map((a) => a.name).join(", ")}` : ""}.`,
-        ["Compare airlines, flight time and baggage, and get today's fare on WhatsApp from Infinite Journey.", "Compare airlines, flight time and baggage, and get today's fare on WhatsApp.", "Get today's fare on WhatsApp."],
-      ),
+      ...routeMeta(flights, r.route),
       image: v.to.image,
       // Plan: no thin pages in Google. Indexed only once a hand-written intro is added.
-      noindex: !r.route.intro?.length,
+      noindex: !r.route.intro.length,
     });
   }
   const label = r.type === "from" ? `Flights from ${r.city.name}` : `Flights to ${r.city.name}`;
@@ -81,14 +80,14 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/flights/[s
 
 /** /flights/from-lahore, /flights/to-dubai: the city's routes, with its own text from data/flight-hub-texts.ts. */
 async function CityHub({ slug, type, city, list }: { slug: string; type: "from" | "to"; city: City; list: Route[] }) {
-  const [t, locale, contact, replyPromise, visas, tours] = await Promise.all([getDictionary(), getLocale(), getContact(), getReplyPromise(), getVisas(), getActiveTours()]);
+  const [t, locale, contact, replyPromise, visas, tours, flights] = await Promise.all([getDictionary(), getLocale(), getContact(), getReplyPromise(), getVisas(), getActiveTours(), getFlights()]);
   const hub = flightHubTexts[slug];
   const fill = (x: string) => fillTokens(x, contact, replyPromise);
   const label = `Flights ${type} ${city.name}`;
   const airport = `${city.name} (${city.airport})`;
   // The place's own visa and tour, taken from any of its routes.
-  const v = type === "to" ? routeView(list[0], visas, tours) : undefined;
-  const cities = type === "from" ? fromHubs() : toHubs();
+  const v = type === "to" ? flights.view(list[0], visas, tours) : undefined;
+  const cities = type === "from" ? flights.fromHubs : flights.toHubs;
 
   const related = [
     v?.umrah && { label: "Umrah packages", href: "/umrah-packages" },
@@ -144,18 +143,19 @@ const ChipLinks = ({ links }: { links: { label: string; href: string }[] }) => (
 
 export default async function FlightPage({ params }: PageProps<"/[lang]/flights/[slug]">) {
   const { slug } = await params;
-  const r = resolve(slug);
+  const flights = await getFlights();
+  const r = resolve(flights, slug);
   if (!r) notFound();
   if (r.type !== "route") return <CityHub slug={slug} type={r.type} city={r.city} list={r.list} />;
 
   const route = r.route;
   const [t, locale, contact, visas, tours] = await Promise.all([getDictionary(), getLocale(), getContact(), getVisas(), getActiveTours()]);
-  const v = routeView(route, visas, tours);
+  const v = flights.view(route, visas, tours);
   const name = routeName(route);
   const src = href(locale, `/flights/${slug}`);
 
   const facts: Fact[] = [
-    { icon: Clock, label: "Non-stop flight time", value: route.duration ?? "Depends on the routing" },
+    { icon: Clock, label: "Non-stop flight time", value: route.duration || "Depends on the routing" },
     { icon: Plane, label: "Direct or with a stop", value: v.stopsText },
     { icon: MapPin, label: "Airports", value: `${v.from.airport} → ${v.to.airport}` },
   ];
@@ -182,7 +182,7 @@ export default async function FlightPage({ params }: PageProps<"/[lang]/flights/
       <div className="container-page grid gap-10 py-12 sm:py-16 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-14">
         <div className="min-w-0 space-y-12">
           <div>
-            {route.intro?.length ? (
+            {route.intro.length ? (
               <div className="prose-ij max-w-none text-lg">{route.intro.map((p) => <p key={p}>{p}</p>)}</div>
             ) : (
               <p className="mb-6 text-lg leading-relaxed text-slate-700">
@@ -229,7 +229,7 @@ export default async function FlightPage({ params }: PageProps<"/[lang]/flights/
             <p className="leading-relaxed text-slate-700">{v.cheapest}</p>
           </DetailSection>
 
-          {route.sections?.map((x) => (
+          {route.sections.map((x) => (
             <DetailSection key={x.title} id={slugId(x.title)} title={x.title}>
               <GuideText text={x.text} fill={(s) => s} />
             </DetailSection>

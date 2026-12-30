@@ -1,8 +1,8 @@
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { href } from "@/lib/i18n";
 import { collectionSchema, seoMeta } from "@/lib/seo";
-import { routes } from "@/data/routes";
-import { routePath, routeView } from "@/lib/route-helpers";
+import { routePath } from "@/lib/flights";
+import { getFlights } from "@/lib/flights-data";
 import { FlightSearchForm } from "@/components/search/FlightSearchForm";
 import { SearchCard } from "@/components/search/styles";
 import { Breadcrumbs, JsonLd, SearchHero } from "@/components/ui";
@@ -24,7 +24,7 @@ export async function generateMetadata() {
 export default async function FlightsPage() {
   const t = await getDictionary();
   const locale = await getLocale();
-  const [banner, guide, faqs] = await Promise.all([getBanner("flights"), getPageGuide("flights"), getFaqs("flights")]);
+  const [banner, guide, faqs, flights] = await Promise.all([getBanner("flights"), getPageGuide("flights"), getFaqs("flights"), getFlights()]);
   const props = { t, locale };
   const listed = guide.blocks.some((b) => b.type === "auto" && b.source === "flight-routes" && !b.hidden);
 
@@ -36,8 +36,8 @@ export default async function FlightsPage() {
             name: banner.title,
             description: banner.sub,
             path: href(locale, "/flights"),
-            items: routes.map((r) => {
-              const v = routeView(r);
+            items: flights.routes.map((r) => {
+              const v = flights.view(r);
               return { name: `${v.from.name} to ${v.to.name} flights`, path: href(locale, routePath(r)) };
             }),
           })}

@@ -13,7 +13,8 @@ npm run build && npm start
 | Where | What |
 |---|---|
 | `src/lib/site.ts` | **Business settings**: phone, address, hours, licences, stats, bank account, currency rates, reply promise |
-| `src/data/routes.ts` | Flight route pages: one row = one page (`/flights/lahore-to-dubai`) |
+| Admin → Flight Routes, Airline Partners (tables `flight_routes`, `airlines`) | Flight route pages (`/flights/lahore-to-dubai`), airline pages, logo wall, baggage tool |
+| `src/lib/catalog.ts` | The ten admin sections that share one editor: their tables and fields |
 | Admin → Umrah Packages (table `umrah_packages`) | Umrah packages (`/umrah-packages/<address>`; the search lists the ones shown) and the Hajj package (`/hajj-packages`) |
 | `src/data/umrah.ts` | Umrah landing pages (`/umrah-packages/14-nights`, `/from-karachi`, `/ramadan`), FAQs, calculator rates |
 | Admin → Visa Settings (table `visas`) | Visa pages (`/visa/dubai-visit-visa`) |
@@ -21,7 +22,7 @@ npm run build && npm start
 | `src/data/deals.ts` | Group departures and deals (homepage strip and `/deals`) |
 | `src/data/blog.ts` | Blog posts |
 | `src/data/policies.ts` | Terms, privacy, refund, cookie and Umrah terms |
-| `src/data/testimonials.ts` | YouTube video testimonials |
+| Admin → Reviews (table `reviews`) | Customer reviews and YouTube video reviews |
 | `src/lib/dictionaries/` | English and Urdu interface text |
 | `src/app/[lang]/…` | Page templates |
 | `/admin/bookings` | Bookings: every request from the website, also called leads |
@@ -30,9 +31,9 @@ The `src/data` files have the same shape as CMS tables, so moving them into Sani
 
 ## Everyday staff tasks
 
-**Add a route page.** Add one row to `src/data/routes.ts`. Its page, its sitemap entry and its internal links all appear automatically.
-- A route without an `intro` is live for visitors but marked **noindex** and left out of the sitemap. This follows the plan's rule against thin pages. Write a 300 to 600 word intro by hand and the page gets indexed.
-- `fareFromPKR` must be a **real** fare, with the date it was checked in `fareChecked`. While it is `null`, the page shows "Ask for today's fare".
+**Add a route page.** Admin → Flight Routes → Add flight route. Its page, its sitemap entry and its internal links all appear automatically.
+- A route without an introduction is live for visitors but marked **noindex** and left out of the sitemap. This follows the plan's rule against thin pages. Write a 300 to 600 word intro by hand and the page gets indexed.
+- The fare must be a **real** one, with the date it was checked. While it is empty, the page shows "Ask for today's fare".
 
 **Package pages** (`/tours/{slug}`, `/umrah-packages/{slug}`, `/hajj-packages`) come from Admin → Tour Packages and Admin → Umrah Packages: photos (the first is the cover; add real trip photos), nights, hotels, what is included, day-by-day plan, real group dates and FAQs. Cards link to these pages, and each page's request form carries the package name, date and number of travellers.
 
@@ -58,7 +59,7 @@ Every search box, quote form and WhatsApp button does two things: it opens Whats
 ## Settings (environment variables)
 
 See `.env.example`. Every feature is optional and switches on when its key is set:
-- Analytics: Meta Pixel and Microsoft Clarity. GA4 or Google Tag Manager is set in Admin → Settings → Site Analytics instead, and so is the service account that lets the admin dashboard show GA4 numbers. Events tracked: `search_*`, `customize_umrah`, `generate_lead`, `whatsapp_click`, `phone_click`.
+- Analytics: Meta Pixel and Microsoft Clarity. GA4 or Google Tag Manager is set in Admin → Settings → Site Analytics instead, and so is the service account that lets the admin dashboard show GA4 numbers. Events tracked: `search_*`, `customize_umrah`, `generate_lead`, `newsletter_signup`, `whatsapp_click`, `phone_click`.
 - Live Google reviews: `GOOGLE_PLACES_API_KEY` and `GOOGLE_PLACE_ID`. Without them, no rating is shown (nothing fake).
 - Staging: `NEXT_PUBLIC_NOINDEX=1` blocks search engines on new.infinitejourney.com.pk.
 

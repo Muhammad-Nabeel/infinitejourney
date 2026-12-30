@@ -1,6 +1,6 @@
 import {
   Briefcase, CalendarCheck, Car, ChartColumn, FileText, Files, Globe, Handshake, Images, Landmark, LayoutDashboard,
-  Map, MapPin, MapPinned, MessagesSquare, Newspaper, Plane, Route, Search, Settings, ShieldCheck, Stamp, Star, Ticket,
+  Map, MapPin, MapPinned, Newspaper, Plane, Route, Search, Settings, ShieldCheck, Stamp, Star, Ticket,
   type LucideIcon,
 } from "lucide-react";
 
@@ -11,56 +11,50 @@ export type NavItem = {
   href: string;
   label: string;
   icon: LucideIcon;
-  /** false: the section has no page yet; /admin/[section] shows a placeholder. */
-  built: boolean;
-  description?: string;
 };
 
 export const adminNav: { group: string; items: NavItem[] }[] = [
   {
     group: "Overview",
     items: [
-      { href: "/admin", label: "Dashboard", icon: LayoutDashboard, built: true },
-      { href: "/admin/bookings", label: "Bookings", icon: CalendarCheck, built: true },
-      { href: "/admin/tracking-report", label: "Tracking Report", icon: ChartColumn, built: true },
+      { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
+      { href: "/admin/bookings", label: "Bookings", icon: CalendarCheck },
+      { href: "/admin/tracking-report", label: "Tracking Report", icon: ChartColumn },
     ],
   },
   {
     group: "Catalogue",
     items: [
-      { href: "/admin/umrah-packages", label: "Umrah Packages", icon: Landmark, built: true },
-      { href: "/admin/tour-packages", label: "Tour Packages", icon: Map, built: true },
-      { href: "/admin/destinations", label: "Destinations", icon: MapPin, built: false, description: "Destinations used by tours and search." },
-      { href: "/admin/activities", label: "Activities", icon: Ticket, built: false, description: "Activities and excursions." },
-      { href: "/admin/visa", label: "Visa Settings", icon: Stamp, built: true },
-      { href: "/admin/visa-consultancy", label: "Visa Consultancy", icon: MessagesSquare, built: false, description: "Consultancy services shown on /consultancy." },
-      { href: "/admin/insurance-countries", label: "Insurance Countries", icon: Globe, built: true },
-      { href: "/admin/insurance-plans", label: "Insurance Plans", icon: ShieldCheck, built: true },
-      { href: "/admin/transport-locations", label: "Transport Locations", icon: MapPinned, built: false, description: "Pick-up and drop-off locations." },
-      { href: "/admin/transport-vehicles", label: "Vehicle Types", icon: Car, built: false, description: "Vehicles offered for transport." },
-      { href: "/admin/transport-routes", label: "Transport Routes", icon: Route, built: false, description: "Transport routes and fares." },
+      { href: "/admin/umrah-packages", label: "Umrah Packages", icon: Landmark },
+      { href: "/admin/tour-packages", label: "Tour Packages", icon: Map },
+      { href: "/admin/destinations", label: "Destinations", icon: MapPin },
+      { href: "/admin/activities", label: "Activities", icon: Ticket },
+      { href: "/admin/visa", label: "Visa Settings", icon: Stamp },
+      { href: "/admin/insurance-countries", label: "Insurance Countries", icon: Globe },
+      { href: "/admin/insurance-plans", label: "Insurance Plans", icon: ShieldCheck },
+      { href: "/admin/transport-locations", label: "Transport Locations", icon: MapPinned },
+      { href: "/admin/transport-vehicles", label: "Vehicle Types", icon: Car },
+      { href: "/admin/transport-routes", label: "Transport Routes", icon: Route },
     ],
   },
   {
     group: "Content",
     items: [
-      { href: "/admin/blog", label: "Blog", icon: Newspaper, built: true },
-      { href: "/admin/reviews", label: "Reviews", icon: Star, built: false, description: "Customer reviews and testimonials." },
-      { href: "/admin/flight-routes", label: "Flight Routes", icon: Plane, built: false, description: "Flight route pages under /flights." },
-      { href: "/admin/airline-partners", label: "Airline Partners", icon: Handshake, built: false, description: "Airlines shown on /airlines." },
-      { href: "/admin/site-pages", label: "Site Pages", icon: Files, built: true },
-      { href: "/admin/page-content", label: "Page Content", icon: FileText, built: true },
-      { href: "/admin/careers", label: "Careers", icon: Briefcase, built: false, description: "Job openings." },
-      { href: "/admin/media", label: "Media", icon: Images, built: true },
+      { href: "/admin/blog", label: "Blog", icon: Newspaper },
+      { href: "/admin/reviews", label: "Reviews", icon: Star },
+      { href: "/admin/flight-routes", label: "Flight Routes", icon: Plane },
+      { href: "/admin/airline-partners", label: "Airline Partners", icon: Handshake },
+      { href: "/admin/site-pages", label: "Site Pages", icon: Files },
+      { href: "/admin/page-content", label: "Page Content", icon: FileText },
+      { href: "/admin/careers", label: "Careers", icon: Briefcase },
+      { href: "/admin/media", label: "Media", icon: Images },
     ],
   },
   {
     group: "Configuration",
     items: [
-      { href: "/admin/seo", label: "SEO", icon: Search, built: true },
-      { href: "/admin/settings", label: "Settings", icon: Settings, built: true },
+      { href: "/admin/seo", label: "SEO", icon: Search },
+      { href: "/admin/settings", label: "Settings", icon: Settings },
     ],
   },
 ];
-
-export const allNavItems = adminNav.flatMap((g) => g.items);

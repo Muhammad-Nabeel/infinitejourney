@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { track } from "@/lib/client";
+import { FormCheck, type FormCheckHandle } from "./FormCheck";
 
 export type QField = {
   name: string;
@@ -11,6 +12,8 @@ export type QField = {
   defaultValue?: string;
   required?: boolean;
   full?: boolean; // span both columns
+  value?: string; // a select controlled by the parent
+  onChange?: (value: string) => void;
 };
 
 type Props = {
@@ -19,6 +22,8 @@ type Props = {
   fields: QField[];
   submitLabel: string;
   note?: string;
+  /** Shown above the button, e.g. the total. */
+  summary?: React.ReactNode;
   labels: { sending: string; thanks: string; error: string; ref: string };
 };
 
@@ -31,12 +36,13 @@ function pretty(type: QField["type"], v: string) {
 }
 
 /**
- * Form on the visa, consultancy and contact pages. It is saved in Admin → Bookings and shows a reference number; an
+ * Form on the visa and contact pages. It is saved in Admin → Bookings and shows a reference number; an
  * adviser then follows up on WhatsApp or by phone. Ask for a name and phone in `fields`.
  */
-export function QuoteForm({ kind, title, fields, submitLabel, note, labels }: Props) {
+export function QuoteForm({ kind, title, fields, submitLabel, note, summary, labels }: Props) {
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [ref, setRef] = useState("");
+  const check = useRef<FormCheckHandle>(null);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -55,10 +61,11 @@ export function QuoteForm({ kind, title, fields, submitLabel, note, labels }: Pr
 
     setState("sending");
     try {
+      const turnstile = await check.current?.token();
       const res = await fetch("/api/leads", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind, details, name, phone, email, page: location.pathname, locale: document.documentElement.lang }),
+        body: JSON.stringify({ kind, details, name, phone, email, page: location.pathname, locale: document.documentElement.lang, turnstile }),
       });
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; ref?: string };
       if (!res.ok || !data.ok) throw new Error();
@@ -80,17 +87,19 @@ export function QuoteForm({ kind, title, fields, submitLabel, note, labels }: Pr
           <label key={f.name} className={`block ${f.full || f.type === "textarea" ? "sm:col-span-2" : ""}`}>
             <span className="label">{f.label}</span>
             {f.type === "select" ? (
-              <select name={f.name} defaultValue={f.defaultValue} required={f.required} className="field">
+              <select name={f.name} {...(f.value === undefined ? { defaultValue: f.defaultValue } : { value: f.value })} onChange={(e) => f.onChange?.(e.target.value)} required={f.required} className="field">
                 {f.options?.map((o) => <option key={o}>{o}</option>)}
               </select>
             ) : f.type === "textarea" ? (
               <textarea name={f.name} rows={4} defaultValue={f.defaultValue} required={f.required} className="field" />
             ) : (
-              <input name={f.name} type={f.type ?? "text"} defaultValue={f.defaultValue} required={f.required} min={f.type === "number" ? 1 : undefined} {...(f.type === "tel" ? { pattern: "(\\D*\\d){7,}\\D*", title: "At least 7 digits", autoComplete: "tel" } : f.name === "name" ? { autoComplete: "name" } : {})} className="field" />
+              <input name={f.name} type={f.type ?? "text"} defaultValue={f.defaultValue} onChange={(e) => f.onChange?.(e.target.value)} required={f.required} min={f.type === "number" ? 1 : undefined} {...(f.type === "tel" ? { pattern: "(\\D*\\d){7,}\\D*", title: "At least 7 digits", autoComplete: "tel" } : f.name === "name" ? { autoComplete: "name" } : {})} className="field" />
             )}
           </label>
         ))}
       </div>
+      {summary}
+      <FormCheck ref={check} />
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <button type="submit" disabled={state === "sending"} className="btn-primary">
           {state === "sending" ? labels.sending : submitLabel}

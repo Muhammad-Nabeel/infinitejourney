@@ -61,7 +61,7 @@ function Row({ lead: l }: { lead: Lead }) {
       <td className="p-3">
         <dl className="grid grid-cols-[auto_1fr] gap-x-2 text-xs">
           {Object.entries(l.details).map(([k, v]) => (
-            <Fragment key={k}><dt className="text-slate-500">{k}</dt><dd className="whitespace-pre-wrap">{v}</dd></Fragment>
+            <Fragment key={k}><dt className="text-slate-500">{k}</dt><dd className="whitespace-pre-wrap wrap-anywhere">{v}</dd></Fragment>
           ))}
         </dl>
       </td>

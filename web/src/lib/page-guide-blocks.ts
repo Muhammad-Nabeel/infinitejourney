@@ -11,7 +11,6 @@ export const guidePages = [
   { key: "hotels", label: "Hotels", path: "/hotels", auto: [] },
   { key: "visa", label: "Visa", path: "/visa", auto: ["visa-countries"] },
   { key: "tours", label: "Tours", path: "/tours", auto: ["tours-international", "tours-pakistan"] },
-  { key: "consultancy", label: "Visa consultancy", path: "/consultancy", auto: ["consultancy-form", "consultancy-countries"] },
   { key: "insurance", label: "Travel insurance", path: "/travel-insurance", auto: ["insurance-plans", "insurance-prices", "insurance-schengen", "insurance-destinations", "insurance-countries"] },
   { key: "deals", label: "Deals", path: "/deals", auto: ["deals"] },
 ] as const;
@@ -43,8 +42,6 @@ export const autoSources = {
   "visa-countries": { label: "Visa countries, with their region as a label", full: false, heading: "Visit visas by country", uses: "both" },
   "tours-international": { label: "International tour cards", full: false, heading: "International tours", uses: "both" },
   "tours-pakistan": { label: "Northern Pakistan tour cards (linked as /tours#pakistan)", full: false, heading: "Northern Pakistan", uses: "both" },
-  "consultancy-form": { label: "Consultation form, with this block's title and text beside it (lists get ticks)", full: true, heading: "What we do", uses: "both" },
-  "consultancy-countries": { label: "Consultancy country cards", full: false, heading: "Countries", uses: "both" },
   deals: { label: "Live deals and group departures (Deals)", full: true, heading: "Group departures & deals", translated: true, uses: "both" },
 } as const;
 

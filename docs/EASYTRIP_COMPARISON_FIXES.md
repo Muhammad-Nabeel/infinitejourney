@@ -127,7 +127,9 @@ Infinite Journey's page-level SEO is in good shape. Every page has its own title
   - **All 15 visas have `fee: null, processing: null, checked: null`**. Pages give no fee or processing time, which are the two things searchers look for. Fill in at least "processing time" and a "checked" date (**Content/Mgmt**).
   - Show "Last updated" from `checked` (S4) (**SEO**).
 
-### Visa consultancy `/consultancy`
+### Visa consultancy `/consultancy` (removed 30 Dec 2026)
+
+The client only handles visas, so this page now redirects to `/visa`. Nothing below is still to do.
 
 - **EasyTrip has:** a hub plus one page per country (`/visa-consultancy/[slug]`) with FAQ.
 - **Fix:**
@@ -217,7 +219,7 @@ Build a page only when it has its own content. An empty page hurts more than a m
 | --- | --- |
 | `/faq` (central FAQ + `FAQPage`) | **Yes, low effort.** Collect the shared FAQs here and link to it from the footer. This also fixes the duplicated Umrah FAQs |
 | `/travel-insurance`, `/transportation` | **Only if the business sells them.** If yes, build them and keep them in the header. If no, remove them from the header (M3) |
-| `/visa-consultancy/[slug]` country pages | **Later**, once each country has unique consultancy content |
+| `/visa-consultancy/[slug]` country pages | **No**: visa consultancy was removed (30 Dec 2026) |
 | `/blog/category/[category]` | **Later**, at about 10 posts |
 | `/activities`, `/destinations/[slug]` | **No** for now; the tours cover this |
 | `/careers`, `/arrange-a-call` | **No**; not needed for SEO. WhatsApp covers "arrange a call" |
@@ -248,7 +250,7 @@ Build a page only when it has its own content. An empty page hurts more than a m
 
 **Content team**
 
-- [ ] Guide text plus 4–6 FAQs for `/flights`, `/visa`, `/tours`, `/hotels`, `/consultancy`
+- [ ] Guide text plus 4–6 FAQs for `/flights`, `/visa`, `/tours`, `/hotels`
 - [ ] Separate copy, FAQs and photos for the Economy, Standard and Premium Umrah tiers
 - [ ] 2 tour-specific FAQs per tour, on top of the template ones
 - [ ] Intros for the flight routes that don't have one; a named author for blog posts

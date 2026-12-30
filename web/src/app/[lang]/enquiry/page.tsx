@@ -1,13 +1,13 @@
 import Link from "next/link";
-import { ArrowLeft, BedDouble, CircleHelp, Landmark, Map, Plane, ShieldCheck, Tag } from "lucide-react";
+import { ArrowLeft, BedDouble, Briefcase, Car, CircleHelp, Landmark, Map, Plane, ShieldCheck, Tag } from "lucide-react";
 import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { enquiryKinds, localPath, type EnquiryKind } from "@/lib/enquiry";
 import { href } from "@/lib/i18n";
 import { pageMeta } from "@/lib/seo";
 import { EnquiryForm } from "@/components/client/EnquiryForm";
 
-const icons: Record<EnquiryKind, typeof Plane> = { flights: Plane, hotels: BedDouble, umrah: Landmark, hajj: Landmark, tours: Map, insurance: ShieldCheck, deals: Tag, question: CircleHelp };
-const servicePath: Record<EnquiryKind, string> = { flights: "/flights", hotels: "/hotels", umrah: "/umrah-packages", hajj: "/hajj-packages", tours: "/tours", insurance: "/travel-insurance", deals: "/deals", question: "/contact" };
+const icons: Record<EnquiryKind, typeof Plane> = { flights: Plane, hotels: BedDouble, umrah: Landmark, hajj: Landmark, tours: Map, insurance: ShieldCheck, transport: Car, deals: Tag, careers: Briefcase, question: CircleHelp };
+const servicePath: Record<EnquiryKind, string> = { flights: "/flights", hotels: "/hotels", umrah: "/umrah-packages", hajj: "/hajj-packages", tours: "/tours", insurance: "/travel-insurance", transport: "/transport", deals: "/deals", careers: "/careers", question: "/contact" };
 const reserved = new Set(["kind", "src"]);
 
 // One URL per search, never worth indexing: noindex (crawlable, so Google sees the tag) and not in the sitemap.
@@ -45,13 +45,13 @@ export default async function EnquiryPage({ searchParams }: PageProps<"/[lang]/e
   const src = localPath(sp.get("src") ?? "", href(locale, servicePath[kind]));
   const Icon = icons[kind];
   const kindLabel = t.enquiry.kinds[kind];
-  const text = kind === "insurance" || kind === "question" ? { ...t.enquiry, ...t.enquiry[kind] } : t.enquiry;
+  const text = kind === "insurance" || kind === "question" || kind === "careers" ? { ...t.enquiry, ...t.enquiry[kind] } : t.enquiry;
 
   return (
     <section className="bg-slate-50 py-10 sm:py-14">
       <div className="container-page grid max-w-5xl gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
         <aside className="card h-fit p-6">
-          <p className="text-xs font-semibold tracking-[0.15em] text-brand uppercase">{t.enquiry.yourTrip}</p>
+          <p className="text-xs font-semibold tracking-[0.15em] text-brand uppercase">{text.yourTrip}</p>
           <h1 className="mt-1 flex items-center gap-2 text-xl font-bold">
             <Icon className="size-5 text-brand" aria-hidden /> {kindLabel}
           </h1>

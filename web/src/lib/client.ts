@@ -31,12 +31,11 @@ function currentLocale() {
   return document.documentElement.lang === "ur" ? "ur" : "en";
 }
 
-/** Logs the enquiry as a lead. Uses sendBeacon so it survives opening WhatsApp. */
+/** Saves a WhatsApp tap in Bookings. No generate_lead: it has no contact details, so it is not a conversion. Uses sendBeacon so it survives opening WhatsApp. */
 export function logLead(p: Payload) {
   const details: Record<string, string> = {};
   for (const [k, v] of Object.entries(p.details)) if (v !== undefined && `${v}` !== "") details[k] = `${v}`;
   const body = JSON.stringify({ ...p, details, page: location.pathname, locale: currentLocale() });
-  track("generate_lead", { lead_type: p.kind, page: location.pathname });
   const blob = new Blob([body], { type: "application/json" });
   if (!navigator.sendBeacon?.("/api/leads", blob)) {
     fetch("/api/leads", { method: "POST", body, headers: { "Content-Type": "application/json" }, keepalive: true }).catch(() => {});

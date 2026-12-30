@@ -1,6 +1,6 @@
 /**
  * The hand-written text of the "flights from / to <city>" pages, by address (/flights/from-lahore). A city hub is
- * indexed once it lists three routes (hubIndexable in route-helpers.ts); give each indexed one a text here, about 250
+ * indexed once it lists three routes (hubIndexable in lib/flights.ts); give each indexed one a text here, about 250
  * words that are only true for that airport. A hub without an entry shows its routes only.
  *
  * Airlines and destinations checked in December 2026. Sections are in the plain format (plain-text.ts). No fares here.

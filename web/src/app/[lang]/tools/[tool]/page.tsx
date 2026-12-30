@@ -6,7 +6,6 @@ import { getDictionary, getLocale } from "@/lib/dictionaries";
 import { href } from "@/lib/i18n";
 import { pageMeta } from "@/lib/seo";
 import { enquiryPath } from "@/lib/enquiry";
-import { airlines, flyingAirlines } from "@/data/airlines";
 import { cities } from "@/data/places";
 import { calculatorRates } from "@/data/umrah";
 import { toolList } from "@/data/tools";
@@ -15,7 +14,8 @@ import { UmrahCalculator } from "@/components/client/UmrahCalculator";
 import { Breadcrumbs, PageHero } from "@/components/ui";
 import { BaggageTable } from "@/components/BaggageTable";
 import { getContact } from "@/lib/contact";
-import { shortAirline } from "@/lib/route-helpers";
+import { shortAirline } from "@/lib/flights";
+import { getFlights } from "@/lib/flights-data";
 import { getVisas } from "@/lib/visas-data";
 
 export const dynamicParams = false;
@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/tools/[too
 }
 
 export default async function ToolPage({ params }: PageProps<"/[lang]/tools/[tool]">) {
-  const contact = await getContact();
+  const [contact, { airlines, flyingAirlines }] = await Promise.all([getContact(), getFlights()]);
   const { tool } = await params;
   const m = meta[tool];
   if (!m) notFound();
@@ -87,7 +87,7 @@ export default async function ToolPage({ params }: PageProps<"/[lang]/tools/[too
               <InfinityRule className="mt-4 mb-5" />
               <p className="mb-6 text-slate-700">Checked in December 2026. Airlines change these limits by route and offer, so your ticket always decides. Call us on {contact.phoneDisplay} to confirm yours before you book.</p>
               <ul className="grid gap-4 sm:grid-cols-2">
-                {flyingAirlines.filter((a) => a.text).map((a) => (
+                {flyingAirlines.filter((a) => a.text?.baggage.length).map((a) => (
                   <li key={a.slug} className="card p-5">
                     <h3 className="font-semibold"><Link href={href(locale, `/airlines/${a.slug}`)} className="text-brand-dark underline-offset-4 hover:underline">{shortAirline(a.name)} baggage</Link></h3>
                     <div className="mt-2"><BaggageTable rows={a.text!.baggage} label={`${shortAirline(a.name)} economy baggage by fare`} /></div>
@@ -97,7 +97,7 @@ export default async function ToolPage({ params }: PageProps<"/[lang]/tools/[too
               <h2 className="mt-10 text-xl font-bold">Other airlines</h2>
               <InfinityRule className="mt-3 mb-4" />
               <ul className="grid gap-3 sm:grid-cols-2">
-                {flyingAirlines.filter((a) => !a.text).map((a) => (
+                {flyingAirlines.filter((a) => !a.text?.baggage.length).map((a) => (
                   <li key={a.slug} className="card flex items-center justify-between gap-3 p-4">
                     <Link href={href(locale, `/airlines/${a.slug}`)} className="font-medium hover:text-brand-dark hover:underline">{a.name}</Link>
                     <Link rel="nofollow" href={href(locale, enquiryPath("question", href(locale, `/tools/${tool}`), { Question: "Baggage allowance", Airline: a.name }))} aria-label={`Confirm ${a.name} baggage`} className="shrink-0 text-sm text-brand-dark underline">Confirm baggage</Link>

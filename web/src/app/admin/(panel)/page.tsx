@@ -188,7 +188,7 @@ export default async function Dashboard() {
               <ul className="mt-2 space-y-1 text-sm">
                 {items.map((i) => (
                   <li key={i.href}>
-                    <Link href={i.href} className={i.built ? "text-navy-900 hover:underline" : "text-slate-400 hover:underline"}>{i.label}</Link>
+                    <Link href={i.href} className="text-navy-900 hover:underline">{i.label}</Link>
                   </li>
                 ))}
               </ul>

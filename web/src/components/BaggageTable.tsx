@@ -1,4 +1,4 @@
-/** Economy baggage of one airline: a row per fare (data/airline-texts.ts). */
+/** Economy baggage of one airline: a row per fare (Admin → Airline Partners). */
 export function BaggageTable({ rows, label }: { rows: [string, string][]; /** What the table shows, for screen readers. */ label: string }) {
   return (
     <table aria-label={label} className="w-full border-collapse text-sm">

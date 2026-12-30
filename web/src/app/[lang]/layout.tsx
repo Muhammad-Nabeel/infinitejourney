@@ -14,11 +14,15 @@ import { RevealObserver } from "@/components/client/RevealObserver";
 import { JsonLd } from "@/components/ui";
 import { RatesProvider } from "@/components/client/switchers";
 import { getBusiness } from "@/lib/business";
+import { getTransport } from "@/lib/catalog-views";
+import { orNone } from "@/lib/insurance-data";
 import { getContact } from "@/lib/contact";
 import { getBrand } from "@/lib/brand";
 import { getSeo } from "@/lib/seo-settings";
 import { getSiteTag } from "@/lib/site-tag";
+import { getFormSiteKey } from "@/lib/form-protection";
 import { ContactProvider } from "@/components/client/ContactProvider";
+import { FormCheckProvider } from "@/components/client/FormCheck";
 
 const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-poppins", display: "swap" });
 const nastaliq = Noto_Nastaliq_Urdu({ subsets: ["arabic"], weight: ["400", "700"], variable: "--font-nastaliq", display: "swap", preload: false }); // 239 KB: not preloaded on English pages
@@ -49,24 +53,27 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const t = await getDictionary();
-  const [business, contact, brand, seo, tag] = await Promise.all([getBusiness(), getContact(), getBrand(), getSeo(), getSiteTag()]);
+  const [business, contact, brand, seo, tag, formSiteKey, transportRoutes] = await Promise.all([getBusiness(), getContact(), getBrand(), getSeo(), getSiteTag(), getFormSiteKey(), orNone(getTransport())]);
+  const transport = transportRoutes.length > 0;
 
   return (
     <html lang={lang} dir={dir(lang)} className={`${poppins.variable} ${lang === "ur" ? nastaliq.variable : ""}`}>
       <body className="flex min-h-dvh flex-col">
         <RatesProvider rates={business.currency.rates}>
         <ContactProvider whatsapp={contact.whatsapp}>
+        <FormCheckProvider siteKey={formSiteKey}>
         <JsonLd data={travelAgencySchema(contact, seo.organization)} />
         <JsonLd data={websiteSchema()} />
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3">Skip to content</a>
         <TopBar t={t} locale={lang} contact={contact} />
-        <Header t={t} locale={lang} brand={brand} contact={contact} />
+        <Header t={t} locale={lang} brand={brand} contact={contact} transport={transport} />
         <main id="main" className="flex-1">{children}</main>
-        <Footer t={t} locale={lang} contact={contact} brand={brand} />
+        <Footer t={t} locale={lang} contact={contact} brand={brand} transport={transport} />
         <WhatsAppFloat label={t.top.whatsapp} />
         <MobileActionBar phone={contact.phoneE164} phoneLabel={contact.phoneDisplay} callLabel={t.top.call} waLabel={t.top.whatsapp} />
         <RevealObserver />
         <Analytics tag={tag} />
+        </FormCheckProvider>
         </ContactProvider>
         </RatesProvider>
       </body>

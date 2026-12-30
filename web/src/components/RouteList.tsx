@@ -1,8 +1,8 @@
 import { getDictionary } from "@/lib/dictionaries";
 import { flagOf } from "@/lib/flags";
 import { href, type Locale } from "@/lib/i18n";
-import { routeSlug, type Route } from "@/data/routes";
-import { routePath, routeView } from "@/lib/route-helpers";
+import { routePath, routeSlug, type Route } from "@/lib/flights";
+import { getFlights } from "@/lib/flights-data";
 import { Price } from "./client/switchers";
 import { LinkCard } from "./ij";
 
@@ -11,11 +11,11 @@ import { LinkCard } from "./ij";
  * (the anchor text) and the flight time. With `airline` (IATA code) each card says how that airline flies the route.
  */
 export async function RouteList({ routes: list, locale, airline, heading }: { routes: Route[]; locale: Locale; airline?: string; heading?: "h3" | "h4" }) {
-  const t = await getDictionary();
+  const [t, flights] = await Promise.all([getDictionary(), getFlights()]);
   return (
     <ul className="grid-even">
       {list.map((r) => {
-        const v = routeView(r);
+        const v = flights.view(r);
         const own = v.airlineRows.find((a) => a.code === airline);
         const flight = !own ? v.timeText : own.nonStop ? ["Non-stop", r.duration].filter(Boolean).join(" · ") : "1 stop";
         return (

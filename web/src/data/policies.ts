@@ -51,7 +51,7 @@ export const policies: Policy[] = [
     title: "Terms & Conditions",
     description: "Booking terms for flights, visas, hotels, Umrah packages, insurance and tours arranged by Infinite Journey: quotes, payment, documents, changes and refunds.",
     body: [
-      { p: `These terms apply to flights, visas, hotels, Umrah packages, travel insurance, tours and consultancy arranged by ${site.name}, {address}. By confirming a booking with us, you agree to them.` },
+      { p: `These terms apply to flights, visas, hotels, Umrah packages, travel insurance and tours arranged by ${site.name}, {address}. By confirming a booking with us, you agree to them.` },
       { h2: "1. Our role" },
       { p: "We act as a travel agent. Flights, hotels, transport, visas and insurance policies are provided by airlines, hotels, transport companies, government authorities and insurance companies, and their own rules also apply to your booking." },
       { h2: "2. Quotes and prices" },
@@ -101,6 +101,7 @@ export const policies: Policy[] = [
         "Necessary: your chosen currency is remembered in your browser so prices show the way you prefer.",
         "Analytics (when enabled): Google Analytics 4 and Microsoft Clarity help us see which pages are useful and where visitors get stuck.",
         "Advertising (when enabled): the Meta Pixel measures whether our Facebook and Instagram ads lead to enquiries.",
+        "Ad clicks: if you reach us from an ad or a campaign link, we remember its Google click ID and campaign name for 90 days and save them with any request you send, so we know which ads work.",
         "Embedded content: Google Maps and YouTube videos may set their own cookies when they load.",
       ] },
       { h2: "Your choices" },

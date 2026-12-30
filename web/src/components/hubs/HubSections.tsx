@@ -3,11 +3,11 @@ import { ArrowRight, Plane } from "lucide-react";
 import type { Dictionary } from "@/lib/dictionaries/en";
 import { href, type Locale } from "@/lib/i18n";
 import { enquiryPath } from "@/lib/enquiry";
-import { getReplyPromise } from "@/lib/site-pages";
 import { hajjView, internationalTours, umrahPackages, type PackageView } from "@/lib/packages";
-import { fromHubs } from "@/lib/route-helpers";
+import { flightRegions } from "@/lib/catalog";
+import { destinationPath, getDestinations } from "@/lib/catalog-views";
+import { getFlights } from "@/lib/flights-data";
 import type { TourKind } from "@/lib/tours";
-import { routes } from "@/data/routes";
 import { umrahPages } from "@/data/umrah";
 import type { GuideBlock } from "@/lib/page-guide-blocks";
 import { lowestPrice, visaRegions, type Visa } from "@/lib/visas";
@@ -18,8 +18,8 @@ import { Band, Icon3d, Section, SectionHeader, SnapGrid, TripCard, type Tone } f
 import { Amount } from "../insurance/Amount";
 import { BlockSection, GuideText, type AutoBlock } from "../PageGuide";
 import { RouteList } from "../RouteList";
-import { QuoteForm } from "../client/QuoteForm";
 import { Slider } from "../client/Slider";
+import { VisaResults } from "../client/VisaResults";
 import { Price } from "../client/switchers";
 
 /*
@@ -70,21 +70,15 @@ function Grouped<T>({ b, groups, render }: { b: AutoBlock; groups: { key: string
 
 /* ---------- /flights ---------- */
 
-export const flightGroups = [
-  { key: "gulf", title: "Gulf and Saudi Arabia" },
-  { key: "uk-europe", title: "UK and Europe" },
-  { key: "asia", title: "Asia holidays" },
-  { key: "domestic", title: "Domestic flights in Pakistan" },
-] as const;
-
 /** Every route, grouped by region. */
-export function RouteGroups({ b, locale }: { b: AutoBlock; locale: Locale }) {
-  return <Grouped b={b} groups={flightGroups.map((g) => ({ ...g, items: routes.filter((r) => r.group === g.key) }))} render={(list, heading) => <RouteList routes={list} locale={locale} heading={heading} />} />;
+export async function RouteGroups({ b, locale }: { b: AutoBlock; locale: Locale }) {
+  const { routes } = await getFlights();
+  return <Grouped b={b} groups={flightRegions.map((g) => ({ key: g.value, title: g.label, items: routes.filter((r) => r.group === g.value) }))} render={(list, heading) => <RouteList routes={list} locale={locale} heading={heading} />} />;
 }
 
 /** Links to the "flights from {city}" hubs, as chips. */
-export function CityChips({ b, locale }: { b: AutoBlock; locale: Locale }) {
-  const hubs = fromHubs();
+export async function CityChips({ b, locale }: { b: AutoBlock; locale: Locale }) {
+  const hubs = (await getFlights()).fromHubs;
   if (!hubs.length) return null;
   return (
     <BlockSection block={b} tone={b.tone}>
@@ -228,7 +222,20 @@ export function TourCards({ b, items, locale }: { b: GuideBlock & { tone: Tone }
   );
 }
 
-/* ---------- /visa and /consultancy ---------- */
+/** The destination guides (Admin → Destinations), on /tours. Hidden while there are none. */
+export async function DestinationGuides({ locale }: { locale: Locale }) {
+  const list = await getDestinations();
+  if (!list.length) return null;
+  return (
+    <Section id="destination-guides" title="Destination guides" sub="What to see, when to go and what you need, place by place.">
+      <SnapGrid cols="even" stack>
+        {list.map((d) => <TripCard key={d.id} href={href(locale, destinationPath(d))} title={`${d.name} travel guide`} image={d.image} alt={d.image_alt} flag={flagOf(d.country)} text={d.summary} />)}
+      </SnapGrid>
+    </Section>
+  );
+}
+
+/* ---------- /visa ---------- */
 
 const firstSentence = (s: string) => s.split(". ")[0].replace(/\.$/, "") + ".";
 
@@ -238,63 +245,32 @@ function VisaPrice({ options, from }: { options: Visa["options"]; from: string }
   return low ? <>{options.length > 1 ? `${from} ` : ""}<Amount value={low.price} currency={low.currency} /></> : null;
 }
 
-/** Every visa country in one grid, region by region; the region is a label on the card. */
+/** The visas, region by region, with region buttons (VisaResults). */
 export async function VisaRegions({ b, t, locale }: Ctx & { b: AutoBlock }) {
   const visas = await getVisas();
-  const list = visaRegions.flatMap((r) => visas.filter((v) => v.region === r.key).map((v) => ({ ...v, regionTitle: r.title })));
-  if (!list.length) return null;
-  return (
-    <BlockSection block={b} tone={b.tone}>
-      <SnapGrid cols="even" stack>
-        {list.map((v) => (
-          <TripCard key={v.slug} href={href(locale, `/visa/${v.slug}`)} title={v.label} image={v.image} alt={v.imageAlt} badge={v.regionTitle} flag={flagOf(v.country)} text={firstSentence(v.summary)} meta={<VisaPrice options={v.options} from={t.common.from} />} />
-        ))}
-      </SnapGrid>
-    </BlockSection>
+  const regions = visaRegions.filter((r) => visas.some((v) => v.region === r.key)).map(({ key, title }) => ({ key, title }));
+  if (!regions.length) return null;
+  const items = regions.flatMap((r) =>
+    visas.filter((v) => v.region === r.key).map((v) => {
+      const low = lowestPrice(v.options);
+      const meta = (
+        <>
+          {low ? <span className="block text-lg font-bold text-navy-900"><VisaPrice options={v.options} from={t.common.from} /></span> : <span className="block">{t.common.askPrice}</span>}
+          {v.options.length > 1 ? <span className="block font-medium text-slate-600">{t.visaResults.types.replace("{n}", String(v.options.length))}</span> : null}
+          {v.processing ? <span className="block font-medium text-slate-600">{v.processing}</span> : null}
+        </>
+      );
+      return {
+        slug: v.slug,
+        region: r.key,
+        price: low?.currency === "PKR" ? low.price : null,
+        card: <TripCard href={href(locale, `/visa/${v.slug}`)} title={v.label} image={v.image} alt={v.imageAlt} badge={r.title} flag={flagOf(v.country)} text={firstSentence(v.summary)} meta={meta} />,
+      };
+    }),
   );
-}
-
-const consultancyFocus = ["uk-visit-visa", "canada-visit-visa", "schengen-visa", "australia-visit-visa", "japan-visit-visa", "turkey-visit-visa"];
-
-export async function ConsultancyCountries({ b, locale }: { b: AutoBlock; locale: Locale }) {
-  const list = (await getVisas()).filter((v) => consultancyFocus.includes(v.slug));
-  if (!list.length) return null;
   return (
-    <BlockSection block={b} tone={b.tone}>
-      <SnapGrid cols="even" stack>
-        {list.map((v) => (
-          <TripCard key={v.slug} heading={b.title ? "h3" : "h2"} href={href(locale, `/visa/${v.slug}`)} title={v.label} image={v.image} alt={v.imageAlt} flag={flagOf(v.country)} text={firstSentence(v.summary)} />
-        ))}
-      </SnapGrid>
-    </BlockSection>
-  );
-}
-
-/** The block's text (with ticks) beside the consultation form. */
-export async function ConsultancyForm({ b, t }: Ctx & { b: AutoBlock }) {
-  const note = await getReplyPromise();
-  return (
-    <BlockSection block={b} tone={b.tone} noText>
-      <div className="grid gap-10 lg:grid-cols-5 lg:gap-12">
-        <div className="lg:col-span-3">
-          <GuideText text={b.text} fill={(x) => x} checks />
-        </div>
-        <div className="lg:col-span-2">
-          <QuoteForm
-            kind="consultancy"
-            title="Book a consultation"
-            submitLabel={t.enquiry.submit}
-            labels={{ sending: t.common.sending, thanks: t.common.thanks, error: t.common.error, ref: t.enquiry.ref }}
-            note={note}
-            fields={[
-              { name: "country", label: t.search.country, type: "select", options: ["UK", "Canada", "Schengen (Europe)", "Australia", "Japan", "Turkey", "Other"] },
-              { name: "month", label: "Planned travel month", type: "month" },
-              { name: "name", label: t.common.name, required: true },
-              { name: "phone", label: t.common.phone, type: "tel", required: true },
-            ]}
-          />
-        </div>
-      </div>
+    <BlockSection block={{ ...b, title: b.title || t.visaResults.title }} tone={b.tone}>
+      <VisaResults items={items} regions={regions} s={t.visaResults} />
     </BlockSection>
   );
 }

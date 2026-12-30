@@ -1,7 +1,7 @@
 "use client";
 
 import { Phone } from "lucide-react";
-import { enquireOnWhatsApp, track } from "@/lib/client";
+import { enquireOnWhatsApp } from "@/lib/client";
 import { useWaLink } from "@/components/client/ContactProvider";
 import { WhatsAppIcon } from "../brand-icons";
 
@@ -14,7 +14,7 @@ export function MobileActionBar({ phone, phoneLabel, callLabel, waLabel }: { pho
       className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-2 gap-2 border-t border-slate-200 bg-white/95 px-3 pt-2 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] backdrop-blur sm:hidden"
       style={{ paddingBottom: "calc(0.5rem + env(safe-area-inset-bottom, 0px))" }}
     >
-      <a href={`tel:${phone}`} onClick={() => track("phone_click", { source: "mobile_bar" })} className="btn-primary whitespace-nowrap px-3 py-2.5" aria-label={`${callLabel} ${phoneLabel}`}>
+      <a href={`tel:${phone}`} data-track-source="mobile_bar" className="btn-primary whitespace-nowrap px-3 py-2.5" aria-label={`${callLabel} ${phoneLabel}`}>
         <Phone className="size-5" aria-hidden /> {callLabel}
       </a>
       <button

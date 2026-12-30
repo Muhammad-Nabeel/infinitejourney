@@ -6,13 +6,15 @@ Dec 21, 2026 · Open items that need a person: a decision, an approval, informat
 
 - [x] **Does Infinite Journey sell travel insurance?** Yes (27 Dec 2026): searched, compared and booked on the site with the same form as EasyTrip. Staff confirm each booking and payment.
 - [x] **Commit the frontend, insurance and SEO content work of 27/28 Dec** (`develop-nabeel`, push to `origin` and `nabeel`).
-- [ ] **Transport in the header** (fix list M3 / M6). It still links to `/umrah-packages#transport`. Build a real page as for insurance, or remove it from the header. Then make the header, footer and sitemap list the same pages.
+- [x] **Transport in the header** (fix list M3 / M6). `/transport` is built (29 Dec 2026). The header, footer and sitemap use it as soon as one route with a price is shown; until then the header links to `/umrah-packages#transport` as before.
 - [ ] **`experimental.inlineCss`**: keep it or not. It speeds up the first paint on real phones, but `/` grows from 29 to 53 KB. Measure on a Netlify preview first (see TODO.md, "LCP render delay").
 
 ## 2. Approve: database (live)
 
 - [x] **Copy the local database to live** (28 Dec 2026, `web/scripts/push-db-to-live.sh`), including the `page_guides` row, tours, visas and Umrah packages.
-- [ ] **Deploy the new version.** Until then, don't save anything in the live admin: the live pages would load texts whose photos and `/travel-insurance` links don't exist there yet.
+- [x] **Deploy the new version** (28 Dec 2026).
+
+- [ ] **The nine new admin sections** (built 29 Dec 2026): copy the new tables to live with `web/scripts/push-db-to-live.sh`, then deploy. In this order, because the build reads the tables. Compare `site_settings` and `users` with live first.
 
 ## 3. From management
 
@@ -20,6 +22,9 @@ Dec 21, 2026 · Open items that need a person: a decision, an approval, informat
 - [ ] **Read the travel insurance wording.** The default text and the six FAQs were written by the developer. Check that they match how the business sells insurance (payment, who issues the policy, refunds if a visa is refused).
 - [ ] **A real photo for the insurance hero.** It uses the Europe stock photo for now. Upload one in Admin → Media and choose it in Page Content.
 - [ ] **Real prices, visa processing times and photos** before Phase 3 (Umrah, tours, visas, deals as tables).
+- [ ] **Transport prices:** the pick-up and drop-off places, the vehicles (seats, bags) and a price per vehicle for each route, with the date checked.
+- [ ] **Customer reviews:** real ones, in the customer's words and with their permission (Admin → Reviews).
+- [ ] **Destination guides and job openings**, if wanted. Both stay hidden while empty.
 - [ ] **Trust numbers** (11 years, 100,000 travellers, 1,200 tours, 90% visa success): confirm them, or they stay hidden.
 - [ ] **Licence numbers** (DTS, IATA or others) for the site and schema.
 - [ ] **A domain email address** in place of the Gmail address.

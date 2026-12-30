@@ -1,6 +1,5 @@
-import { routes } from "@/data/routes";
 import { cities, cityBySlug } from "@/data/places";
-import { routeName, routePath } from "./route-helpers";
+import { routeName, routePath, type Route } from "./flights";
 import type { PostSummary } from "./blog";
 import { tourPath, type TourRow } from "./tours";
 import { umrahVisaSlug, type Visa } from "./visas";
@@ -46,7 +45,7 @@ function countriesIn(text: string, visas: VisaLink[]) {
 }
 
 /** Up to `limit` service pages for the places the post is about: one of each kind before a second of any. */
-export function serviceLinksForPost(post: PostTopic, visas: VisaLink[], tours: TourLink[], limit = 4): ServiceLink[] {
+export function serviceLinksForPost(post: PostTopic, visas: VisaLink[], tours: TourLink[], routes: Route[], limit = 4): ServiceLink[] {
   const text = normalize([post.title, post.excerpt, ...post.tags].join(" "));
   const countries = countriesIn(text, visas);
   const visaCountry = (slug: string) => visas.find((v) => v.slug === slug)?.country;
@@ -64,7 +63,7 @@ export function serviceLinksForPost(post: PostTopic, visas: VisaLink[], tours: T
     // Only route pages that are indexed (they have a written intro); Lahore first, where most customers fly from.
     // An Umrah post gets the airports of Makkah and Madinah, not Riyadh.
     routes
-      .filter((r) => r.intro?.length && countries.has(cityBySlug(r.to)?.country ?? "") && !(umrah && r.to === "riyadh"))
+      .filter((r) => r.intro.length && countries.has(cityBySlug(r.to)?.country ?? "") && !(umrah && r.to === "riyadh"))
       .sort((a, b) => Number(b.from === "lahore") - Number(a.from === "lahore"))
       .map((r) => ({ href: routePath(r), label: `Flights ${routeName(r)}` })),
   ];

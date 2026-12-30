@@ -8,6 +8,7 @@ import { site } from "@/lib/site";
 import { getPublishedPost, getPublishedPosts } from "@/lib/blog";
 import { renderPostHtml } from "@/lib/blog-html";
 import { relatedPosts, serviceLinksForPost } from "@/lib/blog-links";
+import { getFlights } from "@/lib/flights-data";
 import { blogCategories, categoryLabel, categoryPath, isBlogCategory } from "@/lib/blog-categories";
 import { isRemoteImage } from "@/lib/image-ref";
 import { formatDay } from "@/lib/dates";
@@ -57,7 +58,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/blog/[slug
 
 export default async function PostPage({ params }: PageProps<"/[lang]/blog/[slug]">) {
   const { slug } = await params;
-  const [p, all, visas, umrah, tours, tourPages, t, locale] = await Promise.all([getPublishedPost(slug), getPublishedPosts(), getVisas(), umrahPaths(), getActiveTours(), tourPaths(), getDictionary(), getLocale()]);
+  const [p, all, visas, umrah, tours, tourPages, flights, t, locale] = await Promise.all([getPublishedPost(slug), getPublishedPosts(), getVisas(), umrahPaths(), getActiveTours(), tourPaths(), getFlights(), getDictionary(), getLocale()]);
   if (!p) notFound();
 
   const path = postPath(p.slug);
@@ -65,8 +66,8 @@ export default async function PostPage({ params }: PageProps<"/[lang]/blog/[slug
   const updated = p.revised_on && p.published_on && p.revised_on > p.published_on ? p.revised_on : null;
   const label = categoryLabel(p.category);
   const topicHeading = isBlogCategory(p.category) ? blogCategories[p.category].heading : label;
-  const html = renderPostHtml(p.content, new Set([...all.map((x) => postPath(x.slug)), ...visas.map((v) => `/visa/${v.slug}`), ...umrah, ...tourPages]));
-  const plan = serviceLinksForPost(p, visas, tours);
+  const html = renderPostHtml(p.content, new Set([...all.map((x) => postPath(x.slug)), ...visas.map((v) => `/visa/${v.slug}`), ...umrah, ...tourPages, ...flights.paths]));
+  const plan = serviceLinksForPost(p, visas, tours, flights.routes);
   const related = relatedPosts(p, all);
 
   return (

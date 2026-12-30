@@ -5,7 +5,7 @@ import { Breadcrumbs, JsonLd, SearchHero } from "@/components/ui";
 import { FaqSection } from "@/components/ij";
 import { SearchCard } from "@/components/search/styles";
 import { TourSearchForm } from "@/components/search/TourSearchForm";
-import { TourCards, tourKind } from "@/components/hubs/HubSections";
+import { DestinationGuides, TourCards, tourKind } from "@/components/hubs/HubSections";
 import { domesticTours, internationalTours } from "@/lib/packages";
 import { getBanner } from "@/lib/page-banners";
 import { getFaqs } from "@/lib/service-faqs";
@@ -44,7 +44,7 @@ export default async function ToursPage() {
           "tours-international": (b) => <TourCards b={b} items={abroad} locale={locale} />,
           "tours-pakistan": (b) => <TourCards b={b} items={pakistan} locale={locale} />,
         }}
-        after={<FaqSection title={t.common.faq} faqs={faqs} />}
+        after={<><DestinationGuides locale={locale} /><FaqSection title={t.common.faq} faqs={faqs} /></>}
       />
     </>
   );
